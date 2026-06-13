@@ -1,14 +1,26 @@
 import { useEffect, useState } from "react";
 
+type NewsArticle = {
+  image_url?: string;
+  title: string;
+  source_name: string;
+  description: string;
+  link: string;
+};
+
+type NewsResponse = {
+  results: NewsArticle[];
+};
+
 export default function News() {
-  const [news, setNews] = useState([]);
+  const [news, setNews] = useState<NewsArticle[]>([]);
 
   useEffect(() => {
     async function loadNews() {
       try {
-        const response = await fetch("http://localhost:8000/api/v1/news").then(
-          (res) => res.json(),
-        );
+        const response: NewsResponse = await fetch(
+          "http://localhost:8000/api/v1/news",
+        ).then((res) => res.json());
         setNews(response.results);
       } catch (err) {
         console.log(err);
@@ -28,7 +40,7 @@ export default function News() {
   );
 }
 
-function NewsCard({ article }) {
+function NewsCard({ article }: { article: NewsArticle }) {
   const default_image_url =
     "https://img.magnific.com/free-vector/gradient-breaking-news-logo-design_23-2151157248.jpg?semt=ais_hybrid&w=740&q=80";
   return (
