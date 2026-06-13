@@ -1,9 +1,11 @@
 import Navbar from "../components/navbar";
+import News from "../components/news";
 
 const Home = () => {
   return (
-    <div>
+    <div >
       <Navbar />
+      <News/>
     </div>
   );
 };

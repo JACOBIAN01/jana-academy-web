@@ -4,7 +4,7 @@ import About_us from "./pages/About_us";
 
 const App = () => {
   return (
-    <div>
+    <div >
       <Routes>
         <Route path="/" element={<Public_Dashboard/>}/>
          <Route path="/about" element={<About_us/>}/>
