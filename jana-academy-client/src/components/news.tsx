@@ -19,7 +19,7 @@ export default function News() {
     async function loadNews() {
       try {
         const response: NewsResponse = await fetch(
-          "http://localhost:8000/api/v1/news",
+          "https://jana-academy-web-server.onrender.com/api/v1/news",
         ).then((res) => res.json());
         setNews(response.results);
       } catch (err) {
