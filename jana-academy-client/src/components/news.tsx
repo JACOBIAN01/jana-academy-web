@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+
 type NewsArticle = {
   image_url?: string;
   title: string;
@@ -14,13 +15,14 @@ type NewsResponse = {
 
 export default function News() {
   const [news, setNews] = useState<NewsArticle[]>([]);
-
+  const API_URL = import.meta.env.VITE_API_URL;
+  console.log(API_URL);
   useEffect(() => {
     async function loadNews() {
       try {
-        const response: NewsResponse = await fetch(
-          "https://jana-academy-web-server.onrender.com/api/v1/news",
-        ).then((res) => res.json());
+        const response = await fetch(`${API_URL}/api/v1/news`).then((res) =>
+          res.json(),
+        );
         setNews(response.results);
       } catch (err) {
         console.log(err);
@@ -44,7 +46,7 @@ function NewsCard({ article }: { article: NewsArticle }) {
   const default_image_url =
     "https://img.magnific.com/free-vector/gradient-breaking-news-logo-design_23-2151157248.jpg?semt=ais_hybrid&w=740&q=80";
   return (
-    <div className="min-w-[280px] max-w-[280px] bg-white rounded-lg shadow border border-gray-200 overflow-hidden hover:shadow-lg transition flex-shrink-0">
+    <div className="min-w-70 max-w-70 bg-white rounded-lg shadow border border-gray-200 overflow-hidden hover:shadow-lg transition flex-shrink-0">
       <img
         src={article.image_url ?? default_image_url}
         alt={article.title}
