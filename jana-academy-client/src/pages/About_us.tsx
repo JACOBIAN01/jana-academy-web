@@ -2,9 +2,9 @@ import Navbar from "../components/navbar";
 
 const About_us = ()=>{
 return(
-    <>
+    <div>
     <Navbar/>
-    </>
+    </div>
 )
 }
 

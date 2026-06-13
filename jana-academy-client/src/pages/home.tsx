@@ -1,6 +1,6 @@
 import Navbar from "../components/navbar";
 
-const Public_Dashboard = () => {
+const Home = () => {
   return (
     <div>
       <Navbar />
@@ -8,4 +8,4 @@ const Public_Dashboard = () => {
   );
 };
 
-export default Public_Dashboard;
+export default Home;
