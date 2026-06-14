@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 type NewsArticle = {
   image_url?: string;
@@ -9,11 +10,9 @@ type NewsArticle = {
   link: string;
 };
 
-
 export default function News() {
   const [news, setNews] = useState<NewsArticle[]>([]);
   const API_URL = import.meta.env.VITE_API_URL;
-  console.log(API_URL);
   useEffect(() => {
     async function loadNews() {
       try {
@@ -30,11 +29,24 @@ export default function News() {
 
   return (
     <div>
-      <div className="flex gap-4 overflow-x-auto px-4 py-3 scrollbar-hide whitespace-nowrap">
-        {news.map((e, i) => {
-          return <NewsCard key={i} article={e} />;
-        })}
-      </div>
+      {news.length === 0 ? (
+        <div className="flex gap-4 overflow-x-auto px-4 py-3 scrollbar-hide">
+          {new Array(10).fill(null).map((_,i)=>{
+            return(
+              <div key={i}>
+              <NewsCardSkeleton />
+              </div>
+            )
+          })}
+          
+        </div>
+      ) : (
+        <div className="flex gap-4 overflow-x-auto px-4 py-3 scrollbar-hide whitespace-nowrap">
+          {news.map((e, i) => {
+            return <NewsCard key={i} article={e} />;
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -71,6 +83,37 @@ function NewsCard({ article }: { article: NewsArticle }) {
         >
           Read More →
         </a>
+      </div>
+    </div>
+  );
+}
+
+function NewsCardSkeleton() {
+  return (
+    <div className="min-w-70 max-w-70 bg-white rounded-lg shadow border border-gray-200 overflow-hidden flex-shrink-0">
+      {/* Image */}
+      <Skeleton height={144} />
+
+      <div className="p-3">
+        {/* Source */}
+        <Skeleton width={80} height={12} />
+
+        {/* Title */}
+        <div className="mt-2">
+          <Skeleton height={18} />
+          <Skeleton height={18} width="80%" />
+        </div>
+
+        {/* Description */}
+        <div className="mt-2">
+          <Skeleton height={12} />
+          <Skeleton height={12} />
+        </div>
+
+        {/* Button */}
+        <div className="mt-3">
+          <Skeleton width={90} height={14} />
+        </div>
       </div>
     </div>
   );
