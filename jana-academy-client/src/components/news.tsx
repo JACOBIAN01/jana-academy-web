@@ -9,9 +9,6 @@ type NewsArticle = {
   link: string;
 };
 
-type NewsResponse = {
-  results: NewsArticle[];
-};
 
 export default function News() {
   const [news, setNews] = useState<NewsArticle[]>([]);
