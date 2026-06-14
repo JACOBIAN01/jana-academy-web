@@ -1,6 +1,8 @@
 import Admin from "../assets/admin.png";
 import GyanerSikhaImage from '../assets/Gyan.png'
 import ProthomAaloImage from '../assets/Prothom_Alo.png'
+import Pradip from "../assets/Pradip_Admin.png"
+import Prasenjit from "../assets/prasenjit_admin.png"
 
 export default function AboutComp() {
   return (
@@ -171,11 +173,13 @@ function FoundersSection() {
 
       <div className="grid md:grid-cols-2 gap-8 text-center">
         <div>
+          <img className="h-40 w-40 rounded-2xl border border-black mx-auto m-1" src={Pradip}/>
           <h3 className="text-2xl font-semibold">Pradip Jana</h3>
           <p className="text-gray-600 mt-2">Co-Founder of Jana Academy.</p>
         </div>
 
         <div>
+          <img className="h-40 w-40 rounded-2xl border border-black mx-auto m-1"  src={Prasenjit}/>
           <h3 className="text-2xl font-semibold">Prasenjit Jana</h3>
           <p className="text-gray-600 mt-2">Co-Founder of Jana Academy.</p>
         </div>
