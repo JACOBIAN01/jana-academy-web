@@ -1,13 +1,57 @@
 import Navbar from "../components/navbar";
 import News from "../components/news";
+import SignUpButton from "../components/googleSignIn";
+import Logo from "../assets/logo.png";
+import { useAuth } from "../Auth/AuthProvider";
 
 const Home = () => {
+  const { user } = useAuth();
+  if (!user) {
+    return (
+      <>
+        <AskSignIn />
+      </>
+    );
+  }
   return (
-    <div >
-      <Navbar />
-      <News/>
-    </div>
+    <>
+      <Navbar user={user} />
+      <News />
+    </>
   );
 };
 
 export default Home;
+
+export function AskSignIn() {
+  const { user } = useAuth();
+  return (
+    <>
+      <div className="min-h-screen bg-linear-to-b from-pink-50 via-white to-pink-100">
+        <Navbar user={user} />
+
+        <main className="flex flex-col items-center justify-center px-6 py-16">
+          <img
+            src={Logo}
+            alt="Jana Academy"
+            className="w-48 h-48 rounded-full shadow-xl"
+          />
+
+          {/* Brand */}
+          <h1 className="mt-8 text-6xl font-bold text-[#FF174F] tracking-wide">
+            Jana Academy
+          </h1>
+
+          <p className="mt-4 text-lg text-gray-600 text-center max-w-xl">
+            "Empowering Education, Creativity & Culture Since 2019"
+          </p>
+
+          {/* Google Sign In Component */}
+          <div className="mt-10">
+            <SignUpButton />
+          </div>
+        </main>
+      </div>
+    </>
+  );
+}
