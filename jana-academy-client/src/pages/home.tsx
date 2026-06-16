@@ -3,6 +3,8 @@ import News from "../components/news";
 import SignUpButton from "../components/googleSignIn";
 import Logo from "../assets/logo.png";
 import { useAuth } from "../Auth/AuthProvider";
+import JAQPL from "../components/jaqpl";
+import YearlyQuizResults from "../components/yearlyQuizResults";
 
 const Home = () => {
   const { user } = useAuth();
@@ -17,6 +19,8 @@ const Home = () => {
     <>
       <Navbar user={user} />
       <News />
+      <JAQPL />
+      <YearlyQuizResults />
     </>
   );
 };

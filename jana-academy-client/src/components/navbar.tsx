@@ -10,7 +10,6 @@ type NavbarProps = {
 
 export default function Navbar({ user }: NavbarProps) {
   const navigate = useNavigate();
-
   function handleAboutNavigate() {
     navigate("/about");
   }

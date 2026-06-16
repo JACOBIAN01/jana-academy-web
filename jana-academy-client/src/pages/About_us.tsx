@@ -1,13 +1,15 @@
+import { useAuth } from "../Auth/AuthProvider";
 import AboutComp from "../components/aboutComp";
 import Navbar from "../components/navbar";
 
-const About_us = ()=>{
-return(
+const About_us = () => {
+  const { user } = useAuth();
+  return (
     <div>
-    <Navbar/>
-    <AboutComp/>
+      <Navbar user={user} />
+      <AboutComp />
     </div>
-)
-}
+  );
+};
 
 export default About_us;
