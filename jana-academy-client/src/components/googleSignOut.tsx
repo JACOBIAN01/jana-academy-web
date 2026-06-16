@@ -1,5 +1,5 @@
 import { signOut } from "firebase/auth";
-import { auth } from "../Auth/auth";
+import { auth } from "../Auth/Auth";
 
 export default function SignOutButton() {
   const handleSignOut = async () => {

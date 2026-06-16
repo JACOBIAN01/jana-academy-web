@@ -1,6 +1,6 @@
 import { Route,Routes } from "react-router-dom";
-import Home from "./pages/home"
-import About_us from "./pages/About_us";
+import Home from "./pages/Home"
+import About_us from "./pages/About";
 
 const App = () => {
   return (
