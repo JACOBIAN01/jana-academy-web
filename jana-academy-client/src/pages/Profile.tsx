@@ -6,6 +6,7 @@ import Navbar from "../components/navbar";
 import SignOutButton from "../components/googleSignOut";
 import { AskSignIn } from "./Home";
 
+// User Profile Page
 const Profile = () => {
   const { user } = useAuth();
 
