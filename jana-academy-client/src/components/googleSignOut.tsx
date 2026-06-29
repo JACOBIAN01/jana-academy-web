@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { signOut } from "firebase/auth";
-import { auth } from "../Auth/Auth";
+import { auth } from "../Auth/auth";
 
 export default function SignOutButton() {
   const handleSignOut = async () => {

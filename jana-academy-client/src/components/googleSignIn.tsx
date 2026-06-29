@@ -1,5 +1,5 @@
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { auth } from "../Auth/Auth";
+import { auth } from "../Auth/auth";
 
 export default function SignUpButton() {
   const provider = new GoogleAuthProvider();

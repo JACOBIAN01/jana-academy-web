@@ -2,8 +2,8 @@ import { motion } from "framer-motion";
 import { Mail, UserRound } from "lucide-react";
 import { useAuth } from "../Auth/AuthProvider";
 import logo from "../assets/logo.png";
-import Navbar from "../components/Navbar";
-import SignOutButton from "../components/GoogleSignOut";
+import Navbar from "../components/navbar";
+import SignOutButton from "../components/googleSignOut";
 import { AskSignIn } from "./Home";
 
 const Profile = () => {
@@ -59,7 +59,7 @@ const Profile = () => {
 
           <div className="px-5 pb-6 sm:px-8 sm:pb-8">
             <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 md:flex-row md:items-end md:justify-between">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end mt-8">
                 <motion.img
                   initial={{ opacity: 0, scale: 0.82 }}
                   animate={{ opacity: 1, scale: 1 }}

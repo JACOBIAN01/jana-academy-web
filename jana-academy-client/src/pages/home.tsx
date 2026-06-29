@@ -1,9 +1,9 @@
 import logo from "../assets/logo.png";
-import Navbar from "../components/Navbar";
-import News from "../components/News";
-import SignUpButton from "../components/GoogleSignIn";
+import Navbar from "../components/navbar";
+import News from "../components/news";
+import SignUpButton from "../components/googleSignIn";
 import { useAuth } from "../Auth/AuthProvider";
-import JAQPL from "../components/JAQPL";
+import JAQPL from "../components/jaqpl";
 import YearlyQuizResults from "../components/YearlyQuizResults";
 
 const Home = () => {
