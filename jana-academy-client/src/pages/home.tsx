@@ -4,7 +4,7 @@ import News from "../components/news";
 import SignUpButton from "../components/googleSignIn";
 import { useAuth } from "../Auth/AuthProvider";
 import JAQPL from "../components/jaqpl";
-import YearlyQuizResults from "../components/YearlyQuizResults";
+import YearlyQuizResults from "../components/yearlyQuizResults";
 
 const Home = () => {
   const { user } = useAuth();
