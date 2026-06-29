@@ -28,7 +28,7 @@ export default function News() {
   }, []);
 
   return (
-    <div>
+    <div className="mt-6 md:mt-8">
       {news.length === 0 ? (
         <div className="flex gap-4 overflow-x-auto px-4 py-3 scrollbar-hide">
           {new Array(10).fill(null).map((_,i)=>{

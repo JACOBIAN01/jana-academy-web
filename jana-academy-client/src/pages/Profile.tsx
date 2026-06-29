@@ -1,0 +1,144 @@
+import { motion } from "framer-motion";
+import { Mail, UserRound } from "lucide-react";
+import { useAuth } from "../Auth/AuthProvider";
+import logo from "../assets/logo.png";
+import Navbar from "../components/Navbar";
+import SignOutButton from "../components/GoogleSignOut";
+import { AskSignIn } from "./Home";
+
+const Profile = () => {
+  const { user } = useAuth();
+
+  if (!user) {
+    return <AskSignIn />;
+  }
+
+  const photoUrl = user.photoURL || logo;
+  const joinedDate = user.metadata?.creationTime
+    ? new Date(user.metadata.creationTime).toLocaleDateString()
+    : "Not available";
+  const lastLoginDate = user.metadata?.lastSignInTime
+    ? new Date(user.metadata.lastSignInTime).toLocaleString()
+    : "Not available";
+  const detailCards = [
+    {
+      title: "Personal Information",
+      icon: UserRound,
+      items: [
+        { label: "Name", value: user.displayName || "Not available" },
+        { label: "Email", value: user.email || "Not available" },
+      ],
+    },
+    {
+      title: "Account Activity",
+      icon: Mail,
+      items: [
+        { label: "Joined", value: joinedDate },
+        { label: "Last sign in", value: lastLoginDate },
+      ],
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 pb-10 pt-1">
+      <Navbar user={user} />
+
+      <motion.main
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: "easeOut" }}
+        className="w-[94%] max-w-5xl mx-auto mt-6 md:mt-10"
+      >
+        <motion.section
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-xl shadow-rose-100/70 ring-1 ring-rose-100/70"
+        >
+          <div className="h-28 bg-linear-to-r from-rose-600 via-pink-400 to-amber-300 md:h-36" />
+
+          <div className="px-5 pb-6 sm:px-8 sm:pb-8">
+            <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 md:flex-row md:items-end md:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <motion.img
+                  initial={{ opacity: 0, scale: 0.82 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.42, delay: 0.1, ease: "easeOut" }}
+                  src={photoUrl}
+                  alt={user.displayName || "User profile"}
+                  className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover shadow-xl shadow-gray-200 sm:h-32 sm:w-32"
+                />
+
+                <div className="sm:mb-2">
+                  <motion.h1
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.14 }}
+                    className="text-3xl font-bold leading-tight text-gray-950 sm:text-4xl"
+                  >
+                    {user.displayName || "Jana Academy User"}
+                  </motion.h1>
+                  <motion.p
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.18 }}
+                    className="mt-2 max-w-xl text-base leading-relaxed text-gray-600"
+                  >
+                    Manage your Jana Academy account details.
+                  </motion.p>
+                </div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.2 }}
+                className="sm:mb-1"
+              >
+                <SignOutButton />
+              </motion.div>
+            </div>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {detailCards.map((card, index) => {
+                const Icon = card.icon;
+                return (
+                  <motion.div
+                    key={card.title}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: 0.24 + index * 0.08 }}
+                    whileHover={{ y: -3 }}
+                    className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <div className="flex items-center gap-3 text-rose-600">
+                      <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h2 className="text-lg font-semibold">{card.title}</h2>
+                    </div>
+
+                    <dl className="mt-5 space-y-5">
+                      {card.items.map((item) => (
+                        <div key={item.label}>
+                          <dt className="text-sm font-semibold text-gray-500">
+                            {item.label}
+                          </dt>
+                          <dd className="mt-1 break-words text-lg font-medium text-gray-950">
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </motion.section>
+      </motion.main>
+    </div>
+  );
+};
+
+export default Profile;

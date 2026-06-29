@@ -1,6 +1,6 @@
 import { useAuth } from "../Auth/AuthProvider";
 import AboutComp from "../components/AboutComponent";
-import Navbar from "../components/navbar";
+import Navbar from "../components/Navbar";
 
 const About_us = () => {
   const { user } = useAuth();
