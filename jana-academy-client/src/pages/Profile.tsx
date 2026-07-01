@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { Mail, UserRound } from "lucide-react";
 import { useAuth } from "../Auth/AuthProvider";
-import logo from "../assets/logo.png";
 import Navbar from "../components/navbar";
 import SignOutButton from "../components/googleSignOut";
 import { AskSignIn } from "./home";
@@ -24,7 +23,7 @@ const Profile = () => {
     return <AskSignIn />;
   }
 
-  const photoUrl = appUser.photoURL || logo;
+  const photoUrl = user.photoURL || appUser.photoURL;
 
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()

@@ -16,9 +16,9 @@ const pulse: Variants = {
 
 export default function ProfileLoader() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-50 via-white to-pink-50">
+    <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50">
       {/* Cover */}
-      <div className="h-36 bg-gradient-to-r from-rose-500 via-pink-400 to-amber-300" />
+      <div className="h-36 bg-linearto-r from-rose-500 via-pink-400 to-amber-300" />
 
       <div className="max-w-5xl mx-auto px-5 -mt-16">
         <div className="rounded-3xl bg-white shadow-2xl p-8 border border-rose-100">
@@ -32,7 +32,7 @@ export default function ProfileLoader() {
                 variants={pulse}
                 initial="initial"
                 animate="animate"
-                className="h-32 w-32 rounded-full bg-gradient-to-r from-rose-100 via-rose-200 to-pink-100"
+                className="h-32 w-32 rounded-full bg-linear-to-r from-rose-100 via-rose-200 to-pink-100"
               />
 
               <div className="space-y-4">
