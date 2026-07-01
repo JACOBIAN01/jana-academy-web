@@ -5,16 +5,27 @@ import logo from "../assets/logo.png";
 import Navbar from "../components/navbar";
 import SignOutButton from "../components/googleSignOut";
 import { AskSignIn } from "./home";
+import ProfileLoader from "../components/profileLoader.tsx";
 
 // User Profile Page
 const Profile = () => {
-  const { user } = useAuth();
+  const { user, appUser, role, loading } = useAuth();
+
+
+  if (loading) {
+    return (
+      <>
+        <ProfileLoader/>
+      </>
+    );
+  }
 
   if (!user) {
     return <AskSignIn />;
   }
 
-  const photoUrl = user.photoURL || logo;
+  const photoUrl = appUser.photoURL || logo;
+
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
     : "Not available";
@@ -66,6 +77,7 @@ const Profile = () => {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.42, delay: 0.1, ease: "easeOut" }}
                   src={photoUrl}
+                  referrerPolicy="no-referrer"
                   alt={user.displayName || "User profile"}
                   className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover shadow-xl shadow-gray-200 sm:h-32 sm:w-32"
                 />
@@ -85,7 +97,7 @@ const Profile = () => {
                     transition={{ duration: 0.35, delay: 0.18 }}
                     className="mt-2 max-w-xl text-base leading-relaxed text-gray-600"
                   >
-                    Manage your Jana Academy account details.
+                    {role || "User"}
                   </motion.p>
                 </div>
               </div>
@@ -125,7 +137,7 @@ const Profile = () => {
                           <dt className="text-sm font-semibold text-gray-500">
                             {item.label}
                           </dt>
-                          <dd className="mt-1 break-words text-lg font-medium text-gray-950">
+                          <dd className="mt-1 wrap-break-word text-lg font-medium text-gray-950">
                             {item.value}
                           </dd>
                         </div>

@@ -4,6 +4,7 @@ import Navbar from "../components/navbar";
 
 const About_us = () => {
   const { user } = useAuth();
+
   return (
     <div>
       <Navbar user={user} />

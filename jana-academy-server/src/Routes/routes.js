@@ -1,7 +1,10 @@
 const express = require("express");
-const { getAllNews } = require("../Controllers/controller");
+const { getAllNews } = require("../Controllers/news_controller");
+const { syncUser } = require("../Controllers/role_controller");
 const router = express.Router();
 
-router.get("/", getAllNews);
+router.get("/news", getAllNews);
+router.post("/users/sync", syncUser);
+
 
 module.exports = router;
