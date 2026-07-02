@@ -23,7 +23,7 @@ const Profile = () => {
     return <AskSignIn />;
   }
 
-  const photoUrl = user.photoURL || appUser.photoURL;
+  const photoUrl = user.photoURL || appUser.photoURL ||  "";
 
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
