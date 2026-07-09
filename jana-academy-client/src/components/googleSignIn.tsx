@@ -5,8 +5,7 @@ export default function SignUpButton() {
   const provider = new GoogleAuthProvider();
   const handleGoogleSignIn = async () => {
     try {
-      const result = await signInWithPopup(auth, provider);
-      console.log(result.user);
+      await signInWithPopup(auth, provider);
     } catch (error) {
       console.error(error);
     }

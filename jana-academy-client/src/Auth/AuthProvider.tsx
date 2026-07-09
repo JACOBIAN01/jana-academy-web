@@ -1,73 +1,62 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { useEffect, type ReactNode } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { useAuthStore } from "../store/authStore";
 import { auth } from "./auth";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const AuthContext = createContext<any>(null);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      const { setUser, setAppUser, setRole, setLoading, clearAuth } =
+        useAuthStore.getState();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function AuthProvider({ children }: any) {
-  const [user, setUser] = useState<User | null>(null);
-  const [role, setRole] = useState<string | null>(null);
-  const [appUser, setAppUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+      setLoading(true);
 
-
-useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-    setLoading(true);
-
-    if (!currentUser) {
-      setUser(null);
-      setRole(null);
-      setAppUser(null);
-      setLoading(false);
-      return;
-    }
-
-    setUser(currentUser);
-
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/v1/users/sync`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            firebaseUid: currentUser.uid,
-            name: currentUser.displayName,
-            email: currentUser.email,
-            photoURL: currentUser.photoURL,
-          }),
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to sync user");
+      if (!currentUser) {
+        clearAuth();
+        return;
       }
 
-      const data = await response.json();
+      setUser(currentUser);
 
-      setAppUser(data.user);
-      setRole(data.role);
-    } catch (error) {
-      console.error("User sync failed:", error);
-      setAppUser(null);
-      setRole(null);
-    } finally {
-      setLoading(false);
-    }
-  });
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/v1/users/sync`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              firebaseUid: currentUser.uid,
+              name: currentUser.displayName,
+              email: currentUser.email,
+              photoURL: currentUser.photoURL,
+            }),
+          },
+        );
 
-  return unsubscribe;
-}, []);
+        if (!response.ok) {
+          throw new Error("Failed to sync user");
+        }
 
-  return (
-    <AuthContext.Provider value={{ user, appUser, role, loading }}>{children}</AuthContext.Provider>
-  );
+        const data = await response.json();
+
+        setAppUser(data.user);
+        setRole(data.role);
+      } catch (error) {
+        console.error("User sync failed:", error);
+        setAppUser(null);
+        setRole(null);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
+  return <>{children}</>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = useAuthStore;

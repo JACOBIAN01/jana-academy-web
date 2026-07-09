@@ -10,7 +10,6 @@ import ProfileLoader from "../components/profileLoader.tsx";
 const Profile = () => {
   const { user, appUser, role, loading } = useAuth();
 
-
   if (loading) {
     return (
       <>
@@ -23,8 +22,8 @@ const Profile = () => {
     return <AskSignIn />;
   }
 
-  const photoUrl = user.photoURL || appUser.photoURL ||  "";
-
+  const photoUrl = user.photoURL || appUser?.photoURL || "";
+  console.log(photoUrl)
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
     : "Not available";
