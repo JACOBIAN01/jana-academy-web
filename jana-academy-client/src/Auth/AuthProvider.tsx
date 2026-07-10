@@ -19,12 +19,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(currentUser);
 
       try {
+        const idToken = await currentUser.getIdToken();
         const response = await fetch(
           `${import.meta.env.VITE_API_URL}/api/v1/users/sync`,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "Authorization": `Bearer ${idToken}`,
             },
             body: JSON.stringify({
               firebaseUid: currentUser.uid,

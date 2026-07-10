@@ -5,9 +5,15 @@ import SignUpButton from "../components/googleSignIn";
 import { useAuth } from "../Auth/AuthProvider";
 import JAQPL from "../components/jaqpl";
 import YearlyQuizResults from "../components/yearlyQuizResults";
+import ProfileLoader from "../components/profileLoader";
 
 const Home = () => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <ProfileLoader />;
+  }
+
   if (!user) {
     return (
       <>

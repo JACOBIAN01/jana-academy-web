@@ -2,11 +2,15 @@ const User = require("../Schema/userSchema");
 
 async function syncUser(req, res) {
   try {
-    const { firebaseUid, name, email, photoURL } = req.body;
+    // req.user is populated by the verifyFirebaseToken middleware
+    const firebaseUid = req.user.sub;
+    const email = req.user.email;
+    const name = req.user.name || req.body.name || "";
+    const photoURL = req.user.picture || req.body.photoURL || "";
 
     if (!firebaseUid || !email) {
       return res.status(400).json({
-        message: "firebaseUid and email are required",
+        message: "Authentication token missing UID or email",
       });
     }
 
@@ -20,6 +24,24 @@ async function syncUser(req, res) {
         photoURL,
         role: "User",
       });
+    } else {
+      // Update fields if changed
+      let changed = false;
+      if (name && user.name !== name) {
+        user.name = name;
+        changed = true;
+      }
+      if (email && user.email !== email) {
+        user.email = email;
+        changed = true;
+      }
+      if (photoURL && user.photoURL !== photoURL) {
+        user.photoURL = photoURL;
+        changed = true;
+      }
+      if (changed) {
+        await user.save();
+      }
     }
 
     return res.status(200).json({

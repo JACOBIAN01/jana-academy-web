@@ -18,7 +18,7 @@ export default function ProfileLoader() {
   return (
     <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50">
       {/* Cover */}
-      <div className="h-36 bg-linearto-r from-rose-500 via-pink-400 to-amber-300" />
+      <div className="h-36 bg-linear-to-r from-rose-500 via-pink-400 to-amber-300" />
 
       <div className="max-w-5xl mx-auto px-5 -mt-16">
         <div className="rounded-3xl bg-white shadow-2xl p-8 border border-rose-100">
