@@ -25,9 +25,9 @@ export default function News() {
   }, [API_URL]);
 
   return (
-    <div className="mt-6 md:mt-8">
+    <div className="max-w-7xl mx-auto px-4 mt-6 md:mt-8">
       {news.length === 0 ? (
-        <div className="flex gap-4 overflow-x-auto px-4 py-3 scrollbar-hide">
+        <div className="flex gap-4 overflow-x-auto py-3 scrollbar-hide">
           {new Array(10).fill(null).map((_, i) => {
             return (
               <div key={i}>
@@ -37,7 +37,7 @@ export default function News() {
           })}
         </div>
       ) : (
-        <div className="flex gap-4 overflow-x-auto px-4 py-3 scrollbar-hide whitespace-nowrap">
+        <div className="flex gap-4 overflow-x-auto py-3 scrollbar-hide whitespace-nowrap">
           {news.map((e, i) => {
             return <NewsCard key={i} article={e} />;
           })}

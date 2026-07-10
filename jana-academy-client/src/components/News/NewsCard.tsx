@@ -10,7 +10,7 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
   const default_image_url =
     "https://img.magnific.com/free-vector/gradient-breaking-news-logo-design_23-2151157248.jpg?semt=ais_hybrid&w=740&q=80";
   return (
-    <div className="min-w-70 max-w-70 bg-white rounded-lg shadow border border-gray-200 overflow-hidden hover:shadow-lg transition flex-shrink-0">
+    <div className="min-w-70 max-w-70 bg-white rounded-xl shadow border border-gray-200 overflow-hidden hover:shadow-lg transition flex-shrink-0">
       <img
         src={article.image_url ?? default_image_url}
         alt={article.title}
