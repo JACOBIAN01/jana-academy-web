@@ -24,6 +24,15 @@ const userSchema = new mongoose.Schema(
       enum: ["Super_Admin", "Admin", "User"],
       default: "User",
     },
+    status: {
+      type: String,
+      enum: ["Active", "Banned"],
+      default: "Active",
+    },
+    points: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );

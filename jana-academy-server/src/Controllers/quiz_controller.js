@@ -1,0 +1,174 @@
+const Question = require("../Schema/questionSchema");
+const Answer = require("../Schema/answerSchema");
+const User = require("../Schema/userSchema");
+
+async function getActiveQuestion(req, res) {
+  try {
+    const question = await Question.findOne({ isActive: true });
+    if (!question) {
+      return res.status(200).json({ question: null, userAnswer: null });
+    }
+
+    const userAnswer = await Answer.findOne({
+      questionId: question._id,
+      userId: req.mongoUser._id,
+    });
+
+    return res.status(200).json({ question, userAnswer });
+  } catch (error) {
+    console.error("Get Active Question Error:", error);
+    return res.status(500).json({ message: "Failed to fetch daily question" });
+  }
+}
+
+async function createQuestion(req, res) {
+  try {
+    const { questionText } = req.body;
+
+    if (!questionText) {
+      return res.status(400).json({ message: "questionText is required" });
+    }
+
+    // Mark previous active questions as inactive
+    await Question.updateMany({ isActive: true }, { isActive: false });
+
+    const question = await Question.create({
+      questionText,
+      isActive: true,
+      uploadedBy: req.mongoUser._id,
+    });
+
+    return res.status(201).json({
+      message: "Daily question created successfully",
+      question,
+    });
+  } catch (error) {
+    console.error("Create Question Error:", error);
+    return res.status(500).json({ message: "Failed to create daily question" });
+  }
+}
+
+async function submitAnswer(req, res) {
+  try {
+    const { questionId, answerText } = req.body;
+
+    if (!questionId || !answerText) {
+      return res
+        .status(400)
+        .json({ message: "questionId and answerText are required" });
+    }
+
+    const question = await Question.findById(questionId);
+    if (!question) {
+      return res.status(404).json({ message: "Question not found" });
+    }
+
+    // Block double submissions
+    const existing = await Answer.findOne({
+      questionId,
+      userId: req.mongoUser._id,
+    });
+    if (existing) {
+      return res
+        .status(400)
+        .json({ message: "You have already answered this question today" });
+    }
+
+    const answer = await Answer.create({
+      questionId,
+      userId: req.mongoUser._id,
+      answerText,
+    });
+
+    return res.status(201).json({
+      message: "Answer submitted successfully",
+      answer,
+    });
+  } catch (error) {
+    console.error("Submit Answer Error:", error);
+    return res.status(500).json({ message: "Failed to submit answer" });
+  }
+}
+
+async function getAnswersForGrading(req, res) {
+  try {
+    const activeQuestion = await Question.findOne({ isActive: true });
+    if (!activeQuestion) {
+      return res.status(200).json([]);
+    }
+
+    const answers = await Answer.find({ questionId: activeQuestion._id })
+      .populate("userId", "name email photoURL points")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json(answers);
+  } catch (error) {
+    console.error("Get Answers For Grading Error:", error);
+    return res.status(500).json({ message: "Failed to fetch answers" });
+  }
+}
+
+async function gradeAnswer(req, res) {
+  try {
+    const { id } = req.params;
+    const { isCorrect, points } = req.body;
+
+    if (isCorrect === undefined || points === undefined) {
+      return res
+        .status(400)
+        .json({ message: "isCorrect and points are required" });
+    }
+
+    const answer = await Answer.findById(id);
+    if (!answer) {
+      return res.status(404).json({ message: "Answer not found" });
+    }
+
+    // Avoid double grading the exact same correct status
+    const previouslyCorrect = answer.isCorrect;
+    const previousPoints = answer.pointsAwarded;
+
+    answer.isCorrect = isCorrect;
+    answer.pointsAwarded = isCorrect ? points : 0;
+    await answer.save();
+
+    // Adjust user points based on grading change
+    const user = await User.findById(answer.userId);
+    if (user) {
+      let pointsDifference = 0;
+      if (isCorrect) {
+        // If corrected or updated
+        pointsDifference = points - (previouslyCorrect ? previousPoints : 0);
+      } else if (previouslyCorrect) {
+        // If changed from correct to incorrect
+        pointsDifference = -previousPoints;
+      }
+
+      if (pointsDifference !== 0) {
+        user.points = Math.max(0, (user.points || 0) + pointsDifference);
+        await user.save();
+      }
+    }
+
+    const populatedAnswer = await answer.populate(
+      "userId",
+      "name email photoURL points"
+    );
+
+    return res.status(200).json({
+      message: "Answer graded successfully",
+      answer: populatedAnswer,
+    });
+  } catch (error) {
+    console.error("Grade Answer Error:", error);
+    return res.status(500).json({ message: "Failed to grade answer" });
+  }
+}
+
+module.exports = {
+  getActiveQuestion,
+  createQuestion,
+  submitAnswer,
+  getAnswersForGrading,
+  gradeAnswer,
+};

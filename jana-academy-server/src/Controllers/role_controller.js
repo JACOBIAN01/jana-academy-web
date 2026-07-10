@@ -25,6 +25,11 @@ async function syncUser(req, res) {
         role: "User",
       });
     } else {
+      if (user.status === "Banned") {
+        return res.status(403).json({
+          message: "Your account has been banned. Please contact support.",
+        });
+      }
       // Update fields if changed
       let changed = false;
       if (name && user.name !== name) {
@@ -48,6 +53,8 @@ async function syncUser(req, res) {
       message: "User synced successfully",
       user,
       role: user.role,
+      points: user.points || 0,
+      status: user.status || "Active",
     });
   } catch (error) {
     console.log("Sync User Error:", error);

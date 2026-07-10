@@ -1,16 +1,20 @@
 import { useAuth } from "../Auth/AuthProvider";
-import AboutComp from "../components/AboutComponent";
-import Navbar from "../components/navbar";
+import AboutComponent from "../components/About/AboutComponent";
+import Navbar from "../components/Navbar/Navbar";
+import Footer from "../components/Footer/Footer";
 
-const About_us = () => {
+const About = () => {
   const { user } = useAuth();
 
   return (
-    <div>
+    <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
       <Navbar user={user} />
-      <AboutComp />
+      <div className="flex-1">
+        <AboutComponent />
+      </div>
+      <Footer />
     </div>
   );
 };
 
-export default About_us;
+export default About;

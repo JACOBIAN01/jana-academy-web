@@ -1,4 +1,3 @@
-
 export default function JAQPL() {
   const jaqpl_result = [
     {
@@ -30,16 +29,6 @@ export default function JAQPL() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 py-8">
-      {/* Banner
-      <div  className=" mx-auto w-full max-w-3xl h-44 md:h-52 overflow-hidden rounded-xl shadow-md">
-        <img
-          src={Image}
-          alt="Jana Academy Quiz Premier League"
-          width={1280}
-          height={896}
-         className="w-full h-full object-cover"
-        />
-      </div> */}
       {/* Heading */}
       <div className="text-center mb-8">
         <h1 className="text-3xl md:text-4xl font-bold text-[#b3133d]">

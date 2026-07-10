@@ -38,6 +38,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
 
         if (!response.ok) {
+          if (response.status === 403) {
+            const errData = await response.json();
+            alert(errData.message || "Your account has been banned.");
+            await auth.signOut();
+            clearAuth();
+            return;
+          }
           throw new Error("Failed to sync user");
         }
 

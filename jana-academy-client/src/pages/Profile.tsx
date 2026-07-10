@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { Mail, UserRound } from "lucide-react";
 import { useAuth } from "../Auth/AuthProvider";
-import Navbar from "../components/navbar";
-import SignOutButton from "../components/googleSignOut";
-import { AskSignIn } from "./home";
-import ProfileLoader from "../components/profileLoader.tsx";
+import Navbar from "../components/Navbar/Navbar";
+import GoogleSignOut from "../components/Auth/GoogleSignOut";
+import AskSignIn from "../components/Auth/AskSignIn";
+import ProfileLoader from "../components/Profile/ProfileLoader";
+import Footer from "../components/Footer/Footer";
 
 // User Profile Page
 const Profile = () => {
@@ -50,14 +51,14 @@ const Profile = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 pb-10 pt-1">
+    <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50 pt-1">
       <Navbar user={user} />
 
       <motion.main
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.42, ease: "easeOut" }}
-        className="w-[94%] max-w-5xl mx-auto mt-6 md:mt-10"
+        className="flex-1 w-[94%] max-w-5xl mx-auto mt-6 md:mt-10 pb-10"
       >
         <motion.section
           initial={{ opacity: 0, scale: 0.98 }}
@@ -106,7 +107,7 @@ const Profile = () => {
                 transition={{ duration: 0.35, delay: 0.2 }}
                 className="sm:mb-1"
               >
-                <SignOutButton />
+                <GoogleSignOut />
               </motion.div>
             </div>
 
@@ -148,6 +149,7 @@ const Profile = () => {
           </div>
         </motion.section>
       </motion.main>
+      <Footer />
     </div>
   );
 };

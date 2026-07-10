@@ -1,39 +1,5 @@
-const jwt = require("jsonwebtoken");
-
-let cachedCertificates = {};
-let certificatesExpiry = 0;
-
-async function getGoogleCertificates() {
-  const now = Date.now();
-  if (Object.keys(cachedCertificates).length > 0 && now < certificatesExpiry) {
-    return cachedCertificates;
-  }
-
-  try {
-    const res = await fetch(
-      "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"
-    );
-    if (!res.ok) {
-      throw new Error("Failed to fetch Google certificates");
-    }
-
-    const cacheControl = res.headers.get("cache-control");
-    let maxAge = 3600;
-    if (cacheControl) {
-      const match = cacheControl.match(/max-age=(\d+)/);
-      if (match) {
-        maxAge = parseInt(match[1], 10);
-      }
-    }
-
-    cachedCertificates = await res.json();
-    certificatesExpiry = now + maxAge * 1000;
-    return cachedCertificates;
-  } catch (err) {
-    console.error("Error fetching Google public certificates:", err);
-    throw err;
-  }
-}
+const { verifyFirebaseIdToken } = require("../Utils/authUtils");
+const User = require("../Schema/userSchema");
 
 async function verifyFirebaseToken(req, res, next) {
   try {
@@ -45,31 +11,18 @@ async function verifyFirebaseToken(req, res, next) {
     }
 
     const token = authHeader.split(" ")[1];
-    const decodedHeader = jwt.decode(token, { complete: true });
+    const verified = await verifyFirebaseIdToken(token);
 
-    if (!decodedHeader || !decodedHeader.header || !decodedHeader.header.kid) {
-      return res.status(401).json({
-        message: "Invalid token structure",
-      });
+    // Fetch user from database to check status and load role
+    const user = await User.findOne({ firebaseUid: verified.sub });
+    if (user) {
+      if (user.status === "Banned") {
+        return res.status(403).json({
+          message: "Your account has been banned. Please contact support.",
+        });
+      }
+      req.mongoUser = user;
     }
-
-    const kid = decodedHeader.header.kid;
-    const certs = await getGoogleCertificates();
-    const publicCert = certs[kid];
-
-    if (!publicCert) {
-      return res.status(401).json({
-        message: "Token signed by unknown certificate",
-      });
-    }
-
-    const projectId = process.env.FIREBASE_PROJECT_ID || "jana-academy-web-2f5ae";
-
-    const verified = jwt.verify(token, publicCert, {
-      algorithms: ["RS256"],
-      audience: projectId,
-      issuer: `https://securetoken.google.com/${projectId}`,
-    });
 
     req.user = verified;
     next();
@@ -82,4 +35,19 @@ async function verifyFirebaseToken(req, res, next) {
   }
 }
 
-module.exports = { verifyFirebaseToken };
+function authorizeRoles(...roles) {
+  return (req, res, next) => {
+    if (!req.mongoUser) {
+      return res.status(401).json({ message: "Unauthorized: User not registered in database" });
+    }
+    if (!roles.includes(req.mongoUser.role)) {
+      return res.status(403).json({ message: "Forbidden: Access is denied" });
+    }
+    next();
+  };
+}
+
+module.exports = {
+  verifyFirebaseToken,
+  authorizeRoles,
+};

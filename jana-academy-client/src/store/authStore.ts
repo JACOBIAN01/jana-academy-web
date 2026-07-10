@@ -10,6 +10,8 @@ type AppUser = {
   email: string;
   photoURL?: string;
   role: "Super_Admin" | "Admin" | "User";
+  points?: number;
+  status?: "Active" | "Banned";
 } | null;
 
 type AuthStore = {
@@ -23,6 +25,7 @@ type AuthStore = {
   setRole: (role: Role) => void;
   setLoading: (loading: boolean) => void;
   clearAuth: () => void;
+  setPoints: (points: number) => void;
 };
 
 export const useAuthStore = create<AuthStore>((set) => ({
@@ -43,4 +46,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
       role: null,
       loading: false,
     }),
+
+  setPoints: (points) =>
+    set((state) => ({
+      appUser: state.appUser ? { ...state.appUser, points } : null,
+    })),
 }));

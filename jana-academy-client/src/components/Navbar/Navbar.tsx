@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Home, Info, Menu, UserRound, X } from "lucide-react";
+import { Home, Info, Menu, UserRound, X, Image, Settings } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Logo from "../assets/logo.png";
+import Logo from "../../assets/logo.png";
+import { useAuth } from "../../Auth/AuthProvider";
 
 type NavbarProps = {
   user?: {
@@ -14,9 +15,11 @@ type NavbarProps = {
 export default function Navbar({ user }: NavbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { role, appUser } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const userName = user?.displayName || "User";
   const firstName = userName.split(" ")[0];
+  const points = appUser?.points || 0;
   const isActive = (path: string) => location.pathname === path;
 
   function handleNavigate(path: string) {
@@ -36,8 +39,28 @@ export default function Navbar({ user }: NavbarProps) {
 
   const navItems = [
     { label: "Home", path: "/", icon: Home, onClick: handleHomeNavigate },
-    { label: "About Us", path: "/about", icon: Info, onClick: handleAboutNavigate },
+    {
+      label: "About Us",
+      path: "/about",
+      icon: Info,
+      onClick: handleAboutNavigate,
+    },
+    {
+      label: "Gallery",
+      path: "/gallery",
+      icon: Image,
+      onClick: () => handleNavigate("/gallery"),
+    },
   ];
+
+  if (role === "Admin" || role === "Super_Admin") {
+    navItems.push({
+      label: "Manage",
+      path: "/manage",
+      icon: Settings,
+      onClick: () => handleNavigate("/manage"),
+    });
+  }
 
   return (
     <motion.nav
@@ -103,7 +126,7 @@ export default function Navbar({ user }: NavbarProps) {
               aria-current={isActive("/profile") ? "page" : undefined}
             >
               <span className="hidden font-semibold md:inline">
-                Welcome, {firstName}
+                Welcome, {firstName} ({points} pts)
               </span>
 
               <img
@@ -123,7 +146,11 @@ export default function Navbar({ user }: NavbarProps) {
             aria-label="Toggle navigation menu"
             aria-expanded={isMenuOpen}
           >
-            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {isMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
           </motion.button>
         </div>
       </div>

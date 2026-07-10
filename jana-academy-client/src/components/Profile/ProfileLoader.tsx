@@ -22,12 +22,9 @@ export default function ProfileLoader() {
 
       <div className="max-w-5xl mx-auto px-5 -mt-16">
         <div className="rounded-3xl bg-white shadow-2xl p-8 border border-rose-100">
-
           {/* Profile */}
           <div className="flex flex-col md:flex-row md:items-end md:justify-between">
-
             <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5">
-
               <motion.div
                 variants={pulse}
                 initial="initial"
@@ -36,7 +33,6 @@ export default function ProfileLoader() {
               />
 
               <div className="space-y-4">
-
                 <motion.div
                   variants={pulse}
                   initial="initial"
@@ -64,7 +60,6 @@ export default function ProfileLoader() {
           {/* Cards */}
 
           <div className="grid md:grid-cols-2 gap-6 mt-10">
-
             {[1, 2].map((i) => (
               <div
                 key={i}

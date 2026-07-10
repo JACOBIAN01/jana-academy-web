@@ -50,9 +50,7 @@ export default function YearlyQuizResults() {
           >
             {/* Year Header */}
             <div className="bg-[#e63b67] py-2.5 text-center">
-              <h3 className="text-xl font-bold text-white">
-                📅 {item.year}
-              </h3>
+              <h3 className="text-xl font-bold text-white">📅 {item.year}</h3>
             </div>
 
             {/* 1st */}
