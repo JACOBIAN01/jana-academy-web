@@ -1,192 +1,220 @@
-# Jana Academy Web
+<div align="center">
 
-A modern full-stack web platform for **Jana Academy**, built to bring the academy's learning community, quiz culture, news updates, student feedback, and administrative controls into one cohesive, premium, and fully responsive digital space.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E293B,100:0EA5E9&height=200&section=header&text=Jana%20Academy%20Web&fontSize=48&fontColor=F8FAFC&fontAlignY=40&desc=A%20Full-Stack%20Learning%20Platform%20%E2%80%94%20Engineering%20Overview&descAlignY=60&descSize=15&animation=fadeIn" width="100%"/>
 
----
+<p>
+  <img src="https://img.shields.io/badge/status-production-0EA5E9?style=flat-square&labelColor=0F172A" />
+  <img src="https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-1E293B?style=flat-square&labelColor=0F172A&color=38BDF8" />
+  <img src="https://img.shields.io/badge/backend-Node.js%20%2B%20Express-1E293B?style=flat-square&labelColor=0F172A&color=38BDF8" />
+  <img src="https://img.shields.io/badge/database-MongoDB-1E293B?style=flat-square&labelColor=0F172A&color=38BDF8" />
+  <img src="https://img.shields.io/badge/cache-Redis-1E293B?style=flat-square&labelColor=0F172A&color=38BDF8" />
+</p>
 
-## 🚀 Key Features
+</div>
 
-### 🔒 1. Advanced Security & Role-Based Access Control (RBAC)
-- **Firebase JWT Authentication**: Validates Google ID tokens cryptographically using Google public certificates, checking signatures with `RS256` encryption.
-- **Account Ban Enforcements**: Instantly rejects network queries from users marked as `Banned` in MongoDB. The client catches these exceptions to automatically sign out the user, clear local session stores, and alert the user.
-- **Administrative Hierarchies**: Restricts administrative role changes and status bans so that regular `Admin` accounts cannot demote or ban other `Admin` or `Super_Admin` profiles. Only `Super_Admin` retains complete domain clearance.
+<br/>
 
-### 📊 2. Modular Admin Dashboard (`/manage`)
-A clean, tabbed administration panel restricted only to `Admin` and `Super_Admin` roles:
-- **Overview & Metrics**: Key stats showing Total Users, Active Admins, Banned Accounts, Gallery Uploads, and Feedback logs.
-- **User Directory**: Search and filter members dynamically by name, email, role, or status with inline controls to demote/promote roles or ban/unban accounts.
-- **Daily Quiz Console**: Form to publish today's riddle and a tabular evaluation deck to review, grade (Correct/Incorrect), and award streak points to student submissions.
-- **Feedback Logs**: Reviews all comments and suggestions submitted by student members.
+## Overview
 
-### 🖼️ 3. Event Gallery & Showcase (`/gallery`)
-- Displays academy event captures in a responsive card grid.
-- Authenticated administrators can upload new captures with a description text directly from the page. Supports local file selection (automatically converted to Base64) or direct image URL fallbacks.
+**Jana Academy Web** is the digital platform for Jana Academy, consolidating community engagement, an academic daily-quiz system, live news distribution, event media management, and administrative operations into a single application.
 
-### 🌟 4. Today's Special featured Day
-- A premium banner displayed at the top of the Home Page (preceding the News Feed) showcasing the event of the day.
-- **Graceful Fallback**: If the database is empty, the banner automatically falls back to rendering a default academy welcome card rather than hiding.
-- Admins can update the text and photo in real time via a quick overlay editor.
+The system is built around three engineering priorities: a cryptographically verified authorization layer, a self-hosted analytics pipeline (no third-party trackers), and a modular administrative console designed for day-to-day operational use rather than one-off configuration.
 
-### 🧠 5. Test Your Knowledge (Daily Quiz)
-- A daily academic quiz card loaded below the News Feed.
-- Allows students to submit answer descriptions and displays grading feedback (Evaluation Pending, Correct + Points Awarded, or Incorrect) instantly upon evaluation by administrators.
-- **Streak Points Badge**: Celebrates student scores directly beside their profile avatar in the Navbar (`Welcome, Name (pts)`).
-
-### 💬 6. Light-Themed Feedback Footer
-- Relocated the feedback form directly into a beautiful, light-themed footer styled with Jana Academy's signature rose/pink color scheme.
-- Contains the academy's location address, phone/email contact information, fast navigation links, social channel buttons, copyright text, and the student feedback uploader.
-- Styled as a **Sticky Footer** to remain anchored to the bottom of the page across all screen sizes.
+<br/>
 
 ---
 
-## 🛠️ Tech Stack
+<br/>
 
-### Frontend Client
-- **React & TypeScript**: Core component logic.
-- **Vite**: Ultra-fast hot-module replacement and compilation.
-- **Tailwind CSS**: Custom component design.
-- **Framer Motion**: Smooth entry animations and slide-up transitions.
-- **Firebase Authentication**: Client side session provider.
+## Core Capabilities
 
-### Backend Server
-- **Node.js & Express**: API gateway.
-- **MongoDB & Mongoose**: Database management.
-- **Redis Caching**: Caches news responses (24-hour TTL) with error fallbacks to keep the platform fast and online.
-- **jsonwebtoken**: Cryptographic signature validation.
+| Area | Summary |
+|---|---|
+| Authentication & Access Control | Firebase-issued JWTs verified server-side against Google's public keys using RS256; strict role hierarchy between `Admin` and `Super_Admin`. |
+| Administrative Console | Five-panel management interface covering platform metrics, user administration, quiz operations, historical results, and feedback review. |
+| Analytics Engine | First-party, self-hosted tracking of pageviews, referrers, device data, and Core Web Vitals, aggregated into session and traffic reports. |
+| Daily Quiz System | Question publishing, student submission handling, manual grading, and a persistent streak-points system. |
+| Content Management | Base64-based event gallery uploads and a real-time "Today's Special" homepage banner with admin-editable content. |
+| Caching Layer | Redis-backed caching of external news data with a 24-hour TTL and fallback-to-stale behavior on upstream failure. |
+
+<br/>
 
 ---
 
-## 📂 Project Architecture
+<br/>
+
+## Security & Access Control
+
+Authorization is enforced at the middleware layer on every protected request.
+
+- **Token verification.** Incoming requests are validated by fetching and locally caching Google's public certificates, then verifying the Firebase JWT signature using RS256.
+- **Ban enforcement.** Users flagged as `Banned` in MongoDB are rejected at the request level. The client detects the rejection, clears local session state, and signs the user out automatically.
+- **Role hierarchy.** A standard `Admin` account cannot modify the role or status of another `Admin` or `Super_Admin` account. Full administrative authority is restricted to `Super_Admin`.
+
+<br/>
+
+---
+
+<br/>
+
+## Administrative Console (`/manage`)
+
+The console is organized into five independent panels located under `src/components/Admin/`.
+
+<details>
+<summary><strong>Panel details</strong></summary>
+
+<br/>
+
+| Panel | Function |
+|---|---|
+| Overview | Displays platform-level metrics: total users, active admins, banned accounts, and feedback volume. |
+| Users Directory | Search and filter members by name, email, role, or status; inline role and ban-status management. |
+| Quiz Grading Console | Publishes the active daily question and provides an evaluation interface for grading submissions and awarding points. |
+| Yearly Results & JAQPL | CRUD interface for historical quiz seasons and Jana Academy Quiz Premier League standings. |
+| Feedback Logs | Read-only log of all feedback and suggestions submitted by users. |
+
+</details>
+
+<br/>
+
+---
+
+<br/>
+
+## Analytics Engine
+
+The platform does not rely on third-party analytics services. Tracking, aggregation, and reporting are implemented natively across the client and server.
+
+| Component | Description |
+|---|---|
+| Pageview Tracker | Assigns a persistent client-side identifier, records browser, referrer, and viewport data, and reports each hit to `POST /api/v1/analytics/hit`. |
+| Performance Collector | Captures Time to First Byte (TTFB) and First Contentful Paint (FCP) via the native `PerformanceObserver` API. |
+| Aggregation Controller | Computes bounce rate, average session duration, and top referrers, paths, countries, and operating systems from stored session data. |
+| Analytics Dashboard | A dedicated reporting view, restricted to `Super_Admin`, with configurable 24-hour, 7-day, and 30-day reporting windows. |
+
+<br/>
+
+---
+
+<br/>
+
+## Additional Functional Modules
+
+**Marquee-based result carousels.** Yearly quiz results and JAQPL leaderboard data are rendered in continuously scrolling carousels rather than static grids, implemented through a single reusable hook, `useMarqueeScroll.ts`, supporting drag, touch, and hover-to-pause interaction.
+
+**Today's Special banner.** A homepage feature highlighting the current event, with real-time admin editing and a default fallback state when no event is configured.
+
+**Event gallery.** Displays uploaded event media in a responsive grid. Images are serialized to Base64 client-side for direct storage in MongoDB.
+
+**Daily quiz and streak points.** Students submit written answers to the active question and receive one of three states — pending, correct with points awarded, or incorrect. Accumulated points are displayed in the navigation bar alongside the user's profile.
+
+**Feedback module.** A footer-integrated feedback form for collecting user suggestions, alongside academy contact information and navigation links.
+
+<br/>
+
+---
+
+<br/>
+
+## Technology Stack
+
+**Client:** React, TypeScript, Vite, Tailwind CSS, Framer Motion, Firebase Authentication, Zustand
+
+**Server:** Node.js, Express, MongoDB with Mongoose, Redis, jsonwebtoken
+
+<br/>
+
+---
+
+<br/>
+
+## System Architecture
 
 ```text
 jana-academy-web/
-├── jana-academy-client/       # React + TS Frontend
+├── jana-academy-client/          React + TypeScript frontend
 │   ├── src/
-│   │   ├── Auth/             # Context authentication & Firebase hooks
-│   │   ├── assets/           # Media files & brand logos
+│   │   ├── Auth/                 Authentication context & Firebase hooks
+│   │   ├── assets/               Media assets and brand resources
 │   │   ├── components/
-│   │   │   ├── About/        # Modular About page subsections
-│   │   │   ├── Auth/         # Sign-in templates & sign-out buttons
-│   │   │   ├── Feedback/     # Feedbacks components
-│   │   │   ├── Footer/       # Cohesive light-themed Footer
-│   │   │   ├── Navbar/       # Responsive navigation bar with Points badge
-│   │   │   ├── News/         # News cards and loading skeletons
-│   │   │   ├── Quiz/         # Test Your Knowledge & QPL tables
-│   │   │   └── Special/      # Today's Special day banner
-│   │   ├── pages/            # Page-level containers (Home, About, Gallery, ManageWebsite, Profile)
-│   │   └── store/            # Zustand global auth state store
-└── jana-academy-server/       # Express + Node Backend
+│   │   │   ├── Admin/            Overview, Users, Quiz, Results, Analytics, Feedback panels
+│   │   │   ├── Quiz/             Daily quiz components and result carousels
+│   │   │   └── Special/          Today's Special banner component
+│   │   ├── hooks/                 Custom hooks, including useMarqueeScroll
+│   │   ├── pages/                  Home, About, Gallery, ManageWebsite, Profile
+│   │   └── store/                  Zustand global authentication store
+│
+└── jana-academy-server/          Express + Node.js backend
     ├── src/
-    │   ├── Config/           # Centralized Redis connection instance
-    │   ├── Controllers/      # Business logic (News, Auth, Gallery, Quiz, Feedback, Admin)
-    │   ├── Middleware/       # token verification & authorizeRoles checks
-    │   ├── Schema/           # MongoDB schemas (User, Gallery, Special, Question, Answer, Feedback)
-    │   ├── Routes/           # API endpoints routing mapping
-    │   └── Utils/            # Centralized certificate caching & crypto validation
+    │   ├── Config/                Redis connection configuration
+    │   ├── Controllers/           News, Auth, Gallery, Quiz, Feedback, Admin, Analytics
+    │   ├── Middleware/            Token verification and role authorization
+    │   ├── Schema/                User, Gallery, Special, Question, Answer, Feedback, Visit, Vital
+    │   ├── Routes/                API endpoint definitions
+    │   └── Utils/                 Certificate caching and cryptographic validation
 ```
+
+<br/>
 
 ---
 
-## 🔌 API Routes Reference
+<br/>
 
-All routes require a valid Firebase ID Token passed in the `Authorization: Bearer <idToken>` header (except public news reads).
+## API Reference
 
-### Public & User Endpoints
+<details>
+<summary><strong>Public & User Endpoints</strong></summary>
+
+<br/>
+
+All routes require an `Authorization: Bearer <idToken>` header, with the exception of `/news`.
+
 | Method | Route | Description |
-| --- | --- | --- |
-| `GET` | `/api/v1/news` | Serves live Kolkata news (caching-enabled via Redis) |
-| `POST` | `/api/v1/users/sync` | Syncs Google logins to MongoDB. Returns user points, status, and role |
-| `GET` | `/api/v1/gallery` | Fetches all gallery cards (sorted by creation date) |
-| `GET` | `/api/v1/special` | Fetches Today's Special featured day details |
-| `GET` | `/api/v1/question/active` | Fetches the active daily quiz question and user's answer status |
-| `POST` | `/api/v1/question/answers` | Submits a user's answer for the active daily question |
-| `POST` | `/api/v1/feedback` | Saves a student feedback/suggestion record |
+|---|---|---|
+| `GET` | `/api/v1/news` | Retrieves regional news, served through Redis cache |
+| `POST` | `/api/v1/users/sync` | Synchronizes a Google login with MongoDB; returns points, status, and role |
+| `GET` | `/api/v1/gallery` | Retrieves the event gallery, sorted by creation date |
+| `GET` | `/api/v1/special` | Retrieves the active "Today's Special" details |
+| `GET` | `/api/v1/question/active` | Retrieves the active quiz question and the requesting user's submission status |
+| `POST` | `/api/v1/question/answers` | Submits an answer to the active quiz question |
+| `POST` | `/api/v1/feedback` | Submits a feedback or suggestion record |
+| `POST` | `/api/v1/analytics/hit` | Records a pageview event |
+| `POST` | `/api/v1/analytics/vital` | Records Core Web Vitals measurements |
 
-### Administrative Endpoints (Admin & Super Admin Roles)
+</details>
+
+<details>
+<summary><strong>Administrative Endpoints</strong> (Admin / Super Admin only)</summary>
+
+<br/>
+
 | Method | Route | Description |
-| --- | --- | --- |
-| `POST` | `/api/v1/gallery` | Uploads a new event card (bio + base64 image) |
-| `POST` | `/api/v1/special` | Upserts Today's Special day card |
-| `POST` | `/api/v1/question` | Publishes a new daily quiz question (deactivates previous questions) |
-| `GET` | `/api/v1/admin/stats` | Calculates metrics (user counts, admins, banned, feedback) |
-| `GET` | `/api/v1/admin/users` | Lists all users in the system (sorted by points) |
-| `PATCH` | `/api/v1/admin/users/:id/role` | Updates user role (restricted by hierarchy) |
-| `PATCH` | `/api/v1/admin/users/:id/status` | Bans or unbans a user account (restricted by hierarchy) |
-| `GET` | `/api/v1/admin/questions/answers` | Retrieves student answer submissions for the active question |
-| `PATCH` | `/api/v1/admin/answers/:id/grade` | Grades a student answer as correct/incorrect and awards streak points |
-| `GET` | `/api/v1/admin/feedback` | Logs all student feedback reports |
+|---|---|---|
+| `POST` | `/api/v1/gallery` | Uploads a new gallery event card |
+| `POST` | `/api/v1/special` | Creates or updates the "Today's Special" card |
+| `POST` | `/api/v1/question` | Publishes a new quiz question and deactivates prior ones |
+| `GET` | `/api/v1/admin/stats` | Retrieves core platform metrics |
+| `GET` | `/api/v1/admin/users` | Retrieves the user list, sorted by streak points |
+| `PATCH` | `/api/v1/admin/users/:id/role` | Updates a user's role, subject to hierarchy restrictions |
+| `PATCH` | `/api/v1/admin/users/:id/status` | Bans or unbans a user account, subject to hierarchy restrictions |
+| `GET` | `/api/v1/admin/questions/answers` | Retrieves submissions for the active quiz question |
+| `PATCH` | `/api/v1/admin/answers/:id/grade` | Grades a submitted answer and awards streak points |
+| `GET` | `/api/v1/admin/feedback` | Retrieves all logged feedback records |
+| `GET` | `/api/v1/analytics/stats` | Retrieves live analytics data; restricted to `Super_Admin` |
+
+</details>
+
+<br/>
 
 ---
 
-## 🛠️ Getting Started & Setup
+<br/>
 
-### Clone Project
-```bash
-git clone https://github.com/JACOBIAN01/jana-academy-web.git
-cd jana-academy-web
-```
+<div align="center">
 
-### Client Setup
-1. Navigate to `/jana-academy-client` and install dependencies:
-   ```bash
-   cd jana-academy-client
-   npm install
-   ```
-2. Create a `.env` file inside `jana-academy-client`:
-   ```env
-   VITE_API_URL=http://localhost:8000
-   VITE_FIREBASE_API_KEY=your_firebase_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
-   VITE_FIREBASE_PROJECT_ID=your_firebase_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
-   VITE_FIREBASE_APP_ID=your_firebase_app_id
-   ```
-3. Run the development build:
-   ```bash
-   npm run dev
-   ```
+<sub>Developed and maintained by <strong>JACOBIAN01</strong></sub>
 
-### Server Setup
-1. Navigate to `/jana-academy-server` and install dependencies:
-   ```bash
-   cd ../jana-academy-server
-   npm install
-   ```
-2. Create a `.env` file inside `jana-academy-server`:
-   ```env
-   PORT=8000
-   MONGO_URI=your_mongodb_connection_string
-   NEWS_API=your_newsdata_api_key
-   REDIS_USERNAME=your_redis_username
-   REDIS_PASSWORD=your_redis_password
-   REDIS_HOST=your_redis_host
-   REDIS_PORT=6379
-   FIREBASE_PROJECT_ID=jana-academy-web-2f5ae
-   ```
-3. Start the server:
-   ```bash
-   npm start
-   ```
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0EA5E9,50:1E293B,100:0F172A&height=100&section=footer" width="100%"/>
 
----
-
-## 📜 Build & Verification Scripts
-
-### Client Directory
-```bash
-npm run build      # Compiles TS modules and bundles files
-npm run lint       # Runs ESLint code quality checks
-npm run preview    # Runs local server for bundled files
-```
-
-### Server Directory
-```bash
-npm run build      # Runs TypeScript compiler
-npm start          # Runs server application via Node
-```
-
----
-
-## 👥 Author
-Developed and maintained with passion by [JACOBIAN01](https://github.com/JACOBIAN01).
+</div>
