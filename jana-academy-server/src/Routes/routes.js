@@ -37,6 +37,11 @@ const {
   updateJaqplResult,
   deleteJaqplResult,
 } = require("../Controllers/results_controller");
+const {
+  recordHit,
+  recordVital,
+  getAnalyticsStats,
+} = require("../Controllers/analytics_controller");
 
 const router = express.Router();
 
@@ -45,6 +50,16 @@ router.get("/news", getAllNews);
 
 // Auth / User Sync
 router.post("/users/sync", verifyFirebaseToken, syncUser);
+
+// Analytics
+router.post("/analytics/hit", recordHit);
+router.post("/analytics/vital", recordVital);
+router.get(
+  "/analytics/stats",
+  verifyFirebaseToken,
+  authorizeRoles("Super_Admin"),
+  getAnalyticsStats
+);
 
 // Gallery
 router.get("/gallery", verifyFirebaseToken, getGalleryItems);

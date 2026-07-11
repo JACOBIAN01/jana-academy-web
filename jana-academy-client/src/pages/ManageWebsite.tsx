@@ -8,6 +8,7 @@ import {
   MessageSquare,
   BarChart3,
   Trophy,
+  Activity,
 } from "lucide-react";
 
 // Import modular tab sub-components
@@ -16,6 +17,7 @@ import UsersTab from "../components/Admin/UsersTab";
 import QuizTab from "../components/Admin/QuizTab";
 import ResultsTab from "../components/Admin/ResultsTab";
 import FeedbackTab from "../components/Admin/FeedbackTab";
+import AnalyticsTab from "../components/Admin/AnalyticsTab";
 
 // --- Type Definitions ---
 type DashboardStats = {
@@ -76,7 +78,7 @@ type JaqplResultItem = {
   runner_up: string;
 };
 
-type TabType = "overview" | "users" | "quiz" | "results" | "feedback";
+type TabType = "overview" | "users" | "quiz" | "results" | "feedback" | "analytics";
 
 export default function ManageWebsite() {
   const { user, role, appUser } = useAuth();
@@ -486,20 +488,21 @@ export default function ManageWebsite() {
 
           {/* Navigation Tab buttons */}
           <div className="flex items-center gap-1.5 bg-white border border-rose-100/60 p-1.5 rounded-2xl shadow-xs overflow-x-auto whitespace-nowrap">
-            {(
-              [
-                { id: "overview", label: "Overview", icon: BarChart3 },
-                { id: "users", label: "Users", icon: Users },
-                { id: "quiz", label: "Quiz & Answers", icon: HelpCircle },
-                { id: "results", label: "Quiz Results", icon: Trophy },
-                { id: "feedback", label: "Feedback Log", icon: MessageSquare },
-              ] as const
-            ).map((tab) => {
+            {[
+              { id: "overview", label: "Overview", icon: Activity },
+              { id: "users", label: "Users", icon: Users },
+              { id: "quiz", label: "Quiz & Answers", icon: HelpCircle },
+              { id: "results", label: "Quiz Results", icon: Trophy },
+              { id: "feedback", label: "Feedback Log", icon: MessageSquare },
+              ...(role === "Super_Admin"
+                ? [{ id: "analytics", label: "Analytics", icon: BarChart3 }]
+                : []),
+            ].map((tab) => {
               const Icon = tab.icon;
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => setActiveTab(tab.id as TabType)}
                   className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition cursor-pointer ${
                     activeTab === tab.id
                       ? "bg-rose-50 text-rose-600"
@@ -556,6 +559,8 @@ export default function ManageWebsite() {
         )}
 
         {activeTab === "feedback" && <FeedbackTab feedbacks={feedbacks} />}
+
+        {activeTab === "analytics" && role === "Super_Admin" && <AnalyticsTab />}
       </main>
     </div>
   );
