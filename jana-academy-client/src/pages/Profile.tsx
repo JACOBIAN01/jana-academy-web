@@ -14,7 +14,7 @@ const Profile = () => {
   if (loading) {
     return (
       <>
-        <ProfileLoader/>
+        <ProfileLoader />
       </>
     );
   }
@@ -96,7 +96,30 @@ const Profile = () => {
                     transition={{ duration: 0.35, delay: 0.18 }}
                     className="mt-2 max-w-xl text-base leading-relaxed text-gray-600"
                   >
-                    {role || "User"}
+                    <p
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors
+    ${role === "Super_Admin"
+                          ? "bg-violet-50 text-violet-700 border-violet-200"
+                          : role === "Admin"
+                            ? "bg-sky-50 text-sky-700 border-sky-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${role === "Super_Admin"
+                            ? "bg-violet-500"
+                            : role === "Admin"
+                              ? "bg-sky-500"
+                              : "bg-emerald-500"
+                          }`}
+                      />
+
+                      {role === "Super_Admin"
+                        ? "Super Admin"
+                        : role === "Admin"
+                          ? "Admin"
+                          : "User"}
+                    </p>
                   </motion.p>
                 </div>
               </div>

@@ -97,11 +97,10 @@ export default function Navbar({ user }: NavbarProps) {
                 whileTap={{ scale: 0.97 }}
                 onClick={item.onClick}
                 aria-current={isActive(item.path) ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
-                  isActive(item.path)
+                className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
                     ? "bg-rose-50 text-rose-600"
                     : "text-gray-700 hover:bg-gray-50 hover:text-rose-600"
-                }`}
+                  }`}
               >
                 <Icon className="h-4 w-4" />
                 {item.label}
@@ -117,16 +116,15 @@ export default function Navbar({ user }: NavbarProps) {
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleProfileNavigate}
-              className={`flex items-center gap-2 rounded-full p-1.5 pr-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-4 ${
-                isActive("/profile")
+              className={`flex items-center gap-2 rounded-full p-1.5 pr-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-4 ${isActive("/profile")
                   ? "bg-rose-50 text-rose-600"
                   : "hover:bg-pink-50 text-gray-700"
-              }`}
+                }`}
               aria-label="Open profile page"
               aria-current={isActive("/profile") ? "page" : undefined}
             >
               <span className="hidden font-semibold md:inline">
-                Welcome, {firstName} ({points} pts)
+                Welcome, {firstName}
               </span>
 
               <img
@@ -135,6 +133,9 @@ export default function Navbar({ user }: NavbarProps) {
                 title={userName}
                 className="h-11 w-11 rounded-full border-2 border-pink-300 object-cover"
               />
+              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-1 text-lg font-semibold text-orange-600">
+                🔥 {points}
+              </span>
             </motion.button>
           )}
 
@@ -173,11 +174,10 @@ export default function Navbar({ user }: NavbarProps) {
                     type="button"
                     onClick={item.onClick}
                     aria-current={isActive(item.path) ? "page" : undefined}
-                    className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
-                      isActive(item.path)
+                    className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
                         ? "bg-rose-50 text-rose-600"
                         : "text-gray-700 hover:bg-gray-50"
-                    }`}
+                      }`}
                   >
                     <Icon className="h-5 w-5" />
                     {item.label}
@@ -190,11 +190,10 @@ export default function Navbar({ user }: NavbarProps) {
                   type="button"
                   onClick={handleProfileNavigate}
                   aria-current={isActive("/profile") ? "page" : undefined}
-                  className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${
-                    isActive("/profile")
+                  className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive("/profile")
                       ? "bg-rose-50 text-rose-600"
                       : "text-gray-700 hover:bg-gray-50"
-                  }`}
+                    }`}
                 >
                   <UserRound className="h-5 w-5" />
                   Profile

@@ -476,16 +476,13 @@ export default function ManageWebsite() {
 
       <main className="max-w-7xl mx-auto px-4 mt-8">
         {/* Dashboard Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-col md:items-center md:justify-between gap-4 mb-8">
           <div className="text-left">
-            <h1 className="text-3xl font-extrabold text-gray-950">
+            <h1 className="text-3xl font-extrabold text-gray-950 text-center">
               Academy Management Dashboard
             </h1>
-            <p className="text-sm text-gray-500 mt-1 font-medium">
-              Administrative Console: metrics, users, daily quiz grading, and feedback logs
-            </p>
           </div>
-
+         
           {/* Navigation Tab buttons */}
           <div className="flex items-center gap-1.5 bg-white border border-rose-100/60 p-1.5 rounded-2xl shadow-xs overflow-x-auto whitespace-nowrap">
             {[
