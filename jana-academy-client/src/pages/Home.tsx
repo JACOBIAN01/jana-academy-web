@@ -6,6 +6,7 @@ import YearlyQuizResults from "../components/Quiz/YearlyQuizResults";
 import ProfileLoader from "../components/Profile/ProfileLoader";
 import AskSignIn from "../components/Auth/AskSignIn";
 import TodaysSpecial from "../components/Special/TodaysSpecial";
+import UpcomingEvent from "../components/Special/UpcomingEvent";
 import TestYourKnowledge from "../components/Quiz/TestYourKnowledge";
 import Footer from "../components/Footer/Footer";
 
@@ -25,6 +26,7 @@ const Home = () => {
       <Navbar user={user} />
       <div className="flex-1">
         <TodaysSpecial />
+        <UpcomingEvent />
         <News />
         <TestYourKnowledge />
         <JAQPL />

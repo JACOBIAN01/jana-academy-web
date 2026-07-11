@@ -14,6 +14,11 @@ const {
   deleteSpecialItem,
 } = require("../Controllers/special_controller");
 const {
+  getUpcomingEvent,
+  updateUpcomingEvent,
+  deleteUpcomingEvent,
+} = require("../Controllers/upcoming_controller");
+const {
   getActiveQuestion,
   createQuestion,
   submitAnswer,
@@ -98,6 +103,21 @@ router.delete(
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
   deleteSpecialItem
+);
+
+// Upcoming Event Banner
+router.get("/upcoming", verifyFirebaseToken, getUpcomingEvent);
+router.post(
+  "/upcoming",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  updateUpcomingEvent
+);
+router.delete(
+  "/upcoming",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  deleteUpcomingEvent
 );
 
 // Daily Quiz (Test Your Knowledge)
