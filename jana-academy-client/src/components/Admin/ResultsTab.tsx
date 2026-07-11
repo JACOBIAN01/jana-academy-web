@@ -1,0 +1,367 @@
+import React, { useState } from "react";
+
+type YearlyResultItem = {
+  _id: string;
+  year: number;
+  first: string;
+  second: string;
+  third: string;
+};
+
+type JaqplResultItem = {
+  _id: string;
+  year: number;
+  champion: string;
+  runner_up: string;
+};
+
+type ResultsTabProps = {
+  yearlyResults: YearlyResultItem[];
+  jaqplResults: JaqplResultItem[];
+  onSaveYearlyResult: (form: { year: string; first: string; second: string; third: string }, id?: string) => Promise<void>;
+  onDeleteYearlyResult: (id: string) => Promise<void>;
+  onSaveJaqplResult: (form: { year: string; champion: string; runner_up: string }, id?: string) => Promise<void>;
+  onDeleteJaqplResult: (id: string) => Promise<void>;
+};
+
+export default function ResultsTab({
+  yearlyResults,
+  jaqplResults,
+  onSaveYearlyResult,
+  onDeleteYearlyResult,
+  onSaveJaqplResult,
+  onDeleteJaqplResult,
+}: ResultsTabProps) {
+  // --- Local Yearly Modal States ---
+  const [isYearlyModalOpen, setIsYearlyModalOpen] = useState(false);
+  const [editingYearly, setEditingYearly] = useState<YearlyResultItem | null>(null);
+  const [yearlyForm, setYearlyForm] = useState({ year: "", first: "", second: "", third: "" });
+
+  // --- Local JAQPL Modal States ---
+  const [isJaqplModalOpen, setIsJaqplModalOpen] = useState(false);
+  const [editingJaqpl, setEditingJaqpl] = useState<JaqplResultItem | null>(null);
+  const [jaqplForm, setJaqplForm] = useState({ year: "", champion: "", runner_up: "" });
+
+  const handleOpenAddYearly = () => {
+    setEditingYearly(null);
+    setYearlyForm({ year: "", first: "", second: "", third: "" });
+    setIsYearlyModalOpen(true);
+  };
+
+  const handleOpenEditYearly = (res: YearlyResultItem) => {
+    setEditingYearly(res);
+    setYearlyForm({
+      year: String(res.year),
+      first: res.first,
+      second: res.second,
+      third: res.third,
+    });
+    setIsYearlyModalOpen(true);
+  };
+
+  const handleYearlySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await onSaveYearlyResult(yearlyForm, editingYearly?._id);
+      setIsYearlyModalOpen(false);
+      setEditingYearly(null);
+      setYearlyForm({ year: "", first: "", second: "", third: "" });
+    } catch (err) {
+      // Error is alerted by the parent coordinating handler
+      console.error(err);
+    }
+  };
+
+  const handleOpenAddJaqpl = () => {
+    setEditingJaqpl(null);
+    setJaqplForm({ year: "", champion: "", runner_up: "" });
+    setIsJaqplModalOpen(true);
+  };
+
+  const handleOpenEditJaqpl = (res: JaqplResultItem) => {
+    setEditingJaqpl(res);
+    setJaqplForm({
+      year: String(res.year),
+      champion: res.champion,
+      runner_up: res.runner_up,
+    });
+    setIsJaqplModalOpen(true);
+  };
+
+  const handleJaqplSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await onSaveJaqplResult(jaqplForm, editingJaqpl?._id);
+      setIsJaqplModalOpen(false);
+      setEditingJaqpl(null);
+      setJaqplForm({ year: "", champion: "", runner_up: "" });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="space-y-8 animate-fade-in text-left">
+      {/* Yearly Results Grid/Management */}
+      <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs space-y-6">
+        <div className="flex justify-between items-center border-b border-gray-50 pb-3">
+          <h3 className="text-lg font-bold text-gray-900">
+            Yearly Quiz Session Final Results
+          </h3>
+          <button
+            onClick={handleOpenAddYearly}
+            className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+          >
+            + Add Yearly Result
+          </button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-400 pb-3">
+                <th className="pb-3 pr-4">Year</th>
+                <th className="pb-3 pr-4">🥇 1st Place</th>
+                <th className="pb-3 pr-4">🥈 2nd Place</th>
+                <th className="pb-3 pr-4">🥉 3rd Place</th>
+                <th className="pb-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50 text-sm">
+              {yearlyResults.map((res) => (
+                <tr key={res._id} className="hover:bg-rose-50/10">
+                  <td className="py-3 pr-4 font-bold text-gray-900">{res.year}</td>
+                  <td className="py-3 pr-4 text-gray-800">{res.first}</td>
+                  <td className="py-3 pr-4 text-gray-800">{res.second}</td>
+                  <td className="py-3 pr-4 text-gray-800">{res.third}</td>
+                  <td className="py-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => handleOpenEditYearly(res)}
+                        className="px-2 py-1 rounded bg-gray-50 border border-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => onDeleteYearlyResult(res._id)}
+                        className="px-2 py-1 rounded bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+
+              {yearlyResults.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="py-8 text-center text-gray-500">
+                    No yearly results available.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* JAQPL Results Grid/Management */}
+      <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs space-y-6">
+        <div className="flex justify-between items-center border-b border-gray-50 pb-3">
+          <h3 className="text-lg font-bold text-gray-900">
+            Jana Academy Quiz Premier League
+          </h3>
+          <button
+            onClick={handleOpenAddJaqpl}
+            className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+          >
+            + Add JAQPL Result
+          </button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-400 pb-3">
+                <th className="pb-3 pr-4">Year</th>
+                <th className="pb-3 pr-4">👑 Champion</th>
+                <th className="pb-3 pr-4">🥈 Runner-up</th>
+                <th className="pb-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50 text-sm">
+              {jaqplResults.map((res) => (
+                <tr key={res._id} className="hover:bg-rose-50/10">
+                  <td className="py-3 pr-4 font-bold text-gray-900">{res.year}</td>
+                  <td className="py-3 pr-4 text-gray-800">{res.champion}</td>
+                  <td className="py-3 pr-4 text-gray-800">{res.runner_up}</td>
+                  <td className="py-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => handleOpenEditJaqpl(res)}
+                        className="px-2 py-1 rounded bg-gray-50 border border-gray-205 text-gray-750 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => onDeleteJaqplResult(res._id)}
+                        className="px-2 py-1 rounded bg-rose-50 border border-rose-205 text-rose-750 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+
+              {jaqplResults.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-8 text-center text-gray-500">
+                    No JAQPL results available.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Yearly Modal */}
+      {isYearlyModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4">
+            <h3 className="text-lg font-bold text-gray-900">
+              {editingYearly ? "Edit Yearly Result" : "Add Yearly Result"}
+            </h3>
+
+            <form onSubmit={handleYearlySubmit} className="space-y-4 text-left">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">Year</label>
+                <input
+                  type="number"
+                  required
+                  value={yearlyForm.year}
+                  onChange={(e) => setYearlyForm({ ...yearlyForm, year: e.target.value })}
+                  placeholder="e.g. 2025"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">🥇 1st Place</label>
+                <input
+                  type="text"
+                  required
+                  value={yearlyForm.first}
+                  onChange={(e) => setYearlyForm({ ...yearlyForm, first: e.target.value })}
+                  placeholder="e.g. Nandakumar"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">🥈 2nd Place</label>
+                <input
+                  type="text"
+                  required
+                  value={yearlyForm.second}
+                  onChange={(e) => setYearlyForm({ ...yearlyForm, second: e.target.value })}
+                  placeholder="e.g. Satan's Hideout"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">🥉 3rd Place</label>
+                <input
+                  type="text"
+                  required
+                  value={yearlyForm.third}
+                  onChange={(e) => setYearlyForm({ ...yearlyForm, third: e.target.value })}
+                  placeholder="e.g. Bongaon"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsYearlyModalOpen(false)}
+                  className="w-1/2 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl transition font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl transition font-semibold shadow-md cursor-pointer"
+                >
+                  Save Result
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* JAQPL Modal */}
+      {isJaqplModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4">
+            <h3 className="text-lg font-bold text-gray-900">
+              {editingJaqpl ? "Edit JAQPL Result" : "Add JAQPL Result"}
+            </h3>
+
+            <form onSubmit={handleJaqplSubmit} className="space-y-4 text-left">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">Year</label>
+                <input
+                  type="number"
+                  required
+                  value={jaqplForm.year}
+                  onChange={(e) => setJaqplForm({ ...jaqplForm, year: e.target.value })}
+                  placeholder="e.g. 2026"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">👑 Champion</label>
+                <input
+                  type="text"
+                  required
+                  value={jaqplForm.champion}
+                  onChange={(e) => setJaqplForm({ ...jaqplForm, champion: e.target.value })}
+                  placeholder="e.g. Satan's Hideout"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-500">🥈 Runner-up</label>
+                <input
+                  type="text"
+                  required
+                  value={jaqplForm.runner_up}
+                  onChange={(e) => setJaqplForm({ ...jaqplForm, runner_up: e.target.value })}
+                  placeholder="e.g. Night Dementors"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsJaqplModalOpen(false)}
+                  className="w-1/2 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl transition font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl transition font-semibold shadow-md cursor-pointer"
+                >
+                  Save Result
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

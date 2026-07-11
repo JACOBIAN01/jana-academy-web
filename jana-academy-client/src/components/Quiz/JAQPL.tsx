@@ -1,36 +1,76 @@
+import { useEffect, useState } from "react";
+import { auth } from "../../Auth/auth";
+import { useMarqueeScroll } from "../../hooks/useMarqueeScroll";
+
+type JaqplItem = {
+  _id: string;
+  year: number;
+  champion: string;
+  runner_up: string;
+};
+
 export default function JAQPL() {
-  const jaqpl_result = [
-    {
-      year: 2022,
-      champion: "Nandakumar Info Maniac",
-      runner_up: "The Musketeers",
-    },
-    {
-      year: 2023,
-      champion: "Satan's Hideout",
-      runner_up: "Satan's Hideout",
-    },
-    {
-      year: 2024,
-      champion: "North 24 Parganas",
-      runner_up: "Bardhaman",
-    },
-    {
-      year: 2025,
-      champion: "North 24 Parganas",
-      runner_up: "Hooghly",
-    },
-    {
-      year: 2026,
-      champion: "Syndicate of Bongaon",
-      runner_up: "Night Dementors",
-    },
-  ];
+  const [results, setResults] = useState<JaqplItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const API_URL = import.meta.env.VITE_API_URL;
+
+  // Consume our custom marquee scrolling hook!
+  // It handles all refs, updates scroll coordinates, and binds mouse/touch handlers.
+  const { containerRef, bindEvents } = useMarqueeScroll(0.8, !loading && results.length > 0);
+
+  const fetchResults = async () => {
+    try {
+      const user = auth.currentUser;
+      if (!user) return;
+      const token = await user.getIdToken();
+      const res = await fetch(`${API_URL}/api/v1/results/jaqpl`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setResults(data);
+      }
+    } catch (err) {
+      console.error("Failed to load JAQPL results:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchResults();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [API_URL]);
+
+  if (loading) {
+    return (
+      <section className="max-w-7xl mx-auto px-4 py-8 text-center text-gray-500 font-medium">
+        Loading JAQPL results...
+      </section>
+    );
+  }
+
+  if (results.length === 0) {
+    return null;
+  }
+
+  // Duplicate items 3 times for a seamless scroll
+  const scrollItems = [...results, ...results, ...results];
 
   return (
-    <section className="max-w-7xl mx-auto px-4 py-8">
+    <section className="max-w-7xl mx-auto px-4 py-8 overflow-hidden">
+      <style>{`
+        .scrollbar-hide::-webkit-scrollbar {
+          display: none;
+        }
+        .scrollbar-hide {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+      `}</style>
+
       {/* Heading */}
-      <div className="text-center mb-8">
+      <div className="text-center mb-8 select-none">
         <h1 className="text-3xl md:text-4xl font-bold text-[#b3133d]">
           🏆 Jana Academy Quiz Premier League
         </h1>
@@ -39,12 +79,16 @@ export default function JAQPL() {
         </p>
       </div>
 
-      {/* Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {jaqpl_result.map((item) => (
+      {/* Carousel Container */}
+      <div
+        ref={containerRef}
+        {...bindEvents}
+        className="flex gap-5 flex-row overflow-x-auto scrollbar-hide cursor-grab active:cursor-grabbing py-2 select-none"
+      >
+        {scrollItems.map((item, idx) => (
           <div
-            key={item.year}
-            className="overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
+            key={`${item._id}-${idx}`}
+            className="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
           >
             {/* Header */}
             <div className="bg-[#e63b67] py-2.5 px-4 text-center">

@@ -27,6 +27,16 @@ const {
   updateUserRole,
   updateUserStatus,
 } = require("../Controllers/admin_controller");
+const {
+  getYearlyResults,
+  createYearlyResult,
+  updateYearlyResult,
+  deleteYearlyResult,
+  getJaqplResults,
+  createJaqplResult,
+  updateJaqplResult,
+  deleteJaqplResult,
+} = require("../Controllers/results_controller");
 
 const router = express.Router();
 
@@ -66,6 +76,47 @@ router.post("/question/answers", verifyFirebaseToken, submitAnswer);
 
 // Feedback
 router.post("/feedback", verifyFirebaseToken, submitFeedback);
+
+// Dynamic Quiz Results
+router.get("/results/yearly", verifyFirebaseToken, getYearlyResults);
+router.post(
+  "/results/yearly",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  createYearlyResult
+);
+router.patch(
+  "/results/yearly/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  updateYearlyResult
+);
+router.delete(
+  "/results/yearly/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  deleteYearlyResult
+);
+
+router.get("/results/jaqpl", verifyFirebaseToken, getJaqplResults);
+router.post(
+  "/results/jaqpl",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  createJaqplResult
+);
+router.patch(
+  "/results/jaqpl/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  updateJaqplResult
+);
+router.delete(
+  "/results/jaqpl/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  deleteJaqplResult
+);
 
 // Administrative Controls
 router.get(
