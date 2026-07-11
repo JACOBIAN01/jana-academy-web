@@ -5,10 +5,13 @@ const { verifyFirebaseToken, authorizeRoles } = require("../Middleware/auth");
 const {
   getGalleryItems,
   createGalleryItem,
+  updateGalleryItem,
+  deleteGalleryItem,
 } = require("../Controllers/gallery_controller");
 const {
   getSpecialItem,
   updateSpecialItem,
+  deleteSpecialItem,
 } = require("../Controllers/special_controller");
 const {
   getActiveQuestion,
@@ -69,6 +72,18 @@ router.post(
   authorizeRoles("Admin", "Super_Admin"),
   createGalleryItem
 );
+router.put(
+  "/gallery/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  updateGalleryItem
+);
+router.delete(
+  "/gallery/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  deleteGalleryItem
+);
 
 // Special Day Banner
 router.get("/special", verifyFirebaseToken, getSpecialItem);
@@ -77,6 +92,12 @@ router.post(
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
   updateSpecialItem
+);
+router.delete(
+  "/special",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin"),
+  deleteSpecialItem
 );
 
 // Daily Quiz (Test Your Knowledge)

@@ -51,7 +51,18 @@ async function updateSpecialItem(req, res) {
   }
 }
 
+async function deleteSpecialItem(req, res) {
+  try {
+    await Special.deleteMany({});
+    return res.status(200).json({ message: "Today's special deleted successfully" });
+  } catch (error) {
+    console.error("Delete Special Item Error:", error);
+    return res.status(500).json({ message: "Failed to delete special item" });
+  }
+}
+
 module.exports = {
   getSpecialItem,
   updateSpecialItem,
+  deleteSpecialItem,
 };

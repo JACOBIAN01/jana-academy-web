@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, X, Image as ImageIcon, Calendar, UserRound } from "lucide-react";
+import { Plus, X, Image as ImageIcon, Calendar, UserRound, Edit2, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
@@ -24,8 +24,23 @@ export default function Gallery() {
   const [bio, setBio] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrlInput, setImageUrlInput] = useState("");
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const API_URL = import.meta.env.VITE_API_URL;
+
+  useEffect(() => {
+    if (imageFile) {
+      const objectUrl = URL.createObjectURL(imageFile);
+      setPreviewUrl(objectUrl);
+      return () => {
+        URL.revokeObjectURL(objectUrl);
+      };
+    } else {
+      setPreviewUrl(imageUrlInput);
+      return undefined;
+    }
+  }, [imageFile, imageUrlInput]);
 
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
@@ -56,6 +71,42 @@ export default function Gallery() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setImageFile(e.target.files[0]);
+      setImageUrlInput(""); // Clear the URL input when a file is selected
+    }
+  };
+
+  const handleEditClick = (item: GalleryItem) => {
+    setBio(item.bio);
+    setImageUrlInput(item.imageUrl);
+    setImageFile(null);
+    setPreviewUrl(item.imageUrl);
+    setEditingItemId(item._id);
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteClick = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this gallery photo?")) {
+      return;
+    }
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) throw new Error("No authenticated user");
+      const token = await currentUser.getIdToken();
+      const res = await fetch(`${API_URL}/api/v1/gallery/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to delete gallery item");
+      }
+
+      await fetchGallery();
+    } catch (err) {
+      const error = err as Error;
+      alert(error.message || "Failed to delete gallery item");
     }
   };
 
@@ -90,8 +141,14 @@ export default function Gallery() {
         return;
       }
 
-      const res = await fetch(`${API_URL}/api/v1/gallery`, {
-        method: "POST",
+      const isEdit = !!editingItemId;
+      const url = isEdit
+        ? `${API_URL}/api/v1/gallery/${editingItemId}`
+        : `${API_URL}/api/v1/gallery`;
+      const method = isEdit ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
@@ -103,7 +160,7 @@ export default function Gallery() {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to upload gallery card");
+        throw new Error(isEdit ? "Failed to update gallery card" : "Failed to upload gallery card");
       }
 
       await fetchGallery();
@@ -111,9 +168,10 @@ export default function Gallery() {
       setBio("");
       setImageFile(null);
       setImageUrlInput("");
+      setEditingItemId(null);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to upload gallery card");
+      alert(error.message || "Failed to submit gallery card");
     } finally {
       setIsUploading(false);
     }
@@ -141,7 +199,12 @@ export default function Gallery() {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => {
+                setBio("");
+                setImageFile(null);
+                setImageUrlInput("");
+                setIsModalOpen(true);
+              }}
               className="flex flex-col items-center justify-center min-h-[320px] rounded-3xl border-2 border-dashed border-rose-300 bg-white hover:bg-rose-50/20 shadow-xs hover:shadow-md transition text-rose-500 gap-3 cursor-pointer p-6"
             >
               <div className="bg-rose-100 p-4 rounded-full">
@@ -165,13 +228,31 @@ export default function Gallery() {
               className="rounded-3xl border border-gray-200/80 bg-white overflow-hidden shadow-xs hover:shadow-lg transition flex flex-col"
             >
               {/* Image Frame */}
-              <div className="aspect-[4/3] w-full overflow-hidden bg-gray-50 border-b border-gray-100 relative">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-gray-50 border-b border-gray-100 relative group/card">
                 <img
                   src={item.imageUrl}
                   alt={item.bio}
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />
+                {isAdmin && (
+                  <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover/card:opacity-100 transition-opacity duration-250">
+                    <button
+                      onClick={() => handleEditClick(item)}
+                      className="bg-white/95 hover:bg-rose-50 text-gray-700 hover:text-rose-600 p-2 rounded-full shadow-md transition cursor-pointer"
+                      title="Edit photo"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(item._id)}
+                      className="bg-white/95 hover:bg-rose-50 text-gray-700 hover:text-rose-600 p-2 rounded-full shadow-md transition cursor-pointer"
+                      title="Delete photo"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Body */}
@@ -226,10 +307,13 @@ export default function Gallery() {
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                 <h2 className="text-xl font-bold text-gray-900">
-                  Upload Gallery Item
+                  {editingItemId ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>
                 <button
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={() => {
+                    setIsModalOpen(false);
+                    setEditingItemId(null);
+                  }}
                   className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -299,11 +383,46 @@ export default function Gallery() {
                   />
                 </div>
 
+                {/* Image Preview */}
+                {previewUrl && (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Selected Photo Preview
+                    </label>
+                    <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-gray-50 flex items-center justify-center">
+                      <img
+                        src={previewUrl}
+                        alt="Gallery Preview"
+                        className="w-full h-full object-cover"
+                      />
+                      {/* Clear Button */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImageFile(null);
+                          setImageUrlInput("");
+                        }}
+                        className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white p-2 rounded-full transition shadow-md cursor-pointer"
+                        title="Remove photo"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                      {/* Indicator badge */}
+                      <span className="absolute bottom-3 left-3 bg-black/60 text-white text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md">
+                        {imageFile ? "📷 Local File" : "🔗 Remote URL"}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
                 {/* Actions */}
                 <div className="flex gap-3 pt-4">
                   <button
                     type="button"
-                    onClick={() => setIsModalOpen(false)}
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setEditingItemId(null);
+                    }}
                     className="w-1/2 bg-gray-100 hover:bg-gray-250 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
                   >
                     Cancel
@@ -313,7 +432,7 @@ export default function Gallery() {
                     disabled={isUploading}
                     className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none cursor-pointer flex items-center justify-center"
                   >
-                    {isUploading ? "Uploading..." : "Save Image"}
+                    {isUploading ? "Uploading..." : (editingItemId ? "Update Image" : "Save Image")}
                   </button>
                 </div>
               </form>

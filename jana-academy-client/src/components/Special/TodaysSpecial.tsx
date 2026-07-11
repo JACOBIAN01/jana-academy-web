@@ -13,20 +13,33 @@ type SpecialItem = {
 } | null;
 
 export default function TodaysSpecial() {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const [special, setSpecial] = useState<SpecialItem>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [text, setText] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState(""); // URL input fallback or preview
+  const [previewUrl, setPreviewUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const API_URL = import.meta.env.VITE_API_URL;
+
+  useEffect(() => {
+    if (imageFile) {
+      const objectUrl = URL.createObjectURL(imageFile);
+      setPreviewUrl(objectUrl);
+      return () => {
+        URL.revokeObjectURL(objectUrl);
+      };
+    } else {
+      setPreviewUrl(imageUrl);
+      return undefined;
+    }
+  }, [imageFile, imageUrl]);
 
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
   const fetchSpecial = async () => {
     try {
-      const user = auth.currentUser;
       if (!user) return;
       const token = await user.getIdToken();
       const res = await fetch(`${API_URL}/api/v1/special`, {
@@ -40,21 +53,61 @@ export default function TodaysSpecial() {
         if (data) {
           setText(data.text);
           setImageUrl(data.imageUrl);
+        } else {
+          setSpecial(null);
         }
+      } else {
+        setSpecial(null);
       }
     } catch (err) {
       console.error("Failed to load special:", err);
+      setSpecial(null);
     }
   };
 
   useEffect(() => {
-    fetchSpecial();
+    if (user) {
+      fetchSpecial();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [API_URL]);
+  }, [user, API_URL]);
+
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to reset the Today's Special banner to the default welcome message?")) {
+      return;
+    }
+    setIsUploading(true);
+    try {
+      if (!user) throw new Error("No authenticated user");
+      const token = await user.getIdToken();
+      const res = await fetch(`${API_URL}/api/v1/special`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to delete special banner");
+      }
+
+      setSpecial(null);
+      setText("");
+      setImageUrl("");
+      setImageFile(null);
+      setIsModalOpen(false);
+    } catch (err) {
+      const error = err as Error;
+      alert(error.message || "Failed to reset Today's Special banner");
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setImageFile(e.target.files[0]);
+      setImageUrl(""); // Clear the URL input when a file is selected
     }
   };
 
@@ -135,7 +188,12 @@ export default function TodaysSpecial() {
 
         {isAdmin && (
           <button
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              setText(special?.text || "");
+              setImageUrl(special?.imageUrl || "");
+              setImageFile(null);
+              setIsModalOpen(true);
+            }}
             className="absolute top-4 right-4 bg-gray-50 hover:bg-rose-50 text-gray-700 hover:text-rose-600 p-2 rounded-full border border-gray-150 transition cursor-pointer shadow-sm z-10"
             title="Edit Today's Special"
           >
@@ -245,22 +303,66 @@ export default function TodaysSpecial() {
                 />
               </div>
 
+              {/* Image Preview */}
+              {previewUrl && (
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Selected Image Preview
+                  </label>
+                  <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-gray-50 flex items-center justify-center">
+                    <img
+                      src={previewUrl}
+                      alt="Special Day Preview"
+                      className="w-full h-full object-cover"
+                    />
+                    {/* Clear Button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageFile(null);
+                        setImageUrl("");
+                      }}
+                      className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white p-2 rounded-full transition shadow-md cursor-pointer"
+                      title="Remove image"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                    {/* Indicator badge */}
+                    <span className="absolute bottom-3 left-3 bg-black/60 text-white text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md">
+                      {imageFile ? "📷 Local File" : "🔗 Remote URL"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {/* Action Buttons */}
-              <div className="flex gap-3 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="w-1/2 bg-gray-100 hover:bg-gray-250 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUploading}
-                  className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {isUploading ? "Uploading..." : "Save Special"}
-                </button>
+              <div className="flex flex-col gap-3 pt-4">
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    className="w-1/2 bg-gray-100 hover:bg-gray-250 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isUploading}
+                    className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    {isUploading ? "Uploading..." : "Save Special"}
+                  </button>
+                </div>
+                {special && (
+                  <button
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={isUploading}
+                    className="w-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold py-3 rounded-2xl transition border border-amber-200 cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    Reset to Default Banner
+                  </button>
+                )}
               </div>
             </form>
           </div>
