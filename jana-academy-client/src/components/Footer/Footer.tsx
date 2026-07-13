@@ -71,10 +71,6 @@ export default function Footer() {
               <Phone className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
               <span>+91 98765 43210</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
-              <span>info@janaacademy.org</span>
-            </div>
           </div>
 
           <div className="flex items-center gap-2.5 pt-2">
