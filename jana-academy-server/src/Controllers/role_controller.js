@@ -64,4 +64,38 @@ async function syncUser(req, res) {
   }
 }
 
-module.exports = { syncUser };
+async function updateProfile(req, res) {
+  try {
+    const firebaseUid = req.user.sub;
+    const { phoneNumber, bio, city, dateOfBirth, occupation, education } = req.body;
+
+    let user = await User.findOne({ firebaseUid });
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.status === "Banned") {
+      return res.status(403).json({ message: "Your account is banned" });
+    }
+
+    if (phoneNumber !== undefined) user.phoneNumber = phoneNumber;
+    if (bio !== undefined) user.bio = bio;
+    if (city !== undefined) user.city = city;
+    if (dateOfBirth !== undefined) user.dateOfBirth = dateOfBirth;
+    if (occupation !== undefined) user.occupation = occupation;
+    if (education !== undefined) user.education = education;
+
+    await user.save();
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user,
+      role: user.role,
+    });
+  } catch (error) {
+    console.log("Update Profile Error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+module.exports = { syncUser, updateProfile };

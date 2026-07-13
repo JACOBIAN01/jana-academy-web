@@ -33,6 +33,30 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    phoneNumber: {
+      type: String,
+      default: "",
+    },
+    bio: {
+      type: String,
+      default: "",
+    },
+    city: {
+      type: String,
+      default: "",
+    },
+    dateOfBirth: {
+      type: String,
+      default: "",
+    },
+    occupation: {
+      type: String,
+      default: "",
+    },
+    education: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true }
 );

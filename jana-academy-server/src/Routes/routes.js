@@ -1,6 +1,6 @@
 const express = require("express");
 const { getAllNews } = require("../Controllers/news_controller");
-const { syncUser } = require("../Controllers/role_controller");
+const { syncUser, updateProfile } = require("../Controllers/role_controller");
 const { verifyFirebaseToken, authorizeRoles } = require("../Middleware/auth");
 const {
   getGalleryItems,
@@ -58,6 +58,7 @@ router.get("/news", getAllNews);
 
 // Auth / User Sync
 router.post("/users/sync", verifyFirebaseToken, syncUser);
+router.put("/users/profile", verifyFirebaseToken, updateProfile);
 
 // Analytics
 router.post("/analytics/hit", recordHit);

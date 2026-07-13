@@ -12,6 +12,12 @@ type AppUser = {
   role: "Super_Admin" | "Admin" | "User";
   points?: number;
   status?: "Active" | "Banned";
+  phoneNumber?: string;
+  bio?: string;
+  city?: string;
+  dateOfBirth?: string;
+  occupation?: string;
+  education?: string;
 } | null;
 
 type AuthStore = {
