@@ -218,7 +218,7 @@ export default function TodaysSpecial() {
         {displayText && (
           <div className="w-full text-center mt-2">
             <p className="text-gray-800 text-base md:text-lg font-semibold leading-relaxed">
-              "{displayText}"
+             {displayText}
             </p>
             {special && special.updatedBy && (
               <p className="text-[10px] text-gray-400 mt-2 font-medium">

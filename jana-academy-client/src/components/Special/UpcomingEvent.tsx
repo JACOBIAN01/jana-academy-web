@@ -211,7 +211,7 @@ export default function UpcomingEvent() {
         {displayText && (
           <div className="w-full text-center mt-2">
             <p className="text-gray-800 text-base md:text-lg font-semibold leading-relaxed">
-              "{displayText}"
+              {displayText}
             </p>
             {upcoming && upcoming.updatedBy && (
               <p className="text-[10px] text-gray-400 mt-2 font-medium">

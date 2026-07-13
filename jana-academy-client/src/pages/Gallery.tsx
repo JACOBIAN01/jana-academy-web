@@ -258,7 +258,7 @@ export default function Gallery() {
               {/* Body */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <p className="text-gray-800 text-sm font-semibold leading-relaxed">
-                  "{item.bio}"
+                  {item.bio}
                 </p>
 
                 {/* Footer Metadata */}
