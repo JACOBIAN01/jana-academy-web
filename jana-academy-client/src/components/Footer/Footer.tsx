@@ -8,6 +8,7 @@ import {
   Info,
   Image,
   User,
+  Mail
 } from "lucide-react";
 import { auth } from "../../Auth/auth";
 
@@ -72,7 +73,11 @@ export default function Footer() {
             </div>
             <div className="flex items-center gap-2">
               <Phone className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
-              <span>+91 98765 43210</span>
+              <span>+91 7001997741</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
+              <span>janaacademy2019@gmail.com</span>
             </div>
           </div>
 
