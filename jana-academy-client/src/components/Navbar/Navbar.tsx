@@ -133,7 +133,7 @@ export default function Navbar({ user }: NavbarProps) {
                 title={userName}
                 className="h-11 w-11 rounded-full border-2 border-pink-300 object-cover"
               />
-              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-1 text-lg font-semibold text-orange-600">
+              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-1 text-md font-semibold text-orange-600">
                 🔥 {points}
               </span>
             </motion.button>

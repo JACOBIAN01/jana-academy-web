@@ -1,10 +1,13 @@
 import { useState } from "react";
 import {
-  Mail,
   Phone,
   MapPin,
   Send,
   CheckCircle,
+  Home,
+  Info,
+  Image,
+  User,
 } from "lucide-react";
 import { auth } from "../../Auth/auth";
 
@@ -100,28 +103,36 @@ export default function Footer() {
         {/* Column 2: Quick Links */}
         <div className="space-y-3 lg:pl-12">
           <h3 className="text-base font-bold text-gray-900">Quick Links</h3>
-          <ul className="space-y-1.5 text-xs font-semibold text-gray-500">
-            <li>
-              <a href="/" className="hover:text-rose-600 transition">
-                Home Page
-              </a>
-            </li>
-            <li>
-              <a href="/about" className="hover:text-rose-600 transition">
-                About Academy
-              </a>
-            </li>
-            <li>
-              <a href="/gallery" className="hover:text-rose-600 transition">
-                Event Gallery
-              </a>
-            </li>
-            <li>
-              <a href="/profile" className="hover:text-rose-600 transition">
-                My Profile
-              </a>
-            </li>
-          </ul>
+          <div className="flex items-center gap-2.5">
+            <a
+              href="/"
+              title="Home"
+              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
+            >
+              <Home className="w-4 h-4" />
+            </a>
+            <a
+              href="/about"
+              title="About Academy"
+              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
+            >
+              <Info className="w-4 h-4" />
+            </a>
+            <a
+              href="/gallery"
+              title="Event Gallery"
+              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
+            >
+              <Image className="w-4 h-4" />
+            </a>
+            <a
+              href="/profile"
+              title="My Profile"
+              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
+            >
+              <User className="w-4 h-4" />
+            </a>
+          </div>
         </div>
 
         {/* Column 3: Live Feedback Box */}
