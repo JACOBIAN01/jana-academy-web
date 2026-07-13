@@ -178,49 +178,55 @@ export default function TodaysSpecial() {
   const displayImage = special ? special.imageUrl : defaultImage;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 py-6">
+    <>
       {/* Container */}
-      <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center">
-        {/* Banner Title */}
-        <div className="absolute top-4 left-4 bg-rose-600 text-white text-[10px] uppercase font-bold tracking-[2px] px-3 py-1 rounded-full shadow-sm z-10">
-          ⭐ Today's Special
-        </div>
-
-        {isAdmin && (
-          <button
-            onClick={() => {
-              setText(special?.text || "");
-              setImageUrl(special?.imageUrl || "");
-              setImageFile(null);
-              setIsModalOpen(true);
-            }}
-            className="absolute top-4 right-4 bg-gray-50 hover:bg-rose-50 text-gray-700 hover:text-rose-600 p-2 rounded-full border border-gray-150 transition cursor-pointer shadow-sm z-10"
-            title="Edit Today's Special"
-          >
-            <Edit2 className="w-4 h-4" />
-          </button>
-        )}
-
-        {/* Image Preview */}
-        <div className="w-full md:w-2/5 aspect-video md:aspect-[4/3] rounded-2xl overflow-hidden shadow-md flex-shrink-0 border border-gray-100">
+      <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-6 flex flex-col gap-4 group">
+        {/* Image Preview Container */}
+        <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-md flex-shrink-0 border border-gray-100">
           <img
             src={displayImage}
             alt="Today's Special"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover group-hover:scale-101.5 transition-transform duration-500"
           />
+
+          {/* Redesigned Tag */}
+          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider bg-rose-600/90 text-white backdrop-blur-md border border-white/20 shadow-lg shadow-rose-900/30 select-none z-10">
+            <span className="flex h-2 w-2 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+            </span>
+            Today's Special
+          </div>
+
+          {isAdmin && (
+            <button
+              onClick={() => {
+                setText(special?.text || "");
+                setImageUrl(special?.imageUrl || "");
+                setImageFile(null);
+                setIsModalOpen(true);
+              }}
+              className="absolute top-3 right-3 bg-white/95 hover:bg-rose-550 hover:text-white text-gray-700 p-2 rounded-full border border-gray-150 transition cursor-pointer shadow-md shadow-black/5 z-10"
+              title="Edit Today's Special"
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Description */}
-        <div className="w-full md:w-3/5 text-center md:text-left mt-3 md:mt-0">
-          <p className="text-gray-800 text-lg md:text-xl font-semibold leading-relaxed">
-            "{displayText}"
-          </p>
-          {special && special.updatedBy && (
-            <p className="text-xs text-gray-400 mt-3 font-medium">
-              Updated by admin: {special.updatedBy.name}
+        {displayText && (
+          <div className="w-full text-center mt-2">
+            <p className="text-gray-800 text-base md:text-lg font-semibold leading-relaxed">
+              "{displayText}"
             </p>
-          )}
-        </div>
+            {special && special.updatedBy && (
+              <p className="text-[10px] text-gray-400 mt-2 font-medium">
+                Updated by admin: {special.updatedBy.name}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Editor Modal */}
@@ -368,6 +374,6 @@ export default function TodaysSpecial() {
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }
