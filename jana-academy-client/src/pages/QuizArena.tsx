@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { io, Socket } from "socket.io-client";
+
 import Navbar from "../components/Navbar/Navbar";
 import { useAuth } from "../Auth/AuthProvider";
 import { getLiveIndianTime } from "../utils/timeFormatter";
@@ -8,7 +9,9 @@ import SessionCreator from "../components/QuizArena/SessionCreator";
 import ActiveQuestionCard, { type QuestionItem, type AnswerItem } from "../components/QuizArena/ActiveQuestionCard";
 import GradingPanel, { type SubmissionItem } from "../components/QuizArena/GradingPanel";
 import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
-import { Clock } from "lucide-react";
+import { Clock, Layers, Zap, Archive } from "lucide-react";
+import { useToast, ToastContainer } from "../components/UI/Toast";
+import ConfirmModal from "../components/UI/ConfirmModal";
 
 let globalSocket: Socket | null = null;
 
@@ -32,8 +35,16 @@ export default function QuizArena() {
   const [question, setQuestion] = useState<QuestionItem | null>(null);
   const [userAnswer, setUserAnswer] = useState<AnswerItem | null>(null);
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
+  const [sessionAnswers, setSessionAnswers] = useState<SubmissionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIST, setCurrentIST] = useState(getLiveIndianTime());
+  const [activeTab, setActiveTab] = useState<"sessions" | "workspace" | "archive">("workspace");
+  const [filter, setFilter] = useState<"all" | "pending" | "correct" | "incorrect">("all");
+  const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean; sessionId: string | null }>({
+    isOpen: false,
+    sessionId: null,
+  });
+  const { toasts, addToast, dismissToast } = useToast();
 
   const API_URL = import.meta.env.VITE_API_URL;
   const isQuizMasterOrAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
@@ -48,6 +59,7 @@ export default function QuizArena() {
   useEffect(() => {
     selectedQuestionIdRef.current = selectedQuestionId;
   }, [selectedQuestionId]);
+
 
   // Clock tick in IST
   useEffect(() => {
@@ -77,16 +89,21 @@ export default function QuizArena() {
 
       if (data.type === "question-released") {
         setSelectedQuestionId(null);
+        addToast("🔔 A new question has been released!", "info");
+      } else if (data.type === "answer-submitted") {
+        addToast("📩 A student has submitted their response!", "info");
+      } else if (data.type === "answer-graded") {
+        addToast("🎓 A quiz response has been evaluated!", "success");
       }
 
       // Read current state from refs to prevent closure stale state
       const currentSessionId = selectedSessionIdRef.current;
       const currentQuestionId = selectedQuestionIdRef.current;
 
-      // If active session updates, re-fetch detail cards
+      // If active session updates, re-fetch detail cards (using isSoftRefresh = true)
       if (currentSessionId) {
         const targetQ = data.type === "question-released" ? undefined : (currentQuestionId || undefined);
-        fetchSessionDetails(currentSessionId, targetQ);
+        fetchSessionDetails(currentSessionId, targetQ, true);
       } else if (data.sessionId) {
         setSelectedSessionId(data.sessionId);
       }
@@ -125,8 +142,8 @@ export default function QuizArena() {
     }
   };
 
-  const fetchSessionDetails = async (id: string, targetQuestionId?: string) => {
-    setLoading(true);
+  const fetchSessionDetails = async (id: string, targetQuestionId?: string, isSoftRefresh = false) => {
+    if (!isSoftRefresh) setLoading(true);
     try {
       if (!user) return;
       const token = await user.getIdToken();
@@ -147,11 +164,12 @@ export default function QuizArena() {
         setQuestion(data.question);
         setUserAnswer(data.userAnswer || null);
         setSubmissions(data.submissions || []);
+        setSessionAnswers(data.sessionAnswers || []);
       }
     } catch (err) {
       console.error("Failed to load session details:", err);
     } finally {
-      setLoading(false);
+      if (!isSoftRefresh) setLoading(false);
     }
   };
 
@@ -218,7 +236,7 @@ export default function QuizArena() {
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
@@ -239,7 +257,7 @@ export default function QuizArena() {
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
@@ -263,7 +281,7 @@ export default function QuizArena() {
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
@@ -290,7 +308,7 @@ export default function QuizArena() {
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
@@ -314,14 +332,18 @@ export default function QuizArena() {
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
   const handleDeleteSession = async (id: string) => {
-    if (!window.confirm("Are you sure you want to delete this session and all its associated questions and answers?")) {
-      return;
-    }
+    setConfirmModal({ isOpen: true, sessionId: id });
+  };
+
+  const confirmDeleteSession = async () => {
+    const id = confirmModal.sessionId;
+    setConfirmModal({ isOpen: false, sessionId: null });
+    if (!id) return;
     try {
       if (!user) return;
       const token = await user.getIdToken();
@@ -337,13 +359,14 @@ export default function QuizArena() {
           setSubmissions([]);
         }
         await fetchSessions();
+        addToast("Session deleted successfully.", "success");
       } else {
         const err = await res.json();
         throw new Error(err.message || "Failed to delete session");
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
@@ -357,49 +380,72 @@ export default function QuizArena() {
       </div>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 flex flex-col gap-6 print:py-0 print:px-0">
-        {/* Arena Header Row */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-rose-100 pb-5 print:hidden">
-          <div>
-            <h1 className="text-3xl font-black tracking-tight text-gray-900">Quiz Arena</h1>
-            <p className="text-sm text-gray-500 font-semibold mt-1">
-              Participate in live sessions, answer riddles, and view graded leaderboard reports.
-            </p>
-          </div>
 
-          {/* Live Indian Time Display */}
-          <div className="flex items-center gap-2 px-4 py-2 bg-rose-600 text-white rounded-2xl shadow-md font-bold text-sm tracking-wide shrink-0">
-            <Clock className="w-4 h-4 fill-rose-150 animate-pulse text-rose-200" />
-            <span>🇮🇳 IST Clock: {currentIST}</span>
+        {/* Universal Tab Selector Bar (Desktop & Mobile) */}
+        <div className="flex justify-center bg-white/70 p-1.5 rounded-2xl shadow-xs ring-1 ring-gray-100/50 border border-rose-100/60 print:hidden">
+          <div className="flex items-center gap-1.5 w-full max-w-2xl">
+            {[
+              { id: "sessions", label: "Sessions", icon: <Layers className="w-3.5 h-3.5" /> },
+              { id: "workspace", label: "Live Workspace", icon: <Zap className="w-3.5 h-3.5" /> },
+              { id: "archive", label: "Questions Archive", icon: <Archive className="w-3.5 h-3.5" /> },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as "sessions" | "workspace" | "archive")}
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer ${
+                  activeTab === tab.id
+                    ? "bg-rose-600 text-white shadow-md shadow-rose-200"
+                    : "text-gray-500 hover:bg-rose-50/50 hover:text-rose-600"
+                }`}
+              >
+                {tab.icon}
+                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Dashboard Grid Workspace */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 print:hidden">
-          {/* Left Sidebar */}
-          <div className="md:col-span-1 flex flex-col gap-6">
-            <QuizArenaSidebar
-              sessions={sessions}
-              selectedSessionId={selectedSessionId}
-              onSelectSession={setSelectedSessionId}
-              onDeleteSession={handleDeleteSession}
-              role={role}
-            />
+        {/* Dashboard Tabbed Workspace Content */}
+        <div className="print:hidden">
+          {activeTab === "sessions" && (
+            <div className="animate-fade-in">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                <QuizArenaSidebar
+                  sessions={sessions}
+                  selectedSessionId={selectedSessionId}
+                  onSelectSession={(id) => {
+                    setSelectedSessionId(id);
+                    setActiveTab("workspace"); // Auto switch to workspace
+                  }}
+                  onDeleteSession={handleDeleteSession}
+                  onExportSession={() => window.print()}
+                  role={role}
+                />
 
-            {isQuizMasterOrAdmin && (
-              <SessionCreator
-                activeSession={activeSessionItem}
-                onCreateSession={handleCreateSession}
-                onStartSession={handleStartSession}
-                onEndSession={handleEndSession}
-                isQuizMasterOrAdmin={isQuizMasterOrAdmin}
-              />
-            )}
-          </div>
+                {isQuizMasterOrAdmin && (
+                  <SessionCreator
+                    activeSession={activeSessionItem}
+                    onCreateSession={handleCreateSession}
+                    onStartSession={handleStartSession}
+                    onEndSession={handleEndSession}
+                    isQuizMasterOrAdmin={isQuizMasterOrAdmin}
+                  />
+                )}
+              </div>
+            </div>
+          )}
 
-          {/* Workspace Columns 2 & 3 */}
-          <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Center Workspace (Column 2) */}
-            <div className="md:col-span-2 space-y-6">
+          {activeTab === "workspace" && (
+            <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+              {/* IST Clock Badge — top-right corner of workspace */}
+              <div className="flex justify-end">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-rose-600 text-white rounded-xl shadow-md font-bold text-xs tracking-wide">
+                  <Clock className="w-3.5 h-3.5 animate-pulse text-rose-200" />
+                  <span>🇮🇳 {currentIST} IST</span>
+                </div>
+              </div>
               {loading ? (
                 <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-8 text-center animate-pulse">
                   <div className="h-6 w-1/3 bg-rose-100/70 rounded-md mx-auto mb-4" />
@@ -422,22 +468,32 @@ export default function QuizArena() {
                       session={selectedSession}
                       question={question}
                       submissions={submissions}
+                      allQuestions={allQuestions}
+                      sessionAnswers={sessionAnswers}
+                      filter={filter}
                       onGradeAnswer={handleGradeAnswer}
                     />
                   )}
                 </>
               )}
             </div>
+          )}
 
-            {/* Historical Questions Archive Sidebar (Column 3) */}
-            <div className="md:col-span-1">
+          {activeTab === "archive" && (
+            <div className="max-w-xl mx-auto animate-fade-in">
               <QuestionsArchive
                 questions={allQuestions}
                 selectedQuestionId={question?._id || null}
-                onSelectQuestion={setSelectedQuestionId}
+                sessionAnswers={sessionAnswers}
+                filter={filter}
+                setFilter={setFilter}
+                onSelectQuestion={(id) => {
+                  setSelectedQuestionId(id);
+                  setActiveTab("workspace"); // Auto switch to workspace to view selected
+                }}
               />
             </div>
-          </div>
+          )}
         </div>
 
         {/* Print report fallback (only visible in print preview) */}
@@ -447,11 +503,29 @@ export default function QuizArena() {
               session={selectedSession}
               question={question}
               submissions={submissions}
+              allQuestions={allQuestions}
+              sessionAnswers={sessionAnswers}
+              filter={filter}
               onGradeAnswer={handleGradeAnswer}
             />
           </div>
         )}
       </main>
+
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+
+      {/* Delete Session Confirmation Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        title="Delete Session?"
+        message="This will permanently delete this session and all its associated questions and answers. This cannot be undone."
+        confirmLabel="Yes, Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={confirmDeleteSession}
+        onCancel={() => setConfirmModal({ isOpen: false, sessionId: null })}
+      />
     </div>
   );
 }

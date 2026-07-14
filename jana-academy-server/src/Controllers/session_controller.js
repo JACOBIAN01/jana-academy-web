@@ -154,6 +154,14 @@ async function getSessionDetails(req, res) {
       req.mongoUser.role === "Super_Admin" ||
       req.mongoUser.role === "Quiz_Master";
 
+    let sessionAnswers = [];
+    if (isQuizMasterOrAdmin && allQuestions.length > 0) {
+      const allQuestionIds = allQuestions.map((q) => q._id);
+      sessionAnswers = await Answer.find({ questionId: { $in: allQuestionIds } })
+        .populate("userId", "name email photoURL points")
+        .sort({ createdAt: 1 });
+    }
+
     if (question) {
       if (isQuizMasterOrAdmin) {
         submissions = await Answer.find({ questionId: question._id })
@@ -173,6 +181,7 @@ async function getSessionDetails(req, res) {
       question, // This is the selected or active question
       userAnswer,
       submissions: isQuizMasterOrAdmin ? submissions : undefined,
+      sessionAnswers: isQuizMasterOrAdmin ? sessionAnswers : undefined,
     });
   } catch (error) {
     console.error("Get Session Details Error:", error);
