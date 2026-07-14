@@ -155,7 +155,7 @@ export default function ActiveQuestionCard({
           ) : (
             /* Student Input Form */
             !isQuizMasterOrAdmin && (
-              session.status === "Started" ? (
+              (session.status === "Started" && question.isActive) ? (
                 <form onSubmit={handleSubmitAnswer} className="space-y-4">
                   <textarea
                     required
@@ -177,8 +177,10 @@ export default function ActiveQuestionCard({
               ) : (
                 <div className="text-center py-6 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
                   <p className="text-sm font-semibold text-gray-400">
-                    {session.status === "Ended" 
-                      ? "This session has ended. Submissions are closed." 
+                    {!question.isActive
+                      ? "Submissions are closed for this archived question."
+                      : session.status === "Ended"
+                      ? "This session has ended. Submissions are closed."
                       : "Waiting for the Quiz Master to start the session before accepting submissions."}
                   </p>
                 </div>

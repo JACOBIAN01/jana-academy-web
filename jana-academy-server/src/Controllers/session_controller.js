@@ -134,10 +134,18 @@ async function getSessionDetails(req, res) {
       return res.status(404).json({ message: "Session not found" });
     }
 
-    let question = await Question.findOne({ sessionId: session._id, isActive: true });
-    if (!question) {
-      question = await Question.findOne({ sessionId: session._id }).sort({ createdAt: -1 });
+    const allQuestions = await Question.find({ sessionId: session._id }).sort({ createdAt: -1 });
+
+    const { questionId } = req.query;
+    let question = null;
+
+    if (questionId) {
+      question = await Question.findById(questionId);
+    } else {
+      // Find active question, otherwise fallback to the latest released question
+      question = allQuestions.find((q) => q.isActive) || allQuestions[0] || null;
     }
+
     let userAnswer = null;
     let submissions = [];
 
@@ -161,7 +169,8 @@ async function getSessionDetails(req, res) {
 
     return res.status(200).json({
       session,
-      question,
+      allQuestions,
+      question, // This is the selected or active question
       userAnswer,
       submissions: isQuizMasterOrAdmin ? submissions : undefined,
     });

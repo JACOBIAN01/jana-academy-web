@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
+import { useEffect, useState, useRef } from "react";
+import { io, Socket } from "socket.io-client";
 import Navbar from "../components/Navbar/Navbar";
 import { useAuth } from "../Auth/AuthProvider";
 import { getLiveIndianTime } from "../utils/timeFormatter";
@@ -7,13 +7,28 @@ import QuizArenaSidebar, { type SessionItem } from "../components/QuizArena/Quiz
 import SessionCreator from "../components/QuizArena/SessionCreator";
 import ActiveQuestionCard, { type QuestionItem, type AnswerItem } from "../components/QuizArena/ActiveQuestionCard";
 import GradingPanel, { type SubmissionItem } from "../components/QuizArena/GradingPanel";
+import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
 import { Clock } from "lucide-react";
+
+let globalSocket: Socket | null = null;
+
+function getSocket(url: string) {
+  if (!globalSocket) {
+    globalSocket = io(url, {
+      transports: ["websocket", "polling"],
+      autoConnect: false,
+    });
+  }
+  return globalSocket;
+}
 
 export default function QuizArena() {
   const { user, role } = useAuth();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [selectedSession, setSelectedSession] = useState<SessionItem | null>(null);
+  const [allQuestions, setAllQuestions] = useState<QuestionItem[]>([]);
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [question, setQuestion] = useState<QuestionItem | null>(null);
   const [userAnswer, setUserAnswer] = useState<AnswerItem | null>(null);
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
@@ -22,6 +37,17 @@ export default function QuizArena() {
 
   const API_URL = import.meta.env.VITE_API_URL;
   const isQuizMasterOrAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
+
+  const selectedSessionIdRef = useRef(selectedSessionId);
+  const selectedQuestionIdRef = useRef(selectedQuestionId);
+
+  useEffect(() => {
+    selectedSessionIdRef.current = selectedSessionId;
+  }, [selectedSessionId]);
+
+  useEffect(() => {
+    selectedQuestionIdRef.current = selectedQuestionId;
+  }, [selectedQuestionId]);
 
   // Clock tick in IST
   useEffect(() => {
@@ -35,33 +61,44 @@ export default function QuizArena() {
   useEffect(() => {
     if (!user) return;
     const socketUrl = API_URL.replace("/api/v1", "");
-    const socket = io(socketUrl, {
-      transports: ["websocket", "polling"],
-    });
+    const socket = getSocket(socketUrl);
 
-    socket.on("connect", () => {
-      console.log("Connected to Quiz Arena WebSocket server");
-      socket.emit("join-quiz-arena");
-    });
+    if (!socket.connected) {
+      socket.connect();
+    }
 
-    socket.on("quiz-event", (data: { type: string; sessionId?: string; questionId?: string }) => {
+    socket.emit("join-quiz-arena");
+
+    const handleQuizEvent = (data: { type: string; sessionId?: string; questionId?: string }) => {
       console.log("WebSocket quiz-event received:", data);
       
       // Re-fetch sessions listing
       fetchSessions();
 
+      if (data.type === "question-released") {
+        setSelectedQuestionId(null);
+      }
+
+      // Read current state from refs to prevent closure stale state
+      const currentSessionId = selectedSessionIdRef.current;
+      const currentQuestionId = selectedQuestionIdRef.current;
+
       // If active session updates, re-fetch detail cards
-      if (selectedSessionId) {
-        fetchSessionDetails(selectedSessionId);
+      if (currentSessionId) {
+        const targetQ = data.type === "question-released" ? undefined : (currentQuestionId || undefined);
+        fetchSessionDetails(currentSessionId, targetQ);
       } else if (data.sessionId) {
         setSelectedSessionId(data.sessionId);
       }
-    });
+    };
+
+    socket.on("quiz-event", handleQuizEvent);
 
     return () => {
-      socket.disconnect();
+      // Unsubscribe the event listener, but keep the connection alive!
+      socket.off("quiz-event", handleQuizEvent);
     };
-  }, [user, selectedSessionId, API_URL]);
+  }, [user, API_URL]);
 
   const fetchSessions = async () => {
     try {
@@ -88,17 +125,25 @@ export default function QuizArena() {
     }
   };
 
-  const fetchSessionDetails = async (id: string) => {
+  const fetchSessionDetails = async (id: string, targetQuestionId?: string) => {
     setLoading(true);
     try {
       if (!user) return;
       const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions/${id}`, {
+      let url = `${API_URL}/api/v1/sessions/${id}`;
+      if (targetQuestionId) {
+        url += `?questionId=${targetQuestionId}`;
+      } else if (selectedQuestionId) {
+        url += `?questionId=${selectedQuestionId}`;
+      }
+
+      const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const data = await res.json();
         setSelectedSession(data.session);
+        setAllQuestions(data.allQuestions || []);
         setQuestion(data.question);
         setUserAnswer(data.userAnswer || null);
         setSubmissions(data.submissions || []);
@@ -119,10 +164,16 @@ export default function QuizArena() {
 
   useEffect(() => {
     if (selectedSessionId) {
-      fetchSessionDetails(selectedSessionId);
+      setSelectedQuestionId(null);
+    }
+  }, [selectedSessionId]);
+
+  useEffect(() => {
+    if (selectedSessionId) {
+      fetchSessionDetails(selectedSessionId, selectedQuestionId || undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSessionId]);
+  }, [selectedSessionId, selectedQuestionId]);
 
   const handleCreateSession = async (name: string) => {
     try {
@@ -345,35 +396,47 @@ export default function QuizArena() {
             )}
           </div>
 
-          {/* Right Work Area */}
-          <div className="md:col-span-3 space-y-6">
-            {loading ? (
-              <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-8 text-center animate-pulse">
-                <div className="h-6 w-1/3 bg-rose-100/70 rounded-md mx-auto mb-4" />
-                <div className="h-4 w-1/2 bg-rose-50/50 rounded-md mx-auto mb-6" />
-                <div className="w-full aspect-video rounded-2xl bg-rose-50/40" />
-              </div>
-            ) : (
-              <>
-                <ActiveQuestionCard
-                  session={selectedSession}
-                  question={question}
-                  userAnswer={userAnswer}
-                  isQuizMasterOrAdmin={isQuizMasterOrAdmin}
-                  onReleaseQuestion={handleReleaseQuestion}
-                  onSubmitAnswer={handleSubmitAnswer}
-                />
-
-                {isQuizMasterOrAdmin && (
-                  <GradingPanel
+          {/* Workspace Columns 2 & 3 */}
+          <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Center Workspace (Column 2) */}
+            <div className="md:col-span-2 space-y-6">
+              {loading ? (
+                <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-8 text-center animate-pulse">
+                  <div className="h-6 w-1/3 bg-rose-100/70 rounded-md mx-auto mb-4" />
+                  <div className="h-4 w-1/2 bg-rose-50/50 rounded-md mx-auto mb-6" />
+                  <div className="w-full aspect-video rounded-2xl bg-rose-50/40" />
+                </div>
+              ) : (
+                <>
+                  <ActiveQuestionCard
                     session={selectedSession}
                     question={question}
-                    submissions={submissions}
-                    onGradeAnswer={handleGradeAnswer}
+                    userAnswer={userAnswer}
+                    isQuizMasterOrAdmin={isQuizMasterOrAdmin}
+                    onReleaseQuestion={handleReleaseQuestion}
+                    onSubmitAnswer={handleSubmitAnswer}
                   />
-                )}
-              </>
-            )}
+
+                  {isQuizMasterOrAdmin && (
+                    <GradingPanel
+                      session={selectedSession}
+                      question={question}
+                      submissions={submissions}
+                      onGradeAnswer={handleGradeAnswer}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Historical Questions Archive Sidebar (Column 3) */}
+            <div className="md:col-span-1">
+              <QuestionsArchive
+                questions={allQuestions}
+                selectedQuestionId={question?._id || null}
+                onSelectQuestion={setSelectedQuestionId}
+              />
+            </div>
           </div>
         </div>
 

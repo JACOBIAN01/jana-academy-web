@@ -74,6 +74,10 @@ async function submitAnswer(req, res) {
       return res.status(404).json({ message: "Question not found" });
     }
 
+    if (!question.isActive) {
+      return res.status(400).json({ message: "Submissions are closed for this question" });
+    }
+
     // Block double submissions
     const existing = await Answer.findOne({
       questionId,
