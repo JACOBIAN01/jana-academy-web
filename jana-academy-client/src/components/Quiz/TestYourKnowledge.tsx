@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { HelpCircle, Send, CheckCircle, AlertTriangle, Clock, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { auth } from "../../Auth/auth";
+import { useUI } from "../../context/UIContext";
 
 type QuestionItem = {
   _id: string;
@@ -17,6 +18,7 @@ type AnswerItem = {
 
 export default function TestYourKnowledge() {
   const { role } = useAuth();
+  const { addToast } = useUI();
   const [question, setQuestion] = useState<QuestionItem>(null);
   const [userAnswer, setUserAnswer] = useState<AnswerItem>(null);
   const [answerText, setAnswerText] = useState("");
@@ -81,9 +83,10 @@ export default function TestYourKnowledge() {
 
       await fetchActiveQuestion();
       setAnswerText("");
+      addToast("Answer submitted successfully!", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to submit answer");
+      addToast(error.message || "Failed to submit answer", "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -117,9 +120,10 @@ export default function TestYourKnowledge() {
       await fetchActiveQuestion();
       setIsModalOpen(false);
       setNewQuestionText("");
+      addToast("Riddle question published successfully!", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to create question");
+      addToast(error.message || "Failed to create question", "error");
     } finally {
       setIsSubmitting(false);
     }

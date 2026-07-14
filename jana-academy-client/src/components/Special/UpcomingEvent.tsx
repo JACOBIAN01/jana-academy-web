@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Edit2, Image, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { compressImage } from "../../utils/imageCompressor";
+import { useUI } from "../../context/UIContext";
 
 type UpcomingItem = {
   _id?: string;
@@ -14,6 +15,7 @@ type UpcomingItem = {
 
 export default function UpcomingEvent() {
   const { role, user } = useAuth();
+  const { addToast, confirm } = useUI();
   const [upcoming, setUpcoming] = useState<UpcomingItem>(null);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,7 +106,7 @@ export default function UpcomingEvent() {
       }
 
       if (!finalImageUrl) {
-        alert("Please upload an image or provide an image link");
+        addToast("Please upload an image or provide an image link", "warning");
         setIsUploading(false);
         return;
       }
@@ -129,17 +131,23 @@ export default function UpcomingEvent() {
       setUpcoming(data.item);
       setIsModalOpen(false);
       setImageFile(null);
+      addToast("Upcoming event updated successfully!", "success");
     } catch (err) {
       const error = err as Error;
       console.error(error);
-      alert(error.message || "Failed to update upcoming event");
+      addToast(error.message || "Failed to update upcoming event", "error");
     } finally {
       setIsUploading(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to reset the Upcoming Event banner to the default welcome message?")) {
+    const isConfirmed = await confirm({
+      title: "Reset Upcoming Event?",
+      message: "Are you sure you want to reset the Upcoming Event banner to the default welcome message?",
+      variant: "warning",
+    });
+    if (!isConfirmed) {
       return;
     }
     setIsUploading(true);
@@ -162,9 +170,10 @@ export default function UpcomingEvent() {
       setImageUrl("");
       setImageFile(null);
       setIsModalOpen(false);
+      addToast("Upcoming event reset successfully!", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to reset upcoming event banner");
+      addToast(error.message || "Failed to reset upcoming event banner", "error");
     } finally {
       setIsUploading(false);
     }

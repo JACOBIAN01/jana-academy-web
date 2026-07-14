@@ -1,6 +1,7 @@
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
+const { sanitizeText } = require("../Utils/sanitize");
 
 async function getActiveQuestion(req, res) {
   try {
@@ -26,8 +27,9 @@ async function createQuestion(req, res) {
     const { questionText } = req.body;
     const sessionId = req.params.sessionId || req.body.sessionId;
 
-    if (!questionText) {
-      return res.status(400).json({ message: "questionText is required" });
+    const sanitizedQuestion = sanitizeText(questionText);
+    if (!sanitizedQuestion) {
+      return res.status(400).json({ message: "questionText is invalid" });
     }
     if (!sessionId) {
       return res.status(400).json({ message: "sessionId is required" });
@@ -37,7 +39,7 @@ async function createQuestion(req, res) {
     await Question.updateMany({ sessionId, isActive: true }, { isActive: false });
 
     const question = await Question.create({
-      questionText,
+      questionText: sanitizedQuestion,
       sessionId,
       releasedAt: new Date(),
       isActive: true,

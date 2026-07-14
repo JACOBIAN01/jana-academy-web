@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../Auth/AuthProvider";
 import Navbar from "../components/Navbar/Navbar";
 import { auth } from "../Auth/auth";
+import { useUI } from "../context/UIContext";
 import {
   Users,
   HelpCircle,
@@ -82,6 +83,7 @@ type TabType = "overview" | "users" | "quiz" | "results" | "feedback" | "analyti
 
 export default function ManageWebsite() {
   const { user, role, appUser } = useAuth();
+  const { addToast, confirm } = useUI();
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [users, setUsers] = useState<UserItem[]>([]);
@@ -220,12 +222,12 @@ export default function ManageWebsite() {
         throw new Error(err.message || "Failed to update role");
       }
 
-      alert("User role updated successfully");
+      addToast("User role updated successfully", "success");
       fetchUsers(token);
       fetchStats(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to update user role");
+      addToast(error.message || "Failed to update user role", "error");
     }
   };
 
@@ -252,12 +254,12 @@ export default function ManageWebsite() {
         throw new Error(err.message || "Failed to update user status");
       }
 
-      alert(`User is now marked as ${newStatus}`);
+      addToast(`User is now marked as ${newStatus}`, "success");
       fetchUsers(token);
       fetchStats(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to change user status");
+      addToast(error.message || "Failed to change user status", "error");
     }
   };
 
@@ -284,11 +286,11 @@ export default function ManageWebsite() {
 
       if (!res.ok) throw new Error("Failed to publish question");
 
-      alert("New riddle published successfully!");
+      addToast("New riddle published successfully!", "success");
       setNewQuestionText("");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to publish question");
+      addToast(error.message || "Failed to publish question", "error");
     } finally {
       setIsSubmittingQuestion(false);
     }
@@ -317,11 +319,11 @@ export default function ManageWebsite() {
 
       if (!res.ok) throw new Error("Failed to submit grading decision");
 
-      alert(`Answer marked as ${isCorrect ? "Correct" : "Incorrect"}`);
+      addToast(`Answer marked as ${isCorrect ? "Correct" : "Incorrect"}`, "success");
       fetchAnswers(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to grade answer");
+      addToast(error.message || "Failed to grade answer", "error");
       throw error;
     }
   };
@@ -356,16 +358,23 @@ export default function ManageWebsite() {
         throw new Error(err.message || "Failed to save yearly result");
       }
 
-      alert("Yearly result saved successfully");
+      addToast("Yearly result saved successfully", "success");
       fetchYearlyResults(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Error saving yearly result");
+      addToast(error.message || "Error saving yearly result", "error");
       throw error;
     }
   };
 
   const handleDeleteYearlyResult = async (id: string) => {
+    const isConfirmed = await confirm({
+      title: "Delete Yearly Result?",
+      message: "Are you sure you want to delete this yearly result?",
+      variant: "danger",
+    });
+    if (!isConfirmed) return;
+
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) return;
@@ -378,11 +387,11 @@ export default function ManageWebsite() {
 
       if (!res.ok) throw new Error("Failed to delete yearly result");
 
-      alert("Yearly result deleted successfully");
+      addToast("Yearly result deleted successfully", "success");
       fetchYearlyResults(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Error deleting yearly result");
+      addToast(error.message || "Error deleting yearly result", "error");
     }
   };
 
@@ -414,16 +423,23 @@ export default function ManageWebsite() {
         throw new Error(err.message || "Failed to save JAQPL result");
       }
 
-      alert("JAQPL result saved successfully");
+      addToast("JAQPL result saved successfully", "success");
       fetchJaqplResults(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Error saving JAQPL result");
+      addToast(error.message || "Error saving JAQPL result", "error");
       throw error;
     }
   };
 
   const handleDeleteJaqplResult = async (id: string) => {
+    const isConfirmed = await confirm({
+      title: "Delete JAQPL Result?",
+      message: "Are you sure you want to delete this JAQPL result?",
+      variant: "danger",
+    });
+    if (!isConfirmed) return;
+
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) return;
@@ -436,11 +452,11 @@ export default function ManageWebsite() {
 
       if (!res.ok) throw new Error("Failed to delete JAQPL result");
 
-      alert("JAQPL result deleted successfully");
+      addToast("JAQPL result deleted successfully", "success");
       fetchJaqplResults(token);
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Error deleting JAQPL result");
+      addToast(error.message || "Error deleting JAQPL result", "error");
     }
   };
 

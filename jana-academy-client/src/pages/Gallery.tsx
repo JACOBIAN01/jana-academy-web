@@ -6,6 +6,7 @@ import Footer from "../components/Footer/Footer";
 import { useAuth } from "../Auth/AuthProvider";
 import { auth } from "../Auth/auth";
 import { compressImage } from "../utils/imageCompressor";
+import { useUI } from "../context/UIContext";
 
 type GalleryItem = {
   _id: string;
@@ -20,6 +21,7 @@ type GalleryItem = {
 
 export default function Gallery() {
   const { user, role } = useAuth();
+  const { addToast, confirm } = useUI();
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bio, setBio] = useState("");
@@ -86,7 +88,12 @@ export default function Gallery() {
   };
 
   const handleDeleteClick = async (id: string) => {
-    if (!window.confirm("Are you sure you want to delete this gallery photo?")) {
+    const isConfirmed = await confirm({
+      title: "Delete Gallery Photo?",
+      message: "Are you sure you want to delete this gallery photo? This cannot be undone.",
+      variant: "danger",
+    });
+    if (!isConfirmed) {
       return;
     }
     try {
@@ -105,16 +112,17 @@ export default function Gallery() {
       }
 
       await fetchGallery();
+      addToast("Gallery item deleted successfully.", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to delete gallery item");
+      addToast(error.message || "Failed to delete gallery item", "error");
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!bio) {
-      alert("Bio / Caption is required");
+      addToast("Bio / Caption is required", "warning");
       return;
     }
 
@@ -138,7 +146,7 @@ export default function Gallery() {
       }
 
       if (!finalImageUrl) {
-        alert("Please upload a file or provide a direct image link");
+        addToast("Please upload a file or provide a direct image link", "warning");
         setIsUploading(false);
         return;
       }
@@ -171,9 +179,10 @@ export default function Gallery() {
       setImageFile(null);
       setImageUrlInput("");
       setEditingItemId(null);
+      addToast(isEdit ? "Gallery item updated successfully!" : "Gallery item uploaded successfully!", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to submit gallery card");
+      addToast(error.message || "Failed to submit gallery card", "error");
     } finally {
       setIsUploading(false);
     }

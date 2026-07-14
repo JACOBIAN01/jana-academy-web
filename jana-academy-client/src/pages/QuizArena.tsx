@@ -9,9 +9,8 @@ import SessionCreator from "../components/QuizArena/SessionCreator";
 import ActiveQuestionCard, { type QuestionItem, type AnswerItem } from "../components/QuizArena/ActiveQuestionCard";
 import GradingPanel, { type SubmissionItem } from "../components/QuizArena/GradingPanel";
 import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
-import { Clock, Layers, Zap, Archive } from "lucide-react";
-import { useToast, ToastContainer } from "../components/UI/Toast";
-import ConfirmModal from "../components/UI/ConfirmModal";
+import { Clock, Layers, Zap, Archive, HelpCircle } from "lucide-react";
+import { useUI } from "../context/UIContext";
 
 let globalSocket: Socket | null = null;
 
@@ -36,15 +35,12 @@ export default function QuizArena() {
   const [userAnswer, setUserAnswer] = useState<AnswerItem | null>(null);
   const [submissions, setSubmissions] = useState<SubmissionItem[]>([]);
   const [sessionAnswers, setSessionAnswers] = useState<SubmissionItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [currentIST, setCurrentIST] = useState(getLiveIndianTime());
-  const [activeTab, setActiveTab] = useState<"sessions" | "workspace" | "archive">("workspace");
+  const [activeTab, setActiveTab] = useState<"sessions" | "workspace" | "archive">("sessions");
   const [filter, setFilter] = useState<"all" | "pending" | "correct" | "incorrect">("all");
-  const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean; sessionId: string | null }>({
-    isOpen: false,
-    sessionId: null,
-  });
-  const { toasts, addToast, dismissToast } = useToast();
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
+  const { addToast, confirm } = useUI();
 
   const API_URL = import.meta.env.VITE_API_URL;
   const isQuizMasterOrAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
@@ -139,6 +135,8 @@ export default function QuizArena() {
       }
     } catch (err) {
       console.error("Failed to load sessions:", err);
+    } finally {
+      setSessionsLoaded(true);
     }
   };
 
@@ -337,13 +335,13 @@ export default function QuizArena() {
   };
 
   const handleDeleteSession = async (id: string) => {
-    setConfirmModal({ isOpen: true, sessionId: id });
-  };
-
-  const confirmDeleteSession = async () => {
-    const id = confirmModal.sessionId;
-    setConfirmModal({ isOpen: false, sessionId: null });
-    if (!id) return;
+    const isConfirmed = await confirm({
+      title: "Delete Session?",
+      message: "This will permanently delete this session and all its associated questions and answers. This cannot be undone.",
+      variant: "danger",
+      confirmLabel: "Yes, Delete",
+    });
+    if (!isConfirmed) return;
     try {
       if (!user) return;
       const token = await user.getIdToken();
@@ -446,7 +444,21 @@ export default function QuizArena() {
                   <span>🇮🇳 {currentIST} IST</span>
                 </div>
               </div>
-              {loading ? (
+              {!sessionsLoaded || (loading && !selectedSession) ? (
+                <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-8 text-center animate-pulse">
+                  <div className="h-6 w-1/3 bg-rose-100/70 rounded-md mx-auto mb-4" />
+                  <div className="h-4 w-1/2 bg-rose-50/50 rounded-md mx-auto mb-6" />
+                  <div className="w-full aspect-video rounded-2xl bg-rose-50/40" />
+                </div>
+              ) : !selectedSession || !selectedSession.isActive ? (
+                <div className="bg-white border border-rose-100 rounded-3xl p-8 text-center shadow-xl shadow-rose-50/50">
+                  <HelpCircle className="w-12 h-12 text-rose-350 mx-auto mb-4" />
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">No Session is Active Now</h3>
+                  <p className="text-sm text-gray-500 max-w-sm mx-auto font-medium">
+                    Please check back later or select an active session from the "Sessions" tab.
+                  </p>
+                </div>
+              ) : loading ? (
                 <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-8 text-center animate-pulse">
                   <div className="h-6 w-1/3 bg-rose-100/70 rounded-md mx-auto mb-4" />
                   <div className="h-4 w-1/2 bg-rose-50/50 rounded-md mx-auto mb-6" />
@@ -512,20 +524,7 @@ export default function QuizArena() {
         )}
       </main>
 
-      {/* Toast Notifications */}
-      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
-      {/* Delete Session Confirmation Modal */}
-      <ConfirmModal
-        isOpen={confirmModal.isOpen}
-        title="Delete Session?"
-        message="This will permanently delete this session and all its associated questions and answers. This cannot be undone."
-        confirmLabel="Yes, Delete"
-        cancelLabel="Cancel"
-        variant="danger"
-        onConfirm={confirmDeleteSession}
-        onCancel={() => setConfirmModal({ isOpen: false, sessionId: null })}
-      />
     </div>
   );
 }

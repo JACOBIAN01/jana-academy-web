@@ -2,8 +2,10 @@ import { useEffect, type ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { useAuthStore } from "../store/authStore";
 import { auth } from "./auth";
+import { useUI } from "../context/UIContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { addToast } = useUI();
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       const { setUser, setAppUser, setRole, setLoading, clearAuth } =
@@ -40,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!response.ok) {
           if (response.status === 403) {
             const errData = await response.json();
-            alert(errData.message || "Your account has been banned.");
+            addToast(errData.message || "Your account has been banned.", "error");
             await auth.signOut();
             clearAuth();
             return;

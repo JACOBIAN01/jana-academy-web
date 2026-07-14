@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { MessageSquare, Send, CheckCircle } from "lucide-react";
 import { auth } from "../../Auth/auth";
+import { useUI } from "../../context/UIContext";
 
 export default function FeedbackForm() {
   const [feedbackText, setFeedbackText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const { addToast } = useUI();
   const API_URL = import.meta.env.VITE_API_URL;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,7 +40,7 @@ export default function FeedbackForm() {
       setTimeout(() => setIsSubmitted(false), 5000); // Reset success alert after 5s
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to submit feedback");
+      addToast(error.message || "Failed to submit feedback", "error");
     } finally {
       setIsSubmitting(false);
     }

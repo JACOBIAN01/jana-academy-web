@@ -3,6 +3,7 @@ import { Edit2, Image, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { auth } from "../../Auth/auth";
 import { compressImage } from "../../utils/imageCompressor";
+import { useUI } from "../../context/UIContext";
 
 type SpecialItem = {
   _id?: string;
@@ -15,6 +16,7 @@ type SpecialItem = {
 
 export default function TodaysSpecial() {
   const { role, user } = useAuth();
+  const { addToast, confirm } = useUI();
   const [special, setSpecial] = useState<SpecialItem>(null);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -78,7 +80,12 @@ export default function TodaysSpecial() {
   }, [user, API_URL]);
 
   const handleDelete = async () => {
-    if (!window.confirm("Are you sure you want to reset the Today's Special banner to the default welcome message?")) {
+    const isConfirmed = await confirm({
+      title: "Reset Today's Special?",
+      message: "Are you sure you want to reset the Today's Special banner to the default welcome message?",
+      variant: "warning",
+    });
+    if (!isConfirmed) {
       return;
     }
     setIsUploading(true);
@@ -101,9 +108,10 @@ export default function TodaysSpecial() {
       setImageUrl("");
       setImageFile(null);
       setIsModalOpen(false);
+      addToast("Special banner reset successfully!", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to reset Today's Special banner");
+      addToast(error.message || "Failed to reset Today's Special banner", "error");
     } finally {
       setIsUploading(false);
     }
@@ -119,7 +127,7 @@ export default function TodaysSpecial() {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text) {
-      alert("Text description is required");
+      addToast("Text description is required", "warning");
       return;
     }
 
@@ -143,7 +151,7 @@ export default function TodaysSpecial() {
       }
 
       if (!finalImageUrl) {
-        alert("Please upload an image or provide an image link");
+        addToast("Please upload an image or provide an image link", "warning");
         setIsUploading(false);
         return;
       }
@@ -168,10 +176,11 @@ export default function TodaysSpecial() {
       setSpecial(data.item);
       setIsModalOpen(false);
       setImageFile(null);
+      addToast("Today's Special updated successfully!", "success");
     } catch (err) {
       const error = err as Error;
       console.error(error);
-      alert(error.message || "Failed to update special day");
+      addToast(error.message || "Failed to update special day", "error");
     } finally {
       setIsUploading(false);
     }

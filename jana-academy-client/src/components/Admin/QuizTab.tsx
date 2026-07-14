@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { CheckCircle, XCircle, Trophy } from "lucide-react";
 import Logo from "../../assets/logo.png";
+import { useUI } from "../../context/UIContext";
 
 type AnswerItem = {
   _id: string;
@@ -34,6 +35,7 @@ export default function QuizTab({
   answers,
   onGradeAnswer,
 }: QuizTabProps) {
+  const { confirm } = useUI();
   // Encapsulated local grading state
   const [gradingId, setGradingId] = useState<string | null>(null);
   const [awardedPoints, setAwardedPoints] = useState(10);
@@ -50,7 +52,12 @@ export default function QuizTab({
   };
 
   const handleMarkIncorrect = async (answerId: string) => {
-    if (confirm("Are you sure you want to mark this answer as incorrect?")) {
+    const isConfirmed = await confirm({
+      title: "Mark Incorrect?",
+      message: "Are you sure you want to mark this answer as incorrect?",
+      variant: "warning",
+    });
+    if (isConfirmed) {
       await onGradeAnswer(answerId, false, 0);
     }
   };

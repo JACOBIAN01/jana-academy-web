@@ -1,6 +1,7 @@
 const Session = require("../Schema/sessionSchema");
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
+const { sanitizeText } = require("../Utils/sanitize");
 
 async function getActiveSession(req, res) {
   try {
@@ -28,15 +29,16 @@ async function getActiveSession(req, res) {
 async function createSession(req, res) {
   try {
     const { name } = req.body;
-    if (!name) {
-      return res.status(400).json({ message: "Session name is required" });
+    const sanitizedName = sanitizeText(name);
+    if (!sanitizedName) {
+      return res.status(400).json({ message: "Session name is invalid" });
     }
 
     // Set all previous sessions to inactive
     await Session.updateMany({ isActive: true }, { isActive: false });
 
     const session = await Session.create({
-      name,
+      name: sanitizedName,
       isActive: true,
       status: "Created",
       createdBy: req.mongoUser._id,
@@ -197,13 +199,15 @@ async function deleteSession(req, res) {
       return res.status(404).json({ message: "Session not found" });
     }
 
-    // Find the question linked to this session
-    const question = await Question.findOne({ sessionId: session._id });
-    if (question) {
-      // Delete all answers linked to this question
-      await Answer.deleteMany({ questionId: question._id });
-      // Delete the question itself
-      await Question.deleteOne({ _id: question._id });
+    // Find all questions linked to this session
+    const questions = await Question.find({ sessionId: session._id });
+    const questionIds = questions.map((q) => q._id);
+
+    if (questionIds.length > 0) {
+      // Delete all answers linked to these questions
+      await Answer.deleteMany({ questionId: { $in: questionIds } });
+      // Delete all questions linked to this session
+      await Question.deleteMany({ sessionId: session._id });
     }
 
     // Delete the session

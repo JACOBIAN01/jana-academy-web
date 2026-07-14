@@ -11,11 +11,13 @@ import {
   Mail
 } from "lucide-react";
 import { auth } from "../../Auth/auth";
+import { useUI } from "../../context/UIContext";
 
 export default function Footer() {
   const [feedbackText, setFeedbackText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const { addToast } = useUI();
   const API_URL = import.meta.env.VITE_API_URL;
 
   const handleSubmitFeedback = async (e: React.FormEvent) => {
@@ -46,9 +48,10 @@ export default function Footer() {
       setIsSubmitted(true);
       setFeedbackText("");
       setTimeout(() => setIsSubmitted(false), 5000);
+      addToast("Feedback submitted successfully!", "success");
     } catch (err) {
       const error = err as Error;
-      alert(error.message || "Failed to submit feedback");
+      addToast(error.message || "Failed to submit feedback", "error");
     } finally {
       setIsSubmitting(false);
     }

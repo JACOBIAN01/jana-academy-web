@@ -6,10 +6,12 @@ import GoogleSignOut from "../components/Auth/GoogleSignOut";
 import AskSignIn from "../components/Auth/AskSignIn";
 import ProfileLoader from "../components/Profile/ProfileLoader";
 import Footer from "../components/Footer/Footer";
+import { useUI } from "../context/UIContext";
 
 // User Profile Page
 const Profile = () => {
   const { user, appUser, role, loading, setAppUser } = useAuth();
+  const { addToast } = useUI();
 
   const [isEditing, setIsEditing] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -82,10 +84,10 @@ const Profile = () => {
       const data = await res.json();
       setAppUser(data.user);
       setIsEditing(false);
-      alert("Profile updated successfully!");
+      addToast("Profile updated successfully!", "success");
     } catch (err) {
       console.error(err);
-      alert("Error updating profile. Please try again.");
+      addToast("Error updating profile. Please try again.", "error");
     } finally {
       setIsUpdating(false);
     }

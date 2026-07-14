@@ -4,12 +4,15 @@ import App from "./App.tsx";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "../src/Auth/AuthProvider.tsx";
 import { Analytics } from "@vercel/analytics/react";
+import { UIProvider } from "./context/UIContext.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <AuthProvider>
-      <App />
-      <Analytics />
-    </AuthProvider>
+    <UIProvider>
+      <AuthProvider>
+        <App />
+        <Analytics />
+      </AuthProvider>
+    </UIProvider>
   </BrowserRouter>,
 );
