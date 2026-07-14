@@ -40,7 +40,7 @@ async function updateUserRole(req, res) {
     const { id } = req.params;
     const { role } = req.body;
 
-    if (!role || !["Super_Admin", "Admin", "User"].includes(role)) {
+    if (!role || !["Super_Admin", "Admin", "Quiz_Master", "User"].includes(role)) {
       return res.status(400).json({ message: "Invalid role value" });
     }
 

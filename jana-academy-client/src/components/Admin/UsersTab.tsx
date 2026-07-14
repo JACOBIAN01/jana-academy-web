@@ -5,7 +5,7 @@ type UserItem = {
   _id: string;
   name: string;
   email: string;
-  role: "Super_Admin" | "Admin" | "User";
+  role: "Super_Admin" | "Admin" | "Quiz_Master" | "User";
   status: "Active" | "Banned";
   photoURL?: string;
   points?: number;
@@ -73,6 +73,7 @@ export default function UsersTab({
             <option value="all">All Roles</option>
             <option value="Super_Admin">Super Admins</option>
             <option value="Admin">Admins</option>
+            <option value="Quiz_Master">Quiz Masters</option>
             <option value="User">Users</option>
           </select>
 
@@ -135,6 +136,8 @@ export default function UsersTab({
                           ? "bg-purple-100 text-purple-700"
                           : u.role === "Admin"
                           ? "bg-emerald-100 text-emerald-700"
+                          : u.role === "Quiz_Master"
+                          ? "bg-pink-100 text-pink-700 border border-pink-200"
                           : "bg-gray-100 text-gray-700"
                       }`}
                     >
@@ -157,27 +160,28 @@ export default function UsersTab({
                   </td>
                   <td className="py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {/* Role Toggle Button */}
-                      <button
-                        disabled={isSelf || isTargetHigher}
-                        onClick={() =>
-                          onRoleChange(
-                            u._id,
-                            u.role === "Admin" ? "User" : "Admin"
-                          )
-                        }
-                        className={`p-1.5 rounded-lg border text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
-                          u.role === "Admin"
-                            ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100/50"
-                            : "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100/50"
-                        }`}
-                        title={
-                          u.role === "Admin" ? "Demote to User" : "Make Admin"
-                        }
-                      >
-                        <Shield className="w-3.5 h-3.5 inline mr-1" />
-                        {u.role === "Admin" ? "Demote" : "Make Admin"}
-                      </button>
+                      {/* Role Dropdown Selector */}
+                      <div className="flex items-center gap-1">
+                        <Shield className="w-3.5 h-3.5 text-gray-400" />
+                        <select
+                          disabled={isSelf || isTargetHigher}
+                          value={u.role}
+                          onChange={(e) => onRoleChange(u._id, e.target.value)}
+                          className="rounded-lg border border-gray-200 px-2 py-1 text-xs font-bold text-gray-700 focus:outline-none focus:border-rose-500 bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          {currentUserRole === "Super_Admin" && (
+                            <>
+                              <option value="Super_Admin">Super Admin</option>
+                              <option value="Admin">Admin</option>
+                            </>
+                          )}
+                          {currentUserRole === "Admin" && u.role === "Admin" && (
+                            <option value="Admin">Admin</option>
+                          )}
+                          <option value="Quiz_Master">Quiz Master</option>
+                          <option value="User">User</option>
+                        </select>
+                      </div>
 
                       {/* Ban Toggle Button */}
                       <button

@@ -31,7 +31,7 @@ type UserItem = {
   _id: string;
   name: string;
   email: string;
-  role: "Super_Admin" | "Admin" | "User";
+  role: "Super_Admin" | "Admin" | "Quiz_Master" | "User";
   status: "Active" | "Banned";
   photoURL?: string;
   points?: number;
