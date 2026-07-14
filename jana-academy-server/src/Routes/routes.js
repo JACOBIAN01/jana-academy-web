@@ -3,6 +3,15 @@ const { getAllNews } = require("../Controllers/news_controller");
 const { syncUser, updateProfile } = require("../Controllers/role_controller");
 const { verifyFirebaseToken, authorizeRoles } = require("../Middleware/auth");
 const {
+  getActiveSession,
+  createSession,
+  startSession,
+  endSession,
+  getAllSessions,
+  getSessionDetails,
+  deleteSession,
+} = require("../Controllers/session_controller");
+const {
   getGalleryItems,
   createGalleryItem,
   updateGalleryItem,
@@ -126,7 +135,7 @@ router.get("/question/active", verifyFirebaseToken, getActiveQuestion);
 router.post(
   "/question",
   verifyFirebaseToken,
-  authorizeRoles("Admin", "Super_Admin"),
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
   createQuestion
 );
 router.post("/question/answers", verifyFirebaseToken, submitAnswer);
@@ -203,15 +212,50 @@ router.patch(
 router.get(
   "/admin/questions/answers",
   verifyFirebaseToken,
-  authorizeRoles("Admin", "Super_Admin"),
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
   getAnswersForGrading
 );
 router.patch(
   "/admin/answers/:id/grade",
   verifyFirebaseToken,
-  authorizeRoles("Admin", "Super_Admin"),
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
   gradeAnswer
 );
+// Quiz Arena Sessions
+router.get("/sessions", verifyFirebaseToken, getAllSessions);
+router.get("/sessions/active", verifyFirebaseToken, getActiveSession);
+router.get("/sessions/:id", verifyFirebaseToken, getSessionDetails);
+router.post(
+  "/sessions",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  createSession
+);
+router.post(
+  "/sessions/:id/start",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  startSession
+);
+router.post(
+  "/sessions/:id/end",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  endSession
+);
+router.post(
+  "/sessions/:sessionId/question",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  createQuestion
+);
+router.delete(
+  "/sessions/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Super_Admin"),
+  deleteSession
+);
+
 router.get(
   "/admin/feedback",
   verifyFirebaseToken,

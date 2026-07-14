@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { User } from "firebase/auth";
 
-type Role = "Super_Admin" | "Admin" | "User" | null;
+type Role = "Super_Admin" | "Admin" | "Quiz_Master" | "User" | null;
 
 type AppUser = {
   _id?: string;
@@ -9,7 +9,7 @@ type AppUser = {
   name: string;
   email: string;
   photoURL?: string;
-  role: "Super_Admin" | "Admin" | "User";
+  role: "Super_Admin" | "Admin" | "Quiz_Master" | "User";
   points?: number;
   status?: "Active" | "Banned";
   phoneNumber?: string;

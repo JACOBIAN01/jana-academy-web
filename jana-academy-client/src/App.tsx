@@ -5,6 +5,7 @@ import About from "./pages/About";
 import Profile from "./pages/Profile";
 import Gallery from "./pages/Gallery";
 import ManageWebsite from "./pages/ManageWebsite";
+import QuizArena from "./pages/QuizArena";
 
 // Helper function to generate a persistent visitor ID for unique visitor calculation
 function getOrCreateVisitorId(): string {
@@ -116,6 +117,7 @@ const App = () => {
         <Route path="/profile" element={<Profile />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/manage" element={<ManageWebsite />} />
+        <Route path="/quiz-arena" element={<QuizArena />} />
       </Routes>
     </div>
   );

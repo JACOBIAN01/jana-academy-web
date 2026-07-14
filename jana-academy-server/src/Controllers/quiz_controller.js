@@ -24,27 +24,33 @@ async function getActiveQuestion(req, res) {
 async function createQuestion(req, res) {
   try {
     const { questionText } = req.body;
+    const sessionId = req.params.sessionId || req.body.sessionId;
 
     if (!questionText) {
       return res.status(400).json({ message: "questionText is required" });
     }
+    if (!sessionId) {
+      return res.status(400).json({ message: "sessionId is required" });
+    }
 
-    // Mark previous active questions as inactive
-    await Question.updateMany({ isActive: true }, { isActive: false });
+    // Mark previous active questions for this session as inactive
+    await Question.updateMany({ sessionId, isActive: true }, { isActive: false });
 
     const question = await Question.create({
       questionText,
+      sessionId,
+      releasedAt: new Date(),
       isActive: true,
       uploadedBy: req.mongoUser._id,
     });
 
     return res.status(201).json({
-      message: "Daily question created successfully",
+      message: "Question released successfully",
       question,
     });
   } catch (error) {
     console.error("Create Question Error:", error);
-    return res.status(500).json({ message: "Failed to create daily question" });
+    return res.status(500).json({ message: "Failed to release question" });
   }
 }
 
@@ -74,10 +80,15 @@ async function submitAnswer(req, res) {
         .json({ message: "You have already answered this question today" });
     }
 
+    // Calculate time taken from releasedAt timestamp (in seconds)
+    const releasedAtTime = question.releasedAt ? new Date(question.releasedAt).getTime() : new Date(question.createdAt).getTime();
+    const timeTaken = Math.round((Date.now() - releasedAtTime) / 1000);
+
     const answer = await Answer.create({
       questionId,
       userId: req.mongoUser._id,
       answerText,
+      timeTaken: isNaN(timeTaken) ? 0 : Math.max(0, timeTaken),
     });
 
     return res.status(201).json({

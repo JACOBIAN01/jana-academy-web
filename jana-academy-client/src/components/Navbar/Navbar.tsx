@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Home, Info, Menu, UserRound, X, Image, Settings } from "lucide-react";
+import { Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Logo from "../../assets/logo.png";
@@ -51,6 +51,12 @@ export default function Navbar({ user }: NavbarProps) {
       icon: Image,
       onClick: () => handleNavigate("/gallery"),
     },
+    {
+      label: "Quiz Arena",
+      path: "/quiz-arena",
+      icon: HelpCircle,
+      onClick: () => handleNavigate("/quiz-arena"),
+    },
   ];
 
   if (role === "Admin" || role === "Super_Admin") {
@@ -67,26 +73,26 @@ export default function Navbar({ user }: NavbarProps) {
       initial={{ opacity: 0, y: -14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="sticky top-3 z-50 w-[94%] max-w-6xl mx-auto rounded-3xl md:rounded-full bg-white/95 shadow-lg shadow-rose-100/60 ring-1 ring-gray-100 backdrop-blur px-4 py-3 md:px-8"
+      className="sticky top-3 z-50 w-[96%] max-w-7xl mx-auto rounded-3xl md:rounded-full bg-white/95 shadow-lg shadow-rose-100/60 ring-1 ring-gray-100 backdrop-blur px-4 py-2.5 md:px-6"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={handleHomeNavigate}
-          className="flex min-w-0 items-center gap-3 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500"
+          className="flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 flex-shrink-0"
           aria-label="Go to home page"
         >
           <img
-            className="h-11 w-11 rounded-full object-cover md:h-12 md:w-12"
+            className="h-10 w-10 rounded-full object-cover md:h-11 md:w-11"
             src={Logo}
             alt="Jana Academy"
           />
-          <span className="truncate text-xl font-bold text-rose-600 md:text-2xl">
+          <span className="hidden sm:inline text-base md:text-lg lg:text-xl font-black text-rose-600 tracking-tight">
             Jana Academy
           </span>
         </button>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-1 lg:gap-1.5 md:flex">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -97,9 +103,9 @@ export default function Navbar({ user }: NavbarProps) {
                 whileTap={{ scale: 0.97 }}
                 onClick={item.onClick}
                 aria-current={isActive(item.path) ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-full px-5 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
+                className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs lg:px-4 lg:py-2.5 lg:text-sm font-bold tracking-tight whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
                     ? "bg-rose-50 text-rose-600"
-                    : "text-gray-700 hover:bg-gray-50 hover:text-rose-600"
+                    : "text-gray-700 hover:bg-gray-50/70 hover:text-rose-650"
                   }`}
               >
                 <Icon className="h-4 w-4" />
@@ -109,21 +115,21 @@ export default function Navbar({ user }: NavbarProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-shrink-0">
           {user && (
             <motion.button
               type="button"
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleProfileNavigate}
-              className={`flex items-center gap-2 rounded-full p-1.5 pr-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-4 ${isActive("/profile")
+              className={`flex items-center gap-1.5 rounded-full p-1 pr-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-3 flex-shrink-0 ${isActive("/profile")
                   ? "bg-rose-50 text-rose-600"
                   : "hover:bg-pink-50 text-gray-700"
                 }`}
               aria-label="Open profile page"
               aria-current={isActive("/profile") ? "page" : undefined}
             >
-              <span className="hidden font-semibold md:inline">
+              <span className="hidden lg:inline text-xs font-bold text-gray-600 tracking-tight whitespace-nowrap">
                 Welcome, {firstName}
               </span>
 
@@ -131,9 +137,9 @@ export default function Navbar({ user }: NavbarProps) {
                 src={user.photoURL || Logo}
                 alt={userName}
                 title={userName}
-                className="h-11 w-11 rounded-full border-2 border-pink-300 object-cover"
+                className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover flex-shrink-0"
               />
-              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-1 text-md font-semibold text-orange-600">
+              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-600 flex-shrink-0">
                 🔥 {points}
               </span>
             </motion.button>

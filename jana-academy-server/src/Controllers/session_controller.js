@@ -1,0 +1,202 @@
+const Session = require("../Schema/sessionSchema");
+const Question = require("../Schema/questionSchema");
+const Answer = require("../Schema/answerSchema");
+
+async function getActiveSession(req, res) {
+  try {
+    const session = await Session.findOne({ isActive: true }).populate("createdBy", "name email");
+    if (!session) {
+      return res.status(200).json({ session: null, question: null, userAnswer: null });
+    }
+
+    const question = await Question.findOne({ sessionId: session._id, isActive: true });
+    let userAnswer = null;
+    if (question) {
+      userAnswer = await Answer.findOne({
+        questionId: question._id,
+        userId: req.mongoUser._id,
+      });
+    }
+
+    return res.status(200).json({ session, question, userAnswer });
+  } catch (error) {
+    console.error("Get Active Session Error:", error);
+    return res.status(500).json({ message: "Failed to fetch active session" });
+  }
+}
+
+async function createSession(req, res) {
+  try {
+    const { name } = req.body;
+    if (!name) {
+      return res.status(400).json({ message: "Session name is required" });
+    }
+
+    // Set all previous sessions to inactive
+    await Session.updateMany({ isActive: true }, { isActive: false });
+
+    const session = await Session.create({
+      name,
+      isActive: true,
+      status: "Created",
+      createdBy: req.mongoUser._id,
+    });
+
+    return res.status(201).json({
+      message: "Session created successfully",
+      session,
+    });
+  } catch (error) {
+    console.error("Create Session Error:", error);
+    return res.status(500).json({ message: "Failed to create session" });
+  }
+}
+
+async function startSession(req, res) {
+  try {
+    const { id } = req.params;
+    const session = await Session.findById(id);
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    session.status = "Started";
+    session.startTime = new Date();
+    await session.save();
+
+    return res.status(200).json({
+      message: "Session started successfully",
+      session,
+    });
+  } catch (error) {
+    console.error("Start Session Error:", error);
+    return res.status(500).json({ message: "Failed to start session" });
+  }
+}
+
+async function endSession(req, res) {
+  try {
+    const { id } = req.params;
+    const session = await Session.findById(id);
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    session.status = "Ended";
+    session.endTime = new Date();
+    await session.save();
+
+    // Mark active question in ended session as inactive
+    await Question.updateMany({ sessionId: session._id, isActive: true }, { isActive: false });
+
+    return res.status(200).json({
+      message: "Session ended successfully",
+      session,
+    });
+  } catch (error) {
+    console.error("End Session Error:", error);
+    return res.status(500).json({ message: "Failed to end session" });
+  }
+}
+
+async function getAllSessions(req, res) {
+  try {
+    const sessions = await Session.find()
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
+    return res.status(200).json(sessions);
+  } catch (error) {
+    console.error("Get All Sessions Error:", error);
+    return res.status(500).json({ message: "Failed to fetch sessions" });
+  }
+}
+
+async function getSessionDetails(req, res) {
+  try {
+    const { id } = req.params;
+    const session = await Session.findById(id).populate("createdBy", "name email");
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    const question = await Question.findOne({ sessionId: session._id });
+    let userAnswer = null;
+    let submissions = [];
+
+    const isQuizMasterOrAdmin =
+      req.mongoUser.role === "Admin" ||
+      req.mongoUser.role === "Super_Admin" ||
+      req.mongoUser.role === "Quiz_Master";
+
+    if (question) {
+      if (isQuizMasterOrAdmin) {
+        submissions = await Answer.find({ questionId: question._id })
+          .populate("userId", "name email photoURL points")
+          .sort({ createdAt: 1 });
+      } else {
+        userAnswer = await Answer.findOne({
+          questionId: question._id,
+          userId: req.mongoUser._id,
+        });
+      }
+    }
+
+    return res.status(200).json({
+      session,
+      question,
+      userAnswer,
+      submissions: isQuizMasterOrAdmin ? submissions : undefined,
+    });
+  } catch (error) {
+    console.error("Get Session Details Error:", error);
+    return res.status(500).json({ message: "Failed to fetch session details" });
+  }
+}
+
+async function deleteSession(req, res) {
+  try {
+    const { id } = req.params;
+    const session = await Session.findById(id);
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    // Find the question linked to this session
+    const question = await Question.findOne({ sessionId: session._id });
+    if (question) {
+      // Delete all answers linked to this question
+      await Answer.deleteMany({ questionId: question._id });
+      // Delete the question itself
+      await Question.deleteOne({ _id: question._id });
+    }
+
+    // Delete the session
+    await Session.deleteOne({ _id: session._id });
+
+    // If the deleted session was the active one, mark the most recent session as active
+    if (session.isActive) {
+      const latestSession = await Session.findOne().sort({ createdAt: -1 });
+      if (latestSession) {
+        latestSession.isActive = true;
+        await latestSession.save();
+      }
+    }
+
+    return res.status(200).json({
+      message: "Session and all associated data deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete Session Error:", error);
+    return res.status(500).json({ message: "Failed to delete session" });
+  }
+}
+
+module.exports = {
+  getActiveSession,
+  createSession,
+  startSession,
+  endSession,
+  getAllSessions,
+  getSessionDetails,
+  deleteSession,
+};
