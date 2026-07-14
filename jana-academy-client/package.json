@@ -17,6 +17,7 @@
     "@tailwindcss/vite": "^4.1.18",
     "@vercel/analytics": "^2.0.1",
     "axios": "^1.13.4",
+    "browser-image-compression": "^2.0.2",
     "firebase": "^12.14.0",
     "framer-motion": "^12.42.0",
     "lucide-react": "^1.18.0",

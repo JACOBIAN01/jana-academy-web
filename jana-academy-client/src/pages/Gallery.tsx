@@ -5,6 +5,7 @@ import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import { useAuth } from "../Auth/AuthProvider";
 import { auth } from "../Auth/auth";
+import { compressImage } from "../utils/imageCompressor";
 
 type GalleryItem = {
   _id: string;
@@ -125,13 +126,14 @@ export default function Gallery() {
 
       let finalImageUrl = imageUrlInput;
 
-      // Convert local file to Base64
+      // Convert local file to Base64 (compress first)
       if (imageFile) {
+        const compressedFile = await compressImage(imageFile);
         finalImageUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as string);
           reader.onerror = (err) => reject(err);
-          reader.readAsDataURL(imageFile);
+          reader.readAsDataURL(compressedFile);
         });
       }
 

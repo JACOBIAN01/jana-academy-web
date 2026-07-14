@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Edit2, Image, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
+import { compressImage } from "../../utils/imageCompressor";
 
 type UpcomingItem = {
   _id?: string;
@@ -14,6 +15,7 @@ type UpcomingItem = {
 export default function UpcomingEvent() {
   const { role, user } = useAuth();
   const [upcoming, setUpcoming] = useState<UpcomingItem>(null);
+  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [text, setText] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -38,6 +40,7 @@ export default function UpcomingEvent() {
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
   const fetchUpcoming = async () => {
+    setLoading(true);
     try {
       if (!user) return;
       const token = await user.getIdToken();
@@ -61,6 +64,8 @@ export default function UpcomingEvent() {
     } catch (err) {
       console.error("Failed to load upcoming event:", err);
       setUpcoming(null);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -87,13 +92,14 @@ export default function UpcomingEvent() {
 
       let finalImageUrl = imageUrl;
 
-      // If a local image file is selected, convert to Base64
+      // If a local image file is selected, compress first and convert to Base64
       if (imageFile) {
+        const compressedFile = await compressImage(imageFile);
         finalImageUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as string);
           reader.onerror = (err) => reject(err);
-          reader.readAsDataURL(imageFile);
+          reader.readAsDataURL(compressedFile);
         });
       }
 
@@ -170,6 +176,20 @@ export default function UpcomingEvent() {
   const displayText = upcoming ? upcoming.text : defaultText;
   const displayImage = upcoming ? upcoming.imageUrl : defaultImage;
 
+  if (loading) {
+    return (
+      <div className="relative overflow-hidden rounded-3xl bg-white border border-indigo-100 shadow-xl shadow-indigo-50/50 p-6 flex flex-col gap-4 animate-pulse">
+        {/* Skeleton Image */}
+        <div className="w-full aspect-video rounded-2xl bg-indigo-50/60" />
+        {/* Skeleton Description */}
+        <div className="space-y-2 mt-2 flex flex-col items-center">
+          <div className="h-4 w-3/4 bg-indigo-50/70 rounded-md" />
+          <div className="h-4 w-1/2 bg-indigo-50/50 rounded-md" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       {/* Container */}
@@ -183,7 +203,7 @@ export default function UpcomingEvent() {
           />
 
           {/* Redesigned Tag */}
-          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider bg-indigo-650/90 text-white backdrop-blur-md border border-white/20 shadow-lg shadow-indigo-900/30 select-none z-10">
+          <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider bg-indigo-600/90 text-white backdrop-blur-md border border-white/20 shadow-lg shadow-indigo-900/30 select-none z-10">
             <span className="flex h-2 w-2 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>

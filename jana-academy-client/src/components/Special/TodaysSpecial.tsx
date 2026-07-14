@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Edit2, Image, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { auth } from "../../Auth/auth";
+import { compressImage } from "../../utils/imageCompressor";
 
 type SpecialItem = {
   _id?: string;
@@ -15,6 +16,7 @@ type SpecialItem = {
 export default function TodaysSpecial() {
   const { role, user } = useAuth();
   const [special, setSpecial] = useState<SpecialItem>(null);
+  const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [text, setText] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -39,6 +41,7 @@ export default function TodaysSpecial() {
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
   const fetchSpecial = async () => {
+    setLoading(true);
     try {
       if (!user) return;
       const token = await user.getIdToken();
@@ -62,6 +65,8 @@ export default function TodaysSpecial() {
     } catch (err) {
       console.error("Failed to load special:", err);
       setSpecial(null);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -126,13 +131,14 @@ export default function TodaysSpecial() {
 
       let finalImageUrl = imageUrl;
 
-      // If a local image file is selected, convert to Base64
+      // If a local image file is selected, compress first and convert to Base64
       if (imageFile) {
+        const compressedFile = await compressImage(imageFile);
         finalImageUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as string);
           reader.onerror = (err) => reject(err);
-          reader.readAsDataURL(imageFile);
+          reader.readAsDataURL(compressedFile);
         });
       }
 
@@ -176,6 +182,20 @@ export default function TodaysSpecial() {
 
   const displayText = special ? special.text : defaultText;
   const displayImage = special ? special.imageUrl : defaultImage;
+
+  if (loading) {
+    return (
+      <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-6 flex flex-col gap-4 animate-pulse">
+        {/* Skeleton Image */}
+        <div className="w-full aspect-video rounded-2xl bg-rose-50/60" />
+        {/* Skeleton Description */}
+        <div className="space-y-2 mt-2 flex flex-col items-center">
+          <div className="h-4 w-3/4 bg-rose-50/70 rounded-md" />
+          <div className="h-4 w-1/2 bg-rose-50/50 rounded-md" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -283,7 +303,7 @@ export default function TodaysSpecial() {
                     <p className="text-xs font-semibold">
                       {imageFile ? imageFile.name : "Select or drag files here"}
                     </p>
-                    <p className="text-[10px]">PNG, JPG up to 10MB</p>
+                    <p className="text-[10px]">PNG, JPG up to 4MB</p>
                   </div>
                 </div>
               </div>
