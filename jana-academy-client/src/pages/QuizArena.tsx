@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { io } from "socket.io-client";
 import Navbar from "../components/Navbar/Navbar";
-import Footer from "../components/Footer/Footer";
 import { useAuth } from "../Auth/AuthProvider";
 import { getLiveIndianTime } from "../utils/timeFormatter";
 import QuizArenaSidebar, { type SessionItem } from "../components/QuizArena/QuizArenaSidebar";
@@ -30,6 +30,38 @@ export default function QuizArena() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // WebSocket real-time synchronization
+  useEffect(() => {
+    if (!user) return;
+    const socketUrl = API_URL.replace("/api/v1", "");
+    const socket = io(socketUrl, {
+      transports: ["websocket", "polling"],
+    });
+
+    socket.on("connect", () => {
+      console.log("Connected to Quiz Arena WebSocket server");
+      socket.emit("join-quiz-arena");
+    });
+
+    socket.on("quiz-event", (data: { type: string; sessionId?: string; questionId?: string }) => {
+      console.log("WebSocket quiz-event received:", data);
+      
+      // Re-fetch sessions listing
+      fetchSessions();
+
+      // If active session updates, re-fetch detail cards
+      if (selectedSessionId) {
+        fetchSessionDetails(selectedSessionId);
+      } else if (data.sessionId) {
+        setSelectedSessionId(data.sessionId);
+      }
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user, selectedSessionId, API_URL]);
 
   const fetchSessions = async () => {
     try {
@@ -357,10 +389,6 @@ export default function QuizArena() {
           </div>
         )}
       </main>
-
-      <div className="print:hidden">
-        <Footer />
-      </div>
     </div>
   );
 }

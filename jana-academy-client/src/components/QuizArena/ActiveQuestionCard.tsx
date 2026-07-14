@@ -185,6 +185,35 @@ export default function ActiveQuestionCard({
               )
             )
           )}
+
+          {/* Quiz Master: Release Next Question Form */}
+          {isQuizMasterOrAdmin && session.status === "Started" && (
+            <div className="border-t border-gray-150 pt-5 mt-4">
+              <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
+                <div className="space-y-2">
+                  <label className="block text-sm font-bold text-gray-700">
+                    Release Next Question (Archives the current active question)
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={newQuestionText}
+                    onChange={(e) => setNewQuestionText(e.target.value)}
+                    placeholder="Enter the next riddle or question..."
+                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-semibold"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-full transition shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none cursor-pointer"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  {isSubmitting ? "Releasing..." : "Release Next Question"}
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       ) : (
         /* Empty Question Frame */

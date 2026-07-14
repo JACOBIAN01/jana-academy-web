@@ -42,6 +42,11 @@ async function createSession(req, res) {
       createdBy: req.mongoUser._id,
     });
 
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "session-created", sessionId: session._id });
+    }
+
     return res.status(201).json({
       message: "Session created successfully",
       session,
@@ -63,6 +68,11 @@ async function startSession(req, res) {
     session.status = "Started";
     session.startTime = new Date();
     await session.save();
+
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "session-started", sessionId: session._id });
+    }
 
     return res.status(200).json({
       message: "Session started successfully",
@@ -88,6 +98,11 @@ async function endSession(req, res) {
 
     // Mark active question in ended session as inactive
     await Question.updateMany({ sessionId: session._id, isActive: true }, { isActive: false });
+
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "session-ended", sessionId: session._id });
+    }
 
     return res.status(200).json({
       message: "Session ended successfully",
@@ -119,7 +134,10 @@ async function getSessionDetails(req, res) {
       return res.status(404).json({ message: "Session not found" });
     }
 
-    const question = await Question.findOne({ sessionId: session._id });
+    let question = await Question.findOne({ sessionId: session._id, isActive: true });
+    if (!question) {
+      question = await Question.findOne({ sessionId: session._id }).sort({ createdAt: -1 });
+    }
     let userAnswer = null;
     let submissions = [];
 
@@ -180,6 +198,11 @@ async function deleteSession(req, res) {
         latestSession.isActive = true;
         await latestSession.save();
       }
+    }
+
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "session-deleted", sessionId: session._id });
     }
 
     return res.status(200).json({

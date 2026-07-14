@@ -44,6 +44,11 @@ async function createQuestion(req, res) {
       uploadedBy: req.mongoUser._id,
     });
 
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "question-released", sessionId, questionId: question._id });
+    }
+
     return res.status(201).json({
       message: "Question released successfully",
       question,
@@ -90,6 +95,11 @@ async function submitAnswer(req, res) {
       answerText,
       timeTaken: isNaN(timeTaken) ? 0 : Math.max(0, timeTaken),
     });
+
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "answer-submitted", questionId, answerId: answer._id });
+    }
 
     return res.status(201).json({
       message: "Answer submitted successfully",
@@ -165,6 +175,11 @@ async function gradeAnswer(req, res) {
       "userId",
       "name email photoURL points"
     );
+
+    const io = req.app.get("io");
+    if (io) {
+      io.to("quiz-arena-room").emit("quiz-event", { type: "answer-graded", answerId: answer._id, userId: answer.userId._id });
+    }
 
     return res.status(200).json({
       message: "Answer graded successfully",
