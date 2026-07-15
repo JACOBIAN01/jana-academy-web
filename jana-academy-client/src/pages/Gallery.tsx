@@ -216,14 +216,14 @@ export default function Gallery() {
                 setImageUrlInput("");
                 setIsModalOpen(true);
               }}
-              className="flex flex-col items-center justify-center min-h-[320px] rounded-3xl border-2 border-dashed border-rose-300 bg-white hover:bg-rose-50/20 shadow-xs hover:shadow-md transition text-rose-500 gap-3 cursor-pointer p-6"
+              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-3xl border-2 border-dashed border-rose-300 bg-white hover:bg-rose-50/20 shadow-xs hover:shadow-md transition text-rose-500 gap-3 cursor-pointer p-6"
             >
               <div className="bg-rose-100 p-4 rounded-full">
                 <Plus className="w-8 h-8" />
               </div>
-              <span className="font-bold text-lg">Add Gallery Photo</span>
-              <span className="text-xs text-gray-400 text-center font-medium">
-                Admin control: Upload event captures with descriptions
+              <span className="font-bold text-lg">Add Photo</span>
+              <span className="text-[10px] text-gray-400 text-center font-medium max-w-[180px] leading-relaxed">
+                Upload event captures with descriptions
               </span>
             </motion.button>
           )}
@@ -236,55 +236,63 @@ export default function Gallery() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
               whileHover={{ y: -4 }}
-              className="rounded-3xl border border-gray-200/80 bg-white overflow-hidden shadow-xs hover:shadow-lg transition flex flex-col"
+              className="w-full relative group/card overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xs hover:shadow-lg transition self-start"
             >
-              {/* Image Frame */}
-              <div className="aspect-[4/3] w-full overflow-hidden bg-stone-950 border-b border-gray-100 relative group/card">
-                <img
-                  src={item.imageUrl}
-                  alt={item.bio}
-                  className="w-full h-full object-contain"
-                  loading="lazy"
-                />
-                {isAdmin && (
-                  <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover/card:opacity-100 transition-opacity duration-250">
-                    <button
-                      onClick={() => handleEditClick(item)}
-                      className="bg-white/95 hover:bg-rose-50 text-gray-700 hover:text-rose-600 p-2 rounded-full shadow-md transition cursor-pointer"
-                      title="Edit photo"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteClick(item._id)}
-                      className="bg-white/95 hover:bg-rose-50 text-gray-700 hover:text-rose-600 p-2 rounded-full shadow-md transition cursor-pointer"
-                      title="Delete photo"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+              <img
+                src={item.imageUrl}
+                alt={item.bio}
+                className="w-full h-auto block"
+                loading="lazy"
+              />
+
+              {/* Hover Overlay containing details */}
+              <div className="absolute inset-0 bg-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 text-white z-10">
+                {/* Admin controls and description at top inside transparent capsule */}
+                <div className="flex justify-between items-start gap-3 w-full bg-black/65 backdrop-blur-xs rounded-2xl p-3 shadow-md border border-white/5">
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold leading-relaxed line-clamp-3">
+                      {item.bio}
+                    </p>
                   </div>
-                )}
-              </div>
+                  {isAdmin && (
+                    <div className="flex gap-1 shrink-0">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditClick(item);
+                        }}
+                        className="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full shadow-md transition cursor-pointer"
+                        title="Edit photo"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteClick(item._id);
+                        }}
+                        className="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full shadow-md transition cursor-pointer"
+                        title="Delete photo"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
+                </div>
 
-              {/* Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                <p className="text-gray-800 text-sm font-semibold leading-relaxed">
-                  {item.bio}
-                </p>
-
-                {/* Footer Metadata */}
-                <div className="flex items-center justify-between border-t border-gray-100 pt-3 text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                {/* Footer Metadata at bottom inside transparent capsule */}
+                <div className="flex items-center justify-between bg-black/65 backdrop-blur-xs rounded-2xl p-3 text-[10px] text-white/90 font-bold uppercase tracking-wider shadow-md border border-white/5">
                   <div className="flex items-center gap-1.5">
                     {item.uploadedBy.photoURL ? (
                       <img
                         src={item.uploadedBy.photoURL}
                         alt={item.uploadedBy.name}
-                        className="w-5 h-5 rounded-full object-cover border border-rose-200"
+                        className="w-5 h-5 rounded-full object-cover border border-white/20"
                       />
                     ) : (
-                      <UserRound className="w-5 h-5 p-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-100" />
+                      <UserRound className="w-5 h-5 p-0.5 rounded-full bg-white/10 text-white border border-white/10" />
                     )}
-                    <span className="truncate max-w-28 text-gray-500">
+                    <span className="truncate max-w-24">
                       {item.uploadedBy.name}
                     </span>
                   </div>
