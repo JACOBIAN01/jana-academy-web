@@ -1,6 +1,6 @@
-<div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E293B,100:0EA5E9&height=200&section=header&text=Jana%20Academy%20Web&fontSize=48&fontColor=F8FAFC&fontAlignY=40&desc=Community%2C%20Quiz%20%26%20Operations%20Platform%20%E2%80%94%20Engineering%20Overview&descAlignY=60&descSize=14&animation=fadeIn" width="100%"/>
+<div align="center">
+<img src="https://github.com/user-attachments/assets/15053a87-2aaf-4f34-8120-c403f0c1c994" alt="Jana Academy Web — Platform Overview" width="100%" />
 
 <p>
   <img src="https://img.shields.io/badge/status-production-0EA5E9?style=flat-square&labelColor=0F172A" />
@@ -12,9 +12,6 @@
   <img src="https://img.shields.io/badge/license-proprietary-1E293B?style=flat-square&labelColor=0F172A&color=64748B" />
 </p>
 
-<p>
-  <sub>Closed-source production codebase &nbsp;•&nbsp; Engineering &amp; architecture reference &nbsp;•&nbsp; Not an installable open-source project</sub>
-</p>
 
 <p>
   <a href="#product-showcase">Showcase</a> •
@@ -45,42 +42,40 @@
 <tr>
 <td align="center" width="50%">
 <strong>Homepage</strong><br/><br/>
-<img src="./docs/screenshots/homepage.png" alt="Homepage" width="100%" /><br/>
+<img alt="Screenshot 2026-07-15 at 11 53 35 PM" src="https://github.com/user-attachments/assets/faf88de2-e6d1-4872-a78f-b4a55398a5c1" />
 <sub>Real-time "Today's Special" banner and platform entry point</sub>
 </td>
 <td align="center" width="50%">
 <strong>Daily Quiz Experience</strong><br/><br/>
-<img src="./docs/screenshots/daily-quiz.png" alt="Daily Quiz" width="100%" /><br/>
+<img width="1440" height="779" alt="Screenshot 2026-07-15 at 11 54 40 PM" src="https://github.com/user-attachments/assets/849d787d-0d6d-4a3c-9584-8d10d0538cb7" />
 <sub>Question submission and streak-point tracking</sub>
 </td>
 </tr>
 <tr>
 <td align="center" width="50%">
 <strong>Administrative Console</strong><br/><br/>
-<img src="./docs/screenshots/admin-console.png" alt="Admin Console" width="100%" /><br/>
+<img width="1439" height="804" alt="Screenshot 2026-07-15 at 11 57 26 PM" src="https://github.com/user-attachments/assets/707355e8-ab9f-4522-9e83-06f398e0a1e0" />
 <sub>Five-panel operational management interface</sub>
 </td>
 <td align="center" width="50%">
 <strong>Analytics Dashboard</strong><br/><br/>
-<img src="./docs/screenshots/analytics-dashboard.png" alt="Analytics Dashboard" width="100%" /><br/>
+<img width="1440" height="806" alt="Screenshot 2026-07-15 at 11 56 37 PM" src="https://github.com/user-attachments/assets/29de18f0-d6f8-434b-a460-bd5b9a046ef0" />
 <sub>First-party traffic, session, and Web Vitals reporting</sub>
 </td>
 </tr>
 <tr>
 <td align="center" width="50%">
 <strong>Event Gallery</strong><br/><br/>
-<img src="./docs/screenshots/event-gallery.png" alt="Event Gallery" width="100%" /><br/>
+<img width="1438" height="801" alt="Screenshot 2026-07-15 at 11 57 49 PM" src="https://github.com/user-attachments/assets/bf525f8e-543a-4f0c-b93d-d359e4d8dcf1" />
 <sub>Responsive event media grid</sub>
 </td>
 <td align="center" width="50%">
 <strong>Live Quiz Arena</strong><br/><br/>
-<img src="./docs/screenshots/live-quiz-arena.png" alt="Live Quiz Arena" width="100%" /><br/>
+<img width="1437" height="735" alt="Screenshot 2026-07-15 at 11 58 28 PM" src="https://github.com/user-attachments/assets/605e5a72-71f1-4d5a-9a42-6f46bc37c677" />
 <sub>WebSocket-synchronized multiplayer quiz session</sub>
 </td>
 </tr>
 </table>
-
-<sub>Screenshot placeholders — replace the paths above with production assets from <code>./docs/screenshots/</code>.</sub>
 
 </div>
 
