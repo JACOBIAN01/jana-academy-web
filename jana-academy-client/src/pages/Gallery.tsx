@@ -239,11 +239,11 @@ export default function Gallery() {
               className="rounded-3xl border border-gray-200/80 bg-white overflow-hidden shadow-xs hover:shadow-lg transition flex flex-col"
             >
               {/* Image Frame */}
-              <div className="aspect-[4/3] w-full overflow-hidden bg-gray-50 border-b border-gray-100 relative group/card">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-stone-950 border-b border-gray-100 relative group/card">
                 <img
                   src={item.imageUrl}
                   alt={item.bio}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                   loading="lazy"
                 />
                 {isAdmin && (
@@ -400,11 +400,11 @@ export default function Gallery() {
                     <label className="block text-sm font-semibold text-gray-700">
                       Selected Photo Preview
                     </label>
-                    <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-gray-50 flex items-center justify-center">
+                    <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-stone-950 flex items-center justify-center">
                       <img
                         src={previewUrl}
                         alt="Gallery Preview"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain"
                       />
                       {/* Clear Button */}
                       <button
