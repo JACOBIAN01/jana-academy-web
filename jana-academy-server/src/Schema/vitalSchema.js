@@ -18,4 +18,7 @@ const vitalSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+vitalSchema.index({ metric: 1, createdAt: 1 });
+
 module.exports = mongoose.model("Vital", vitalSchema);
+

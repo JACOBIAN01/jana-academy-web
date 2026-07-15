@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     return unsubscribe;
-  }, []);
+  }, [addToast]);
 
   return <>{children}</>;
 }

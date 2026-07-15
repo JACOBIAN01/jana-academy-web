@@ -57,8 +57,12 @@ async function getAnalyticsStats(req, res) {
 
     const sinceDate = new Date(Date.now() - timeLimit);
 
-    // Fetch visits matching range
-    const visits = await Visit.find({ createdAt: { $gte: sinceDate } });
+    // Fetch visits matching range (project only necessary fields, use lean)
+    const visits = await Visit.find(
+      { createdAt: { $gte: sinceDate } },
+      "visitorId createdAt"
+    ).lean();
+
 
     // Total Page Views
     const totalViews = visits.length;

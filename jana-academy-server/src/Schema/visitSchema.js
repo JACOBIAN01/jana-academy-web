@@ -30,4 +30,7 @@ const visitSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+visitSchema.index({ createdAt: 1 });
+
 module.exports = mongoose.model("Visit", visitSchema);
+

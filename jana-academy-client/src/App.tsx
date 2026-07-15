@@ -107,7 +107,7 @@ const App = () => {
     // Delay vitals measurement to ensure page loading has completed fully
     const timeout = setTimeout(reportVitals, 2000);
     return () => clearTimeout(timeout);
-  }, [location.pathname, API_URL]);
+  }, [API_URL]);
 
   return (
     <div>

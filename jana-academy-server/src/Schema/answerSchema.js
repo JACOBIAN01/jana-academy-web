@@ -28,4 +28,7 @@ const answerSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+answerSchema.index({ questionId: 1, userId: 1 }, { unique: true });
+
 module.exports = mongoose.model("Answer", answerSchema);
+

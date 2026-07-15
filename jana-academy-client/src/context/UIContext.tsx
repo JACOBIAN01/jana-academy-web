@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useCallback, useRef } from "react";
 import { ToastContainer, type Toast, type ToastType } from "../components/UI/Toast";
 import ConfirmModal from "../components/UI/ConfirmModal";

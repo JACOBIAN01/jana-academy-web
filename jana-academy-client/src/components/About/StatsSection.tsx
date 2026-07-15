@@ -12,14 +12,9 @@ function Counter({ value }: { value: string }) {
 
   useEffect(() => {
     if (!isInView) return;
+    if (numValue === 0) return;
 
-    let start = 0;
     const end = numValue;
-    if (start === end) {
-      setCount(end);
-      return;
-    }
-
     const duration = 1200; // ms
     let startTime: number | null = null;
 

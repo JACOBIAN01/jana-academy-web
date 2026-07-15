@@ -30,4 +30,7 @@ const sessionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+sessionSchema.index({ isActive: 1 });
+
 module.exports = mongoose.model("Session", sessionSchema);
+

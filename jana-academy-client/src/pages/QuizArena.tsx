@@ -111,6 +111,7 @@ export default function QuizArena() {
       // Unsubscribe the event listener, but keep the connection alive!
       socket.off("quiz-event", handleQuizEvent);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, API_URL]);
 
   const fetchSessions = async () => {
