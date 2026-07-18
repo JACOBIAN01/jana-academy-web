@@ -40,6 +40,8 @@ export default function UpcomingEvent() {
   }, [imageFile, imageUrl]);
 
   const isAdmin = role === "Admin" || role === "Super_Admin";
+  const maxUploadSizeMB = 12;
+  const maxCompressedSizeMB = 4;
 
   const fetchUpcoming = async () => {
     setLoading(true);
@@ -80,13 +82,40 @@ export default function UpcomingEvent() {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const fileName = file.name.toLowerCase();
+
+      if (
+        file.type === "image/heic" ||
+        file.type === "image/heif" ||
+        fileName.endsWith(".heic") ||
+        fileName.endsWith(".heif")
+      ) {
+        addToast("HEIC/HEIF formats are not natively supported by web browsers. Please convert your photo to JPG or PNG.", "error");
+        e.target.value = "";
+        setImageFile(null);
+        return;
+      }
+
+      if (file.size > maxUploadSizeMB * 1024 * 1024) {
+        addToast(`This file is too large (over ${maxUploadSizeMB}MB). Please select a smaller or compressed image.`, "error");
+        e.target.value = "";
+        setImageFile(null);
+        return;
+      }
+
+      setImageFile(file);
       setImageUrl(""); // Clear URL input when file is selected
     }
   };
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!text) {
+      addToast("Event text description is required", "warning");
+      return;
+    }
+
     setIsUploading(true);
     try {
       if (!user) throw new Error("No authenticated user");
@@ -97,6 +126,11 @@ export default function UpcomingEvent() {
       // If a local image file is selected, compress first and convert to Base64
       if (imageFile) {
         const compressedFile = await compressImage(imageFile);
+        if (compressedFile.size > maxCompressedSizeMB * 1024 * 1024) {
+          addToast(`This image is still too large after compression. Please choose an image under ${maxCompressedSizeMB}MB.`, "error");
+          setIsUploading(false);
+          return;
+        }
         finalImageUrl = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result as string);
