@@ -242,11 +242,11 @@ export default function TodaysSpecial() {
       {/* Container */}
       <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-6 flex flex-col gap-4 group">
         {/* Image Preview Container */}
-        <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-md flex-shrink-0 border border-gray-100">
+        <div className="relative w-full rounded-2xl overflow-hidden shadow-md shrink-0 border border-gray-100">
           <img
             src={displayImage}
             alt="Today's Special"
-            className="w-full h-full object-cover group-hover:scale-101.5 transition-transform duration-500"
+            className="w-full h-auto max-h-105 object-contain bg-gray-50 group-hover:scale-101.5 transition-transform duration-500"
           />
 
           {/* Redesigned Tag */}
