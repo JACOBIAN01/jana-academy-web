@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { HelpCircle, Send, CheckCircle, AlertTriangle, Clock, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { HelpCircle, Send, CheckCircle, AlertTriangle, Clock } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { auth } from "../../Auth/auth";
 import { useUI } from "../../context/UIContext";
@@ -23,11 +24,9 @@ export default function TestYourKnowledge() {
   const [userAnswer, setUserAnswer] = useState<AnswerItem>(null);
   const [answerText, setAnswerText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newQuestionText, setNewQuestionText] = useState("");
   const API_URL = import.meta.env.VITE_API_URL;
 
-  const isAdmin = role === "Admin" || role === "Super_Admin";
+  const canReleaseQuestions = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
 
   const fetchActiveQuestion = async () => {
     try {
@@ -45,7 +44,7 @@ export default function TestYourKnowledge() {
         setUserAnswer(data.userAnswer);
       }
     } catch (err) {
-      console.error("Failed to load daily question:", err);
+      console.error("Failed to load live question:", err);
     }
   };
 
@@ -92,43 +91,6 @@ export default function TestYourKnowledge() {
     }
   };
 
-  const handleCreateQuestion = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newQuestionText.trim()) return;
-
-    setIsSubmitting(true);
-    try {
-      const user = auth.currentUser;
-      if (!user) throw new Error("No authenticated user");
-      const token = await user.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/question`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          questionText: newQuestionText.trim(),
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to upload question");
-      }
-
-      await fetchActiveQuestion();
-      setIsModalOpen(false);
-      setNewQuestionText("");
-      addToast("Riddle question published successfully!", "success");
-    } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to create question", "error");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <section className="max-w-7xl mx-auto px-4 py-8">
       {/* Box */}
@@ -140,7 +102,7 @@ export default function TestYourKnowledge() {
               Test Your Knowledge
             </h2>
             <p className="text-xs text-gray-500 font-medium">
-              Solve the daily academic riddle and win streak points!
+              Answer the live Quiz Arena question and win streak points!
             </p>
           </div>
         </div>
@@ -221,74 +183,19 @@ export default function TestYourKnowledge() {
           /* Empty placeholder */
           <div className="text-center py-8">
             <p className="text-gray-500 font-medium">
-              No daily question has been published for today.
+              No question is live right now. Check back during the next Quiz Arena session!
             </p>
-            {isAdmin && (
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="mt-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition shadow-md cursor-pointer"
+            {canReleaseQuestions && (
+              <Link
+                to="/quiz-arena"
+                className="mt-4 inline-block bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition shadow-md"
               >
-                Create Daily Question
-              </button>
+                Release a Question in Quiz Arena
+              </Link>
             )}
           </div>
         )}
       </div>
-
-      {/* Admin Creator Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-rose-100">
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-xl font-bold text-gray-900">
-                Publish Daily Riddle
-              </h2>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleCreateQuestion} className="p-6 space-y-4">
-              <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
-                  Question Text
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  value={newQuestionText}
-                  maxLength={2000}
-                  onChange={(e) => setNewQuestionText(e.target.value)}
-                  placeholder="Enter the math riddle, GK question, or creative prompt..."
-                  className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400"
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="w-1/2 bg-gray-100 hover:bg-gray-250 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition shadow-md cursor-pointer"
-                >
-                  {isSubmitting ? "Publishing..." : "Publish Riddle"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

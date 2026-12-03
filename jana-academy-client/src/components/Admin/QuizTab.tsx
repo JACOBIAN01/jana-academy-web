@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { CheckCircle, XCircle, Trophy } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { CheckCircle, XCircle, Trophy, Zap } from "lucide-react";
 import Logo from "../../assets/logo.png";
 import { useUI } from "../../context/UIContext";
 
@@ -19,19 +20,11 @@ type AnswerItem = {
 };
 
 type QuizTabProps = {
-  newQuestionText: string;
-  setNewQuestionText: (q: string) => void;
-  isSubmittingQuestion: boolean;
-  onPublishQuestion: (e: React.FormEvent) => void;
   answers: AnswerItem[];
   onGradeAnswer: (answerId: string, isCorrect: boolean, points: number) => Promise<void>;
 };
 
 export default function QuizTab({
-  newQuestionText,
-  setNewQuestionText,
-  isSubmittingQuestion,
-  onPublishQuestion,
   answers,
   onGradeAnswer,
 }: QuizTabProps) {
@@ -64,34 +57,22 @@ export default function QuizTab({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in text-left">
-      {/* Publisher Column */}
+      {/* Where questions come from */}
       <div className="lg:col-span-1 bg-white border border-rose-100 rounded-3xl p-6 shadow-xs space-y-4 h-fit">
         <h3 className="text-lg font-bold text-gray-900">
-          Publish Daily Quiz
+          Releasing Questions
         </h3>
         <p className="text-xs text-gray-500 leading-relaxed font-medium">
-          Type the mathematics riddle, general knowledge query, or creative
-          riddle. Publishing will deactivate previous questions automatically.
+          Questions are released from a live Quiz Arena session. This list
+          shows the answers submitted to the current live question.
         </p>
-
-        <form onSubmit={onPublishQuestion} className="space-y-4">
-          <textarea
-            required
-            rows={4}
-            value={newQuestionText}
-            maxLength={2000}
-            onChange={(e) => setNewQuestionText(e.target.value)}
-            placeholder="Type riddle text description..."
-            className="w-full rounded-2xl border border-gray-200 p-3.5 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 bg-white"
-          />
-          <button
-            type="submit"
-            disabled={isSubmittingQuestion}
-            className="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl transition shadow-md cursor-pointer disabled:bg-rose-300"
-          >
-            {isSubmittingQuestion ? "Publishing..." : "Publish Riddle"}
-          </button>
-        </form>
+        <Link
+          to="/quiz-arena"
+          className="w-full inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl transition shadow-md"
+        >
+          <Zap className="w-4 h-4" />
+          Open Quiz Arena
+        </Link>
       </div>
 
       {/* Answers Directory Column */}

@@ -82,7 +82,7 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
         </h3>
         <p className="text-sm text-gray-600 leading-relaxed">
           Use the navigation tabs above to manage all core areas of the platform.
-          You can promote/banned users, publish daily quiz challenges, evaluate student quiz solutions, 
+          You can promote/ban users, grade answers to the live Quiz Arena question, 
           manage Year-end Result boards, and read feedback logs.
         </p>
       </div>
