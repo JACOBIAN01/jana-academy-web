@@ -79,6 +79,7 @@ export default function QuizTab({
             required
             rows={4}
             value={newQuestionText}
+            maxLength={2000}
             onChange={(e) => setNewQuestionText(e.target.value)}
             placeholder="Type riddle text description..."
             className="w-full rounded-2xl border border-gray-200 p-3.5 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 bg-white"
@@ -200,6 +201,9 @@ export default function QuizTab({
 
             <input
               type="number"
+              min={0}
+              max={100}
+              step={1}
               value={awardedPoints}
               onChange={(e) => setAwardedPoints(Number(e.target.value))}
               placeholder="E.g. 10"

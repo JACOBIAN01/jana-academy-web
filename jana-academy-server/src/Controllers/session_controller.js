@@ -2,6 +2,9 @@ const Session = require("../Schema/sessionSchema");
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const { sanitizeText } = require("../Utils/sanitize");
+const { isValidObjectId, readText } = require("../Utils/validate");
+
+const MAX_SESSION_NAME_LENGTH = 120;
 
 async function getActiveSession(req, res) {
   try {
@@ -28,14 +31,28 @@ async function getActiveSession(req, res) {
 
 async function createSession(req, res) {
   try {
-    const { name } = req.body;
-    const sanitizedName = sanitizeText(name);
-    if (!sanitizedName) {
-      return res.status(400).json({ message: "Session name is invalid" });
+    const name = readText((req.body || {}).name, {
+      field: "Session name",
+      max: MAX_SESSION_NAME_LENGTH,
+      required: true,
+    });
+    if (name.error) {
+      return res.status(400).json({ message: name.error });
+    }
+    const sanitizedName = sanitizeText(name.value);
+
+    // Never orphan a live session: it must be ended before a new one is created.
+    const liveSession = await Session.findOne({ isActive: true, status: "Started" });
+    if (liveSession) {
+      return res.status(409).json({
+        message: "End the live session before creating a new one",
+      });
     }
 
-    // Set all previous sessions to inactive
+    // Set all previous sessions to inactive, and close any question still
+    // open in them so it cannot keep accepting answers.
     await Session.updateMany({ isActive: true }, { isActive: false });
+    await Question.updateMany({ isActive: true }, { isActive: false });
 
     const session = await Session.create({
       name: sanitizedName,
@@ -67,6 +84,13 @@ async function startSession(req, res) {
       return res.status(404).json({ message: "Session not found" });
     }
 
+    if (!session.isActive) {
+      return res.status(400).json({ message: "Only the current session can be started" });
+    }
+    if (session.status !== "Created") {
+      return res.status(400).json({ message: `Session is already ${session.status.toLowerCase()}` });
+    }
+
     session.status = "Started";
     session.startTime = new Date();
     await session.save();
@@ -92,6 +116,10 @@ async function endSession(req, res) {
     const session = await Session.findById(id);
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
+    }
+
+    if (session.status === "Ended") {
+      return res.status(400).json({ message: "Session has already ended" });
     }
 
     session.status = "Ended";
@@ -139,14 +167,17 @@ async function getSessionDetails(req, res) {
     const allQuestions = await Question.find({ sessionId: session._id }).sort({ createdAt: -1 });
 
     const { questionId } = req.query;
-    let question = null;
-
-    if (questionId) {
-      question = await Question.findById(questionId);
-    } else {
-      // Find active question, otherwise fallback to the latest released question
-      question = allQuestions.find((q) => q.isActive) || allQuestions[0] || null;
+    if (questionId !== undefined && !isValidObjectId(questionId)) {
+      return res.status(400).json({ message: "questionId is invalid" });
     }
+
+    // Use the requested question only if it belongs to this session; otherwise
+    // fall back to the active question, then the latest released one.
+    const requestedQuestion = questionId
+      ? allQuestions.find((q) => q._id.toString() === questionId)
+      : undefined;
+    const question =
+      requestedQuestion || allQuestions.find((q) => q.isActive) || allQuestions[0] || null;
 
     let userAnswer = null;
     let submissions = [];

@@ -1,25 +1,42 @@
 const Visit = require("../Schema/visitSchema");
 const Vital = require("../Schema/vitalSchema");
+const { readText } = require("../Utils/validate");
+
+const DEVICE_TYPES = ["Mobile", "Tablet", "Desktop"];
+const BROWSERS = ["Chrome", "Firefox", "Edge", "Safari", "Other"];
+const VITAL_METRICS = ["LCP", "FID", "INP", "CLS", "FCP", "TTFB"];
+const VITAL_RATINGS = ["Good", "Needs Improvement", "Poor"];
+// Upper bound for any vital value (ms or s); anything larger is bogus input.
+const MAX_VITAL_VALUE = 10 * 60 * 1000;
 
 // Record a new page visit hit from the frontend
 async function recordHit(req, res) {
   try {
-    const { visitorId, path, referrer, deviceType, browser, country } = req.body;
-
-    if (!visitorId || !path) {
-      return res.status(400).json({ message: "visitorId and path are required" });
+    const body = req.body || {};
+    const visitorId = readText(body.visitorId, { field: "visitorId", max: 100, required: true });
+    const path = readText(body.path, { field: "path", max: 200, required: true });
+    const country = readText(body.country, { field: "country", max: 60 });
+    const firstError = [visitorId, path, country].find((r) => r.error);
+    if (firstError) {
+      return res.status(400).json({ message: firstError.error });
+    }
+    if (!path.value.startsWith("/")) {
+      return res.status(400).json({ message: "path must start with /" });
     }
 
-    const newVisit = await Visit.create({
-      visitorId,
-      path,
+    // Referrer URLs can legitimately be long, so truncate instead of rejecting.
+    const referrer = typeof body.referrer === "string" ? body.referrer.trim().slice(0, 500) : "";
+
+    await Visit.create({
+      visitorId: visitorId.value,
+      path: path.value,
       referrer: referrer || "Direct",
-      deviceType: deviceType || "Desktop",
-      browser: browser || "Chrome",
-      country: country || "India",
+      deviceType: DEVICE_TYPES.includes(body.deviceType) ? body.deviceType : "Desktop",
+      browser: BROWSERS.includes(body.browser) ? body.browser : "Other",
+      country: country.value || "India",
     });
 
-    return res.status(201).json({ message: "Hit recorded successfully", visit: newVisit });
+    return res.status(201).json({ message: "Hit recorded successfully" });
   } catch (error) {
     console.error("Record Hit Error:", error);
     return res.status(500).json({ message: "Failed to record hit" });
@@ -29,14 +46,20 @@ async function recordHit(req, res) {
 // Record web vital metric report from client
 async function recordVital(req, res) {
   try {
-    const { metric, value, rating } = req.body;
+    const { metric, value, rating } = req.body || {};
 
-    if (!metric || value === undefined || !rating) {
-      return res.status(400).json({ message: "metric, value, and rating are required" });
+    if (!VITAL_METRICS.includes(metric)) {
+      return res.status(400).json({ message: "metric is invalid" });
+    }
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_VITAL_VALUE) {
+      return res.status(400).json({ message: "value must be a non-negative number" });
+    }
+    if (!VITAL_RATINGS.includes(rating)) {
+      return res.status(400).json({ message: "rating is invalid" });
     }
 
-    const newVital = await Vital.create({ metric, value, rating });
-    return res.status(201).json({ message: "Web vital recorded successfully", vital: newVital });
+    await Vital.create({ metric, value, rating });
+    return res.status(201).json({ message: "Web vital recorded successfully" });
   } catch (error) {
     console.error("Record Vital Error:", error);
     return res.status(500).json({ message: "Failed to record vital" });

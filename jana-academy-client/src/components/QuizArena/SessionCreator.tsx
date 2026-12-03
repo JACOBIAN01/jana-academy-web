@@ -83,6 +83,7 @@ export default function SessionCreator({
               type="text"
               required
               value={sessionName}
+              maxLength={120}
               onChange={(e) => setSessionName(e.target.value)}
               placeholder="E.g., Science Quiz - Round 1"
               className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 focus:border-rose-500 focus:outline-none text-sm text-gray-800 font-semibold"

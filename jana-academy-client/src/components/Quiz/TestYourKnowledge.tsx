@@ -201,6 +201,7 @@ export default function TestYourKnowledge() {
                   required
                   rows={3}
                   value={answerText}
+                  maxLength={2000}
                   onChange={(e) => setAnswerText(e.target.value)}
                   placeholder="Write your answer description here..."
                   className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400"
@@ -261,6 +262,7 @@ export default function TestYourKnowledge() {
                   required
                   rows={4}
                   value={newQuestionText}
+                  maxLength={2000}
                   onChange={(e) => setNewQuestionText(e.target.value)}
                   placeholder="Enter the math riddle, GK question, or creative prompt..."
                   className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400"

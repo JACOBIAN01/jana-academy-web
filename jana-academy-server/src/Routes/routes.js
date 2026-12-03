@@ -1,7 +1,13 @@
 const express = require("express");
 const { getAllNews } = require("../Controllers/news_controller");
 const { syncUser, updateProfile } = require("../Controllers/role_controller");
-const { verifyFirebaseToken, authorizeRoles } = require("../Middleware/auth");
+const {
+  verifyFirebaseToken,
+  authorizeRoles,
+  requireDbUser,
+} = require("../Middleware/auth");
+const { createRateLimiter } = require("../Middleware/rateLimit");
+const { rejectInvalidObjectIdParam } = require("../Utils/validate");
 const {
   getActiveSession,
   createSession,
@@ -62,16 +68,29 @@ const {
 
 const router = express.Router();
 
+// Larger JSON limit for routes that carry base64 images. Applied after the
+// auth middlewares so unauthenticated callers cannot push large bodies.
+// Stays below MongoDB's 16 MB document limit.
+const imageJsonBody = express.json({ limit: "12mb" });
+
+// Public analytics endpoints are unauthenticated, so cap them per client IP.
+const analyticsHitLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
+const analyticsVitalLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60 });
+
+// Reject malformed ids with 400 before they reach Mongoose.
+router.param("id", rejectInvalidObjectIdParam);
+router.param("sessionId", rejectInvalidObjectIdParam);
+
 // News
 router.get("/news", getAllNews);
 
 // Auth / User Sync
 router.post("/users/sync", verifyFirebaseToken, syncUser);
-router.put("/users/profile", verifyFirebaseToken, updateProfile);
+router.put("/users/profile", verifyFirebaseToken, requireDbUser, updateProfile);
 
 // Analytics
-router.post("/analytics/hit", recordHit);
-router.post("/analytics/vital", recordVital);
+router.post("/analytics/hit", analyticsHitLimiter, recordHit);
+router.post("/analytics/vital", analyticsVitalLimiter, recordVital);
 router.get(
   "/analytics/stats",
   verifyFirebaseToken,
@@ -85,12 +104,14 @@ router.post(
   "/gallery",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
+  imageJsonBody,
   createGalleryItem
 );
 router.put(
   "/gallery/:id",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
+  imageJsonBody,
   updateGalleryItem
 );
 router.delete(
@@ -106,6 +127,7 @@ router.post(
   "/special",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
+  imageJsonBody,
   updateSpecialItem
 );
 router.delete(
@@ -121,6 +143,7 @@ router.post(
   "/upcoming",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
+  imageJsonBody,
   updateUpcomingEvent
 );
 router.delete(
@@ -131,17 +154,17 @@ router.delete(
 );
 
 // Daily Quiz (Test Your Knowledge)
-router.get("/question/active", verifyFirebaseToken, getActiveQuestion);
+router.get("/question/active", verifyFirebaseToken, requireDbUser, getActiveQuestion);
 router.post(
   "/question",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
   createQuestion
 );
-router.post("/question/answers", verifyFirebaseToken, submitAnswer);
+router.post("/question/answers", verifyFirebaseToken, requireDbUser, submitAnswer);
 
 // Feedback
-router.post("/feedback", verifyFirebaseToken, submitFeedback);
+router.post("/feedback", verifyFirebaseToken, requireDbUser, submitFeedback);
 
 // Dynamic Quiz Results
 router.get("/results/yearly", verifyFirebaseToken, getYearlyResults);
@@ -222,9 +245,9 @@ router.patch(
   gradeAnswer
 );
 // Quiz Arena Sessions
-router.get("/sessions", verifyFirebaseToken, getAllSessions);
-router.get("/sessions/active", verifyFirebaseToken, getActiveSession);
-router.get("/sessions/:id", verifyFirebaseToken, getSessionDetails);
+router.get("/sessions", verifyFirebaseToken, requireDbUser, getAllSessions);
+router.get("/sessions/active", verifyFirebaseToken, requireDbUser, getActiveSession);
+router.get("/sessions/:id", verifyFirebaseToken, requireDbUser, getSessionDetails);
 router.post(
   "/sessions",
   verifyFirebaseToken,

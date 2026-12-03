@@ -1,11 +1,28 @@
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
+const Session = require("../Schema/sessionSchema");
 const { sanitizeText } = require("../Utils/sanitize");
+const { isValidObjectId, readText } = require("../Utils/validate");
+
+const MAX_POINTS_PER_ANSWER = 100;
+const MAX_QUESTION_LENGTH = 2000;
+const MAX_ANSWER_LENGTH = 2000;
+
+/**
+ * The live question is the active question of the current (active) session.
+ * Scoping by session means a question left active in an older session can
+ * never be served as the live one.
+ */
+async function findLiveQuestion() {
+  const session = await Session.findOne({ isActive: true }).sort({ createdAt: -1 });
+  if (!session) return null;
+  return Question.findOne({ sessionId: session._id, isActive: true }).sort({ releasedAt: -1 });
+}
 
 async function getActiveQuestion(req, res) {
   try {
-    const question = await Question.findOne({ isActive: true });
+    const question = await findLiveQuestion();
     if (!question) {
       return res.status(200).json({ question: null, userAnswer: null });
     }
@@ -24,15 +41,34 @@ async function getActiveQuestion(req, res) {
 
 async function createQuestion(req, res) {
   try {
-    const { questionText } = req.body;
-    const sessionId = req.params.sessionId || req.body.sessionId;
+    const body = req.body || {};
+    const sessionId = req.params.sessionId || body.sessionId;
 
-    const sanitizedQuestion = sanitizeText(questionText);
-    if (!sanitizedQuestion) {
-      return res.status(400).json({ message: "questionText is invalid" });
+    const questionText = readText(body.questionText, {
+      field: "questionText",
+      max: MAX_QUESTION_LENGTH,
+      required: true,
+    });
+    if (questionText.error) {
+      return res.status(400).json({ message: questionText.error });
     }
+    const sanitizedQuestion = sanitizeText(questionText.value);
     if (!sessionId) {
       return res.status(400).json({ message: "sessionId is required" });
+    }
+    if (!isValidObjectId(sessionId)) {
+      return res.status(400).json({ message: "sessionId is invalid" });
+    }
+
+    // Questions can only be released into the current session while it is live.
+    const session = await Session.findById(sessionId);
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+    if (!session.isActive || session.status !== "Started") {
+      return res.status(400).json({
+        message: "Questions can only be released while the current session is started",
+      });
     }
 
     // Mark previous active questions for this session as inactive
@@ -63,12 +99,24 @@ async function createQuestion(req, res) {
 
 async function submitAnswer(req, res) {
   try {
-    const { questionId, answerText } = req.body;
+    const body = req.body || {};
+    const { questionId } = body;
 
-    if (!questionId || !answerText) {
+    if (!questionId || body.answerText === undefined) {
       return res
         .status(400)
         .json({ message: "questionId and answerText are required" });
+    }
+    if (!isValidObjectId(questionId)) {
+      return res.status(400).json({ message: "questionId is invalid" });
+    }
+    const answerText = readText(body.answerText, {
+      field: "answerText",
+      max: MAX_ANSWER_LENGTH,
+      required: true,
+    });
+    if (answerText.error) {
+      return res.status(400).json({ message: answerText.error });
     }
 
     const question = await Question.findById(questionId);
@@ -77,6 +125,12 @@ async function submitAnswer(req, res) {
     }
 
     if (!question.isActive) {
+      return res.status(400).json({ message: "Submissions are closed for this question" });
+    }
+
+    // Answers are only accepted while the question's session is the live one.
+    const session = await Session.findById(question.sessionId);
+    if (!session || !session.isActive || session.status !== "Started") {
       return res.status(400).json({ message: "Submissions are closed for this question" });
     }
 
@@ -95,12 +149,23 @@ async function submitAnswer(req, res) {
     const releasedAtTime = question.releasedAt ? new Date(question.releasedAt).getTime() : new Date(question.createdAt).getTime();
     const timeTaken = Math.round((Date.now() - releasedAtTime) / 1000);
 
-    const answer = await Answer.create({
-      questionId,
-      userId: req.mongoUser._id,
-      answerText,
-      timeTaken: isNaN(timeTaken) ? 0 : Math.max(0, timeTaken),
-    });
+    let answer;
+    try {
+      answer = await Answer.create({
+        questionId,
+        userId: req.mongoUser._id,
+        answerText: answerText.value,
+        timeTaken: isNaN(timeTaken) ? 0 : Math.max(0, timeTaken),
+      });
+    } catch (error) {
+      // A concurrent duplicate submission hit the unique (questionId, userId) index.
+      if (error.code === 11000) {
+        return res
+          .status(400)
+          .json({ message: "You have already answered this question today" });
+      }
+      throw error;
+    }
 
     const io = req.app.get("io");
     if (io) {
@@ -119,7 +184,7 @@ async function submitAnswer(req, res) {
 
 async function getAnswersForGrading(req, res) {
   try {
-    const activeQuestion = await Question.findOne({ isActive: true });
+    const activeQuestion = await findLiveQuestion();
     if (!activeQuestion) {
       return res.status(200).json([]);
     }
@@ -138,12 +203,16 @@ async function getAnswersForGrading(req, res) {
 async function gradeAnswer(req, res) {
   try {
     const { id } = req.params;
-    const { isCorrect, points } = req.body;
+    const { isCorrect, points } = req.body || {};
 
-    if (isCorrect === undefined || points === undefined) {
-      return res
-        .status(400)
-        .json({ message: "isCorrect and points are required" });
+    if (typeof isCorrect !== "boolean") {
+      return res.status(400).json({ message: "isCorrect must be true or false" });
+    }
+    // Points only matter for a correct answer; an incorrect one always scores 0.
+    if (isCorrect && (!Number.isInteger(points) || points < 0 || points > MAX_POINTS_PER_ANSWER)) {
+      return res.status(400).json({
+        message: `points must be a whole number between 0 and ${MAX_POINTS_PER_ANSWER}`,
+      });
     }
 
     const answer = await Answer.findById(id);
@@ -151,40 +220,49 @@ async function gradeAnswer(req, res) {
       return res.status(404).json({ message: "Answer not found" });
     }
 
-    // Avoid double grading the exact same correct status
-    const previouslyCorrect = answer.isCorrect;
-    const previousPoints = answer.pointsAwarded;
+    const previousPoints = answer.isCorrect === true ? answer.pointsAwarded || 0 : 0;
+    const newPoints = isCorrect ? points : 0;
 
-    answer.isCorrect = isCorrect;
-    answer.pointsAwarded = isCorrect ? points : 0;
-    await answer.save();
-
-    // Adjust user points based on grading change
-    const user = await User.findById(answer.userId);
-    if (user) {
-      let pointsDifference = 0;
-      if (isCorrect) {
-        // If corrected or updated
-        pointsDifference = points - (previouslyCorrect ? previousPoints : 0);
-      } else if (previouslyCorrect) {
-        // If changed from correct to incorrect
-        pointsDifference = -previousPoints;
-      }
-
-      if (pointsDifference !== 0) {
-        user.points = Math.max(0, (user.points || 0) + pointsDifference);
-        await user.save();
-      }
+    // Compare-and-set: only apply the grade if nobody changed this answer
+    // since we read it. Two simultaneous grades can no longer both apply.
+    const updatedAnswer = await Answer.findOneAndUpdate(
+      { _id: answer._id, isCorrect: answer.isCorrect, pointsAwarded: answer.pointsAwarded },
+      { $set: { isCorrect, pointsAwarded: newPoints } },
+      { new: true }
+    );
+    if (!updatedAnswer) {
+      return res.status(409).json({
+        message: "This answer was just graded by someone else. Refresh and try again.",
+      });
     }
 
-    const populatedAnswer = await answer.populate(
+    // Apply the difference atomically on the server, never below zero, so
+    // grades for other answers of the same user cannot overwrite each other.
+    const pointsDifference = newPoints - previousPoints;
+    if (pointsDifference !== 0) {
+      await User.updateOne(
+        { _id: answer.userId },
+        [
+          {
+            $set: {
+              points: {
+                $max: [0, { $add: [{ $ifNull: ["$points", 0] }, pointsDifference] }],
+              },
+            },
+          },
+        ],
+        { updatePipeline: true }
+      );
+    }
+
+    const populatedAnswer = await updatedAnswer.populate(
       "userId",
       "name email photoURL points"
     );
 
     const io = req.app.get("io");
     if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "answer-graded", answerId: answer._id, userId: answer.userId._id });
+      io.to("quiz-arena-room").emit("quiz-event", { type: "answer-graded", answerId: answer._id, userId: answer.userId });
     }
 
     return res.status(200).json({

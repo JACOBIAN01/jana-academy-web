@@ -2,6 +2,8 @@ const User = require("../Schema/userSchema");
 const Gallery = require("../Schema/gallerySchema");
 const Feedback = require("../Schema/feedbackSchema");
 
+const PRIVILEGED_ROLES = ["Admin", "Super_Admin"];
+
 async function getDashboardStats(req, res) {
   try {
     const totalUsers = await User.countDocuments();
@@ -49,13 +51,19 @@ async function updateUserRole(req, res) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Role hierarchy checking:
-    // 1. Regular Admins cannot change anyone else's role if they are an Admin or Super_Admin
+    // Role hierarchy checking for regular Admins:
+    // 1. They cannot change the role of an Admin or Super_Admin account.
+    // 2. They cannot grant Admin or Super_Admin; only a Super_Admin can.
     if (req.mongoUser.role === "Admin") {
-      if (targetUser.role === "Admin" || targetUser.role === "Super_Admin") {
+      if (PRIVILEGED_ROLES.includes(targetUser.role)) {
         return res
           .status(403)
           .json({ message: "Forbidden: Admins cannot modify other Admin/Super_Admin accounts" });
+      }
+      if (PRIVILEGED_ROLES.includes(role)) {
+        return res
+          .status(403)
+          .json({ message: "Forbidden: Only a Super Admin can grant Admin or Super Admin roles" });
       }
     }
 
@@ -101,7 +109,7 @@ async function updateUserStatus(req, res) {
     // Status hierarchy checking:
     // 1. Regular Admins cannot ban other Admin/Super_Admin accounts
     if (req.mongoUser.role === "Admin") {
-      if (targetUser.role === "Admin" || targetUser.role === "Super_Admin") {
+      if (PRIVILEGED_ROLES.includes(targetUser.role)) {
         return res
           .status(403)
           .json({ message: "Forbidden: Admins cannot modify or ban other Admin/Super_Admin accounts" });

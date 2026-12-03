@@ -1,16 +1,22 @@
 const Feedback = require("../Schema/feedbackSchema");
+const { readText } = require("../Utils/validate");
+
+const MAX_FEEDBACK_LENGTH = 2000;
 
 async function submitFeedback(req, res) {
   try {
-    const { feedbackText } = req.body;
-
-    if (!feedbackText) {
-      return res.status(400).json({ message: "feedbackText is required" });
+    const feedbackText = readText((req.body || {}).feedbackText, {
+      field: "feedbackText",
+      max: MAX_FEEDBACK_LENGTH,
+      required: true,
+    });
+    if (feedbackText.error) {
+      return res.status(400).json({ message: feedbackText.error });
     }
 
     const feedback = await Feedback.create({
       userId: req.mongoUser._id,
-      feedbackText,
+      feedbackText: feedbackText.value,
     });
 
     const populatedFeedback = await feedback.populate(
