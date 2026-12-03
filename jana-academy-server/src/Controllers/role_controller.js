@@ -1,12 +1,30 @@
 const User = require("../Schema/userSchema");
+const { readText } = require("../Utils/validate");
+
+// Max lengths for user-editable profile fields.
+const PROFILE_FIELDS = {
+  phoneNumber: 20,
+  bio: 500,
+  city: 100,
+  dateOfBirth: 10, // YYYY-MM-DD from <input type="date">, or "" to clear
+  occupation: 100,
+  education: 200,
+};
 
 async function syncUser(req, res) {
   try {
     // req.user is populated by the verifyFirebaseToken middleware
+    const body = req.body || {};
     const firebaseUid = req.user.sub;
     const email = req.user.email;
-    const name = req.user.name || req.body.name || "";
-    const photoURL = req.user.picture || req.body.photoURL || "";
+    // Prefer the verified token claims; fall back to the client-supplied values.
+    const name =
+      req.user.name || (typeof body.name === "string" ? body.name.trim().slice(0, 100) : "");
+    const photoURL =
+      req.user.picture ||
+      (typeof body.photoURL === "string" && /^https?:\/\//i.test(body.photoURL)
+        ? body.photoURL.slice(0, 2048)
+        : "");
 
     if (!firebaseUid || !email) {
       return res.status(400).json({
@@ -14,39 +32,32 @@ async function syncUser(req, res) {
       });
     }
 
-    let user = await User.findOne({ firebaseUid });
+    const changes = { email };
+    if (name) changes.name = name;
+    if (photoURL) changes.photoURL = photoURL;
 
-    if (!user) {
-      user = await User.create({
-        firebaseUid,
-        name,
-        email,
-        photoURL,
-        role: "User",
+    // Atomic upsert, so two concurrent first sign-ins cannot both try to
+    // create the user and collide on the unique firebaseUid index.
+    const upsert = () =>
+      User.findOneAndUpdate(
+        { firebaseUid },
+        { $set: changes },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      );
+
+    let user;
+    try {
+      user = await upsert();
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      // Lost the insert race: the document exists now, so a retry just updates it.
+      user = await upsert();
+    }
+
+    if (user.status === "Banned") {
+      return res.status(403).json({
+        message: "Your account has been banned. Please contact support.",
       });
-    } else {
-      if (user.status === "Banned") {
-        return res.status(403).json({
-          message: "Your account has been banned. Please contact support.",
-        });
-      }
-      // Update fields if changed
-      let changed = false;
-      if (name && user.name !== name) {
-        user.name = name;
-        changed = true;
-      }
-      if (email && user.email !== email) {
-        user.email = email;
-        changed = true;
-      }
-      if (photoURL && user.photoURL !== photoURL) {
-        user.photoURL = photoURL;
-        changed = true;
-      }
-      if (changed) {
-        await user.save();
-      }
     }
 
     return res.status(200).json({
@@ -66,25 +77,25 @@ async function syncUser(req, res) {
 
 async function updateProfile(req, res) {
   try {
-    const firebaseUid = req.user.sub;
-    const { phoneNumber, bio, city, dateOfBirth, occupation, education } = req.body;
+    const body = req.body || {};
+    const user = req.mongoUser;
 
-    let user = await User.findOne({ firebaseUid });
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+    const updates = {};
+    for (const [field, max] of Object.entries(PROFILE_FIELDS)) {
+      const result = readText(body[field], { field, max });
+      if (result.error) {
+        return res.status(400).json({ message: result.error });
+      }
+      if (result.value !== undefined) {
+        updates[field] = result.value;
+      }
     }
 
-    if (user.status === "Banned") {
-      return res.status(403).json({ message: "Your account is banned" });
+    if (updates.dateOfBirth && !/^\d{4}-\d{2}-\d{2}$/.test(updates.dateOfBirth)) {
+      return res.status(400).json({ message: "dateOfBirth must be in YYYY-MM-DD format" });
     }
 
-    if (phoneNumber !== undefined) user.phoneNumber = phoneNumber;
-    if (bio !== undefined) user.bio = bio;
-    if (city !== undefined) user.city = city;
-    if (dateOfBirth !== undefined) user.dateOfBirth = dateOfBirth;
-    if (occupation !== undefined) user.occupation = occupation;
-    if (education !== undefined) user.education = education;
-
+    Object.assign(user, updates);
     await user.save();
 
     return res.status(200).json({

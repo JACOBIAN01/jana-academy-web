@@ -58,6 +58,11 @@ async function verifyFirebaseIdToken(token) {
     issuer: `https://securetoken.google.com/${projectId}`,
   });
 
+  // Firebase requires a non-empty `sub` (the user's UID); jwt.verify does not check it.
+  if (typeof verified.sub !== "string" || verified.sub.length === 0) {
+    throw new Error("Token is missing a subject");
+  }
+
   return verified;
 }
 

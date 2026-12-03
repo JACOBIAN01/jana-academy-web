@@ -78,7 +78,8 @@ const Profile = () => {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to update profile");
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.message || "Failed to update profile");
       }
 
       const data = await res.json();
@@ -87,7 +88,8 @@ const Profile = () => {
       addToast("Profile updated successfully!", "success");
     } catch (err) {
       console.error(err);
-      addToast("Error updating profile. Please try again.", "error");
+      const message = err instanceof Error ? err.message : "";
+      addToast(message || "Error updating profile. Please try again.", "error");
     } finally {
       setIsUpdating(false);
     }
@@ -229,6 +231,7 @@ const Profile = () => {
                       <input
                         type="tel"
                         value={phoneNumber}
+                        maxLength={20}
                         onChange={(e) => setPhoneNumber(e.target.value)}
                         placeholder={isEditing ? "E.g., +91 98765 43210" : ""}
                         disabled={!isEditing}
@@ -276,6 +279,7 @@ const Profile = () => {
                         <input
                           type="text"
                           value={occupation}
+                          maxLength={100}
                           onChange={(e) => setOccupation(e.target.value)}
                           placeholder={isEditing ? "E.g., Student, Teacher, Engineer" : ""}
                           disabled={!isEditing}
@@ -293,6 +297,7 @@ const Profile = () => {
                         <input
                           type="text"
                           value={education}
+                          maxLength={200}
                           onChange={(e) => setEducation(e.target.value)}
                           placeholder={isEditing ? "E.g., B.Sc. in Physics, High School" : ""}
                           disabled={!isEditing}
@@ -311,6 +316,7 @@ const Profile = () => {
                       <textarea
                         rows={3}
                         value={bio}
+                        maxLength={500}
                         onChange={(e) => setBio(e.target.value)}
                         placeholder={isEditing ? "Tell us a bit about yourself..." : ""}
                         disabled={!isEditing}
@@ -352,6 +358,7 @@ const Profile = () => {
                       <input
                         type="text"
                         value={city}
+                        maxLength={100}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder={isEditing ? "E.g., Kolkata, West Bengal" : ""}
                         disabled={!isEditing}

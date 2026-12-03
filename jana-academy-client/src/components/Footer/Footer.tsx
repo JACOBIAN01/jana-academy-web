@@ -163,6 +163,7 @@ export default function Footer() {
                 required
                 rows={2}
                 value={feedbackText}
+                maxLength={2000}
                 onChange={(e) => setFeedbackText(e.target.value)}
                 placeholder="Write your feedback..."
                 className="w-full rounded-xl bg-white border border-rose-100/80 p-2.5 text-xs focus:border-rose-500 focus:outline-none text-gray-800 placeholder-gray-400"

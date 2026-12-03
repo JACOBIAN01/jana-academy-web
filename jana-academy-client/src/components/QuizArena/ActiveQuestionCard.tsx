@@ -161,6 +161,7 @@ export default function ActiveQuestionCard({
                     required
                     rows={3}
                     value={answerText}
+                    maxLength={2000}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder="Type your detailed response here..."
                     className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-medium"
@@ -200,6 +201,7 @@ export default function ActiveQuestionCard({
                     required
                     rows={3}
                     value={newQuestionText}
+                    maxLength={2000}
                     onChange={(e) => setNewQuestionText(e.target.value)}
                     placeholder="Enter the next riddle or question..."
                     className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-semibold"
@@ -231,6 +233,7 @@ export default function ActiveQuestionCard({
                     required
                     rows={4}
                     value={newQuestionText}
+                    maxLength={2000}
                     onChange={(e) => setNewQuestionText(e.target.value)}
                     placeholder="Enter the riddle, academic question, or brainteaser to push..."
                     className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-semibold"

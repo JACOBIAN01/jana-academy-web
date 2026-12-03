@@ -10,9 +10,19 @@ const connectDB = require("./db/index");
 const app = express();
 const PORT = process.env.PORT || 8000;
 
+// Default JSON body limit. Image upload routes use a larger limit, applied in
+// routes.js only after the caller is authenticated and authorized.
+const DEFAULT_BODY_LIMIT = "100kb";
+const IMAGE_UPLOAD_PATHS = /^\/api\/v1\/(gallery|special|upcoming)(\/|$)/;
+
 const clientOrigin = process.env.NODE_ENV === "production"
   ? (process.env.CLIENT_URL || "https://jana-academy.vercel.app")
   : "*";
+
+// Number of reverse proxies in front of the app (Render's load balancer = 1).
+// Needed so req.ip, used by the rate limiter, is the real client address.
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 1);
+app.set("trust proxy", Number.isInteger(trustProxyHops) && trustProxyHops >= 0 ? trustProxyHops : 1);
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -27,10 +37,36 @@ app.set("io", io);
 app.use(cors({
   origin: clientOrigin
 }));
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ limit: "50mb", extended: true }));
+
+const defaultJsonParser = express.json({ limit: DEFAULT_BODY_LIMIT });
+app.use((req, res, next) => {
+  if (IMAGE_UPLOAD_PATHS.test(req.path)) {
+    return next();
+  }
+  return defaultJsonParser(req, res, next);
+});
 
 app.use("/api/v1", router);
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "Not found" });
+});
+
+// Central error handler: keeps error responses JSON and never leaks internals.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ message: "Request body is too large" });
+  }
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "Malformed JSON body" });
+  }
+  console.error("Unhandled request error:", err);
+  return res.status(500).json({ message: "Internal server error" });
+});
 
 io.on("connection", (socket) => {
   console.log("Client connected via WebSocket:", socket.id);
@@ -53,4 +89,8 @@ async function startServer() {
   });
 }
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, server, io };
