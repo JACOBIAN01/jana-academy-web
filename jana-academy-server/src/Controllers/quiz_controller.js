@@ -248,8 +248,9 @@ async function gradeAnswer(req, res) {
     // Apply the difference atomically on the server, never below zero, so
     // grades for other answers of the same user cannot overwrite each other.
     const pointsDifference = newPoints - previousPoints;
+    let studentPoints; // the student's new total, sent to them below
     if (pointsDifference !== 0) {
-      await User.updateOne(
+      const updatedUser = await User.findOneAndUpdate(
         { _id: answer.userId },
         [
           {
@@ -260,8 +261,9 @@ async function gradeAnswer(req, res) {
             },
           },
         ],
-        { updatePipeline: true }
+        { new: true, updatePipeline: true, projection: { points: 1 } }
       );
+      if (updatedUser) studentPoints = updatedUser.points;
     }
 
     const populatedAnswer = await updatedAnswer.populate(
@@ -283,6 +285,8 @@ async function gradeAnswer(req, res) {
       ...gradedEvent,
       isCorrect: updatedAnswer.isCorrect,
       pointsAwarded: updatedAnswer.pointsAwarded,
+      // New streak total for the Navbar; omitted when it did not change.
+      ...(studentPoints !== undefined && { points: studentPoints }),
     });
 
     return res.status(200).json({

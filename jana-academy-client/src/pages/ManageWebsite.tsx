@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../Auth/AuthProvider";
 import Navbar from "../components/Navbar/Navbar";
+import AskSignIn from "../components/Auth/AskSignIn";
+import ProfileLoader from "../components/Profile/ProfileLoader";
 import { auth } from "../Auth/auth";
 import { useUI } from "../context/UIContext";
 import {
@@ -82,7 +84,7 @@ type JaqplResultItem = {
 type TabType = "overview" | "users" | "quiz" | "results" | "feedback" | "analytics";
 
 export default function ManageWebsite() {
-  const { user, role, appUser } = useAuth();
+  const { user, role, appUser, loading } = useAuth();
   const { addToast, confirm } = useUI();
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -426,6 +428,16 @@ export default function ManageWebsite() {
   };
 
   // --- Rendering Block ---
+
+  // The role is unknown until sign-in and the user sync finish; deciding
+  // before that flashed "Access Restricted" at real admins.
+  if (loading) {
+    return <ProfileLoader />;
+  }
+
+  if (!user) {
+    return <AskSignIn />;
+  }
 
   if (!isAuthorized) {
     return (

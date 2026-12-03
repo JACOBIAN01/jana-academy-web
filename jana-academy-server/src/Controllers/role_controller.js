@@ -11,6 +11,15 @@ const PROFILE_FIELDS = {
   education: 200,
 };
 
+/**
+ * The signed-in user's current record. The client calls it to refresh the
+ * Navbar points and role without re-running the sync.
+ */
+async function getCurrentUser(req, res) {
+  const user = req.mongoUser; // loaded by verifyFirebaseToken, required by requireDbUser
+  return res.status(200).json({ user, role: user.role });
+}
+
 async function syncUser(req, res) {
   try {
     // req.user is populated by the verifyFirebaseToken middleware
@@ -109,4 +118,4 @@ async function updateProfile(req, res) {
   }
 }
 
-module.exports = { syncUser, updateProfile };
+module.exports = { getCurrentUser, syncUser, updateProfile };

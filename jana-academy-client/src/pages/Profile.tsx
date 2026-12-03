@@ -24,9 +24,10 @@ const Profile = () => {
   const [occupation, setOccupation] = useState("");
   const [education, setEducation] = useState("");
 
-  // Sync form states with appUser on load
+  // Sync form states with appUser, but never while the user is editing:
+  // a background refresh of points must not wipe unsaved changes.
   useEffect(() => {
-    if (appUser) {
+    if (appUser && !isEditing) {
       setPhoneNumber(appUser.phoneNumber || "");
       setBio(appUser.bio || "");
       setCity(appUser.city || "");
@@ -34,7 +35,7 @@ const Profile = () => {
       setOccupation(appUser.occupation || "");
       setEducation(appUser.education || "");
     }
-  }, [appUser]);
+  }, [appUser, isEditing]);
 
   if (loading) {
     return (

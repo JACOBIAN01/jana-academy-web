@@ -3,6 +3,7 @@ import { Plus, X, Image as ImageIcon, Calendar, UserRound, Edit2, Trash2 } from 
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
+import AskSignIn from "../components/Auth/AskSignIn";
 import { useAuth } from "../Auth/AuthProvider";
 import { auth } from "../Auth/auth";
 import { compressImage } from "../utils/imageCompressor";
@@ -20,9 +21,10 @@ type GalleryItem = {
 };
 
 export default function Gallery() {
-  const { user, role } = useAuth();
+  const { user, role, loading } = useAuth();
   const { addToast, confirm } = useUI();
   const [items, setItems] = useState<GalleryItem[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bio, setBio] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -48,28 +50,37 @@ export default function Gallery() {
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
   const fetchGallery = async () => {
+    if (!user) return;
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
+      const token = await user.getIdToken();
       const res = await fetch(`${API_URL}/api/v1/gallery`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setItems(data);
-      }
+      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+      setItems(await res.json());
+      setStatus("ready");
     } catch (err) {
       console.error("Failed to load gallery:", err);
+      // A failed refresh keeps the photos already on screen.
+      setStatus((current) => (current === "ready" ? current : "error"));
     }
   };
 
-  useEffect(() => {
+  const retryGallery = () => {
+    setStatus("loading");
     fetchGallery();
+  };
+
+  // Firebase restores the session after the first render, so wait for it
+  // instead of reading auth.currentUser once on mount.
+  useEffect(() => {
+    if (!loading && user) {
+      fetchGallery();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [API_URL]);
+  }, [loading, user, API_URL]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -188,6 +199,13 @@ export default function Gallery() {
     }
   };
 
+  // The gallery API needs a signed-in user.
+  if (!loading && !user) {
+    return <AskSignIn />;
+  }
+
+  const isLoadingGallery = loading || status === "loading";
+
   return (
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
       <Navbar user={user} />
@@ -228,8 +246,38 @@ export default function Gallery() {
             </motion.button>
           )}
 
+          {/* Loading placeholders */}
+          {isLoadingGallery &&
+            Array.from({ length: 4 }, (_, i) => (
+              <div
+                key={`skeleton-${i}`}
+                className="w-full min-h-[260px] rounded-3xl bg-rose-50/70 border border-rose-100 animate-pulse"
+              />
+            ))}
+
+          {/* Could not load */}
+          {!isLoadingGallery && status === "error" && (
+            <div className="col-span-full text-center py-12 bg-white border border-rose-100 rounded-3xl">
+              <p className="text-gray-600 font-medium">We couldn't load the gallery.</p>
+              <button
+                type="button"
+                onClick={retryGallery}
+                className="mt-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition shadow-md cursor-pointer"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {/* Nothing uploaded yet */}
+          {!isLoadingGallery && status === "ready" && items.length === 0 && (
+            <div className="col-span-full text-center py-12 text-gray-500 font-medium">
+              No photos yet. Check back after the next event!
+            </div>
+          )}
+
           {/* Cards list */}
-          {items.map((item) => (
+          {!isLoadingGallery && items.map((item) => (
             <motion.div
               key={item._id}
               initial={{ opacity: 0, y: 15 }}
