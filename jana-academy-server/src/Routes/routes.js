@@ -1,6 +1,6 @@
 const express = require("express");
 const { getAllNews } = require("../Controllers/news_controller");
-const { syncUser, updateProfile } = require("../Controllers/role_controller");
+const { getCurrentUser, syncUser, updateProfile } = require("../Controllers/role_controller");
 const {
   verifyFirebaseToken,
   authorizeRoles,
@@ -86,6 +86,7 @@ router.get("/news", getAllNews);
 
 // Auth / User Sync
 router.post("/users/sync", verifyFirebaseToken, syncUser);
+router.get("/users/me", verifyFirebaseToken, requireDbUser, getCurrentUser);
 router.put("/users/profile", verifyFirebaseToken, requireDbUser, updateProfile);
 
 // Analytics

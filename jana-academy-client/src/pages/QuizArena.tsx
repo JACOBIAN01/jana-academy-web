@@ -37,13 +37,15 @@ type QuizEvent =
       answerId: string;
       isCorrect: boolean;
       pointsAwarded: number;
+      // The student's new streak total, present when it changed.
+      points?: number;
     };
 
 // While answers stream in, graders refresh at most once per this window.
 const STAFF_REFRESH_DELAY_MS = 1000;
 
 export default function QuizArena() {
-  const { user, role, loading: authLoading } = useAuth();
+  const { user, role, loading: authLoading, setPoints } = useAuth();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [selectedSession, setSelectedSession] = useState<SessionItem | null>(null);
@@ -266,10 +268,12 @@ export default function QuizArena() {
         if (isSelected) scheduleRefresh(true);
         break;
       case "my-answer-graded": {
-        const { answerId, isCorrect, pointsAwarded } = event;
+        const { answerId, isCorrect, pointsAwarded, points } = event;
         setUserAnswer((prev) =>
           prev && prev._id === answerId ? { ...prev, isCorrect, pointsAwarded } : prev
         );
+        // Keep the Navbar's 🔥 streak total in step with the grade.
+        if (typeof points === "number") setPoints(points);
         if (isCorrect) {
           addToast(`🎉 Your answer was correct! +${pointsAwarded} points`, "success");
         } else {
