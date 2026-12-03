@@ -1,31 +1,49 @@
 import { useEffect, useState, useRef } from "react";
-import { io, Socket } from "socket.io-client";
+import { io } from "socket.io-client";
 
 import Navbar from "../components/Navbar/Navbar";
+import AskSignIn from "../components/Auth/AskSignIn";
+import ProfileLoader from "../components/Profile/ProfileLoader";
 import { useAuth } from "../Auth/AuthProvider";
 import { getLiveIndianTime } from "../utils/timeFormatter";
 import QuizArenaSidebar, { type SessionItem } from "../components/QuizArena/QuizArenaSidebar";
 import SessionCreator from "../components/QuizArena/SessionCreator";
 import ActiveQuestionCard, { type QuestionItem, type AnswerItem } from "../components/QuizArena/ActiveQuestionCard";
 import GradingPanel, { type SubmissionItem } from "../components/QuizArena/GradingPanel";
+import SessionPrintReport from "../components/QuizArena/SessionPrintReport";
 import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
 import { Clock, Layers, Zap, Archive, HelpCircle } from "lucide-react";
 import { useUI } from "../context/UIContext";
 
-let globalSocket: Socket | null = null;
+/** Events the server sends on "quiz-event" (see server Realtime/quizArena.js). */
+type QuizEvent =
+  | {
+      type: "session-created" | "session-started" | "session-ended" | "session-deleted";
+      sessionId: string;
+    }
+  | { type: "question-released"; sessionId: string; question: QuestionItem }
+  // Staff only.
+  | {
+      type: "answer-submitted" | "answer-graded";
+      sessionId: string | null;
+      questionId: string;
+      answerId: string;
+    }
+  // Only the student whose answer was graded.
+  | {
+      type: "my-answer-graded";
+      sessionId: string | null;
+      questionId: string;
+      answerId: string;
+      isCorrect: boolean;
+      pointsAwarded: number;
+    };
 
-function getSocket(url: string) {
-  if (!globalSocket) {
-    globalSocket = io(url, {
-      transports: ["websocket", "polling"],
-      autoConnect: false,
-    });
-  }
-  return globalSocket;
-}
+// While answers stream in, graders refresh at most once per this window.
+const STAFF_REFRESH_DELAY_MS = 1000;
 
 export default function QuizArena() {
-  const { user, role } = useAuth();
+  const { user, role, loading: authLoading } = useAuth();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [selectedSession, setSelectedSession] = useState<SessionItem | null>(null);
@@ -44,18 +62,28 @@ export default function QuizArena() {
 
   const API_URL = import.meta.env.VITE_API_URL;
   const isQuizMasterOrAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
+  // Requests made before the user is synced with the server would fail.
+  const isReady = !!user && !authLoading;
 
-  const selectedSessionIdRef = useRef(selectedSessionId);
-  const selectedQuestionIdRef = useRef(selectedQuestionId);
-
-  useEffect(() => {
-    selectedSessionIdRef.current = selectedSessionId;
-  }, [selectedSessionId]);
-
-  useEffect(() => {
-    selectedQuestionIdRef.current = selectedQuestionId;
-  }, [selectedQuestionId]);
-
+  // Socket handlers and timers outlive a render, so they read the selection
+  // from these refs, never from state captured in an old closure. Only
+  // selectSession/selectQuestion change the selection, keeping both in step.
+  const selectedSessionIdRef = useRef<string | null>(null);
+  const selectedQuestionIdRef = useRef<string | null>(null);
+  // Only the newest request may update the screen; older responses are dropped.
+  const sessionsRequestRef = useRef(0);
+  const detailsRequestRef = useRef(0);
+  const detailsInFlightRef = useRef(0);
+  // Coalesces bursts of events into one refresh and one toast.
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshNeededRef = useRef(false);
+  const newSubmissionsRef = useRef(0);
+  // Session whose PDF should print once its details have loaded.
+  const pendingExportRef = useRef<string | null>(null);
+  // A release arrives twice for the releaser (POST response and event).
+  const lastReleasedIdRef = useRef<string | null>(null);
+  // Viewers follow the live session until they pick an older one themselves.
+  const followLiveRef = useRef(true);
 
   // Clock tick in IST
   useEffect(() => {
@@ -65,74 +93,63 @@ export default function QuizArena() {
     return () => clearInterval(timer);
   }, []);
 
-  // WebSocket real-time synchronization
-  useEffect(() => {
-    if (!user) return;
-    const socketUrl = API_URL.replace("/api/v1", "");
-    const socket = getSocket(socketUrl);
+  const clearSessionDetails = () => {
+    setSelectedSession(null);
+    setAllQuestions([]);
+    setQuestion(null);
+    setUserAnswer(null);
+    setSubmissions([]);
+    setSessionAnswers([]);
+  };
 
-    if (!socket.connected) {
-      socket.connect();
+  const selectSession = (id: string | null) => {
+    if (id === selectedSessionIdRef.current) return;
+    if (pendingExportRef.current !== id) pendingExportRef.current = null;
+    selectedSessionIdRef.current = id;
+    selectedQuestionIdRef.current = null;
+    setSelectedSessionId(id);
+    setSelectedQuestionId(null);
+    if (!id) {
+      detailsRequestRef.current += 1; // drop any in-flight details
+      clearSessionDetails();
+      setLoading(false);
     }
+  };
 
-    socket.emit("join-quiz-arena");
+  const selectQuestion = (id: string | null) => {
+    selectedQuestionIdRef.current = id;
+    setSelectedQuestionId(id);
+  };
 
-    const handleQuizEvent = (data: { type: string; sessionId?: string; questionId?: string }) => {
-      console.log("WebSocket quiz-event received:", data);
-      
-      // Re-fetch sessions listing
-      fetchSessions();
-
-      if (data.type === "question-released") {
-        setSelectedQuestionId(null);
-        addToast("🔔 A new question has been released!", "info");
-      } else if (data.type === "answer-submitted") {
-        addToast("📩 A student has submitted their response!", "info");
-      } else if (data.type === "answer-graded") {
-        addToast("🎓 A quiz response has been evaluated!", "success");
-      }
-
-      // Read current state from refs to prevent closure stale state
-      const currentSessionId = selectedSessionIdRef.current;
-      const currentQuestionId = selectedQuestionIdRef.current;
-
-      // If active session updates, re-fetch detail cards (using isSoftRefresh = true)
-      if (currentSessionId) {
-        const targetQ = data.type === "question-released" ? undefined : (currentQuestionId || undefined);
-        fetchSessionDetails(currentSessionId, targetQ, true);
-      } else if (data.sessionId) {
-        setSelectedSessionId(data.sessionId);
-      }
-    };
-
-    socket.on("quiz-event", handleQuizEvent);
-
-    return () => {
-      // Unsubscribe the event listener, but keep the connection alive!
-      socket.off("quiz-event", handleQuizEvent);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, API_URL]);
+  /** A session picked by hand: stay on it unless it is the live one. */
+  const pickSession = (id: string) => {
+    followLiveRef.current = sessions.some((s) => s._id === id && s.isActive);
+    selectSession(id);
+  };
 
   const fetchSessions = async () => {
+    if (!user) return;
+    const requestId = ++sessionsRequestRef.current;
     try {
-      if (!user) return;
       const token = await user.getIdToken();
       const res = await fetch(`${API_URL}/api/v1/sessions`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSessions(data);
-        // By default, select the active session if one exists and we haven't selected anything
-        if (data.length > 0 && !selectedSessionId) {
-          const active = data.find((s: SessionItem) => s.isActive);
-          if (active) {
-            setSelectedSessionId(active._id);
-          } else {
-            setSelectedSessionId(data[0]._id);
-          }
-        }
+      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+      const data: SessionItem[] = await res.json();
+      if (requestId !== sessionsRequestRef.current) return;
+      setSessions(data);
+
+      // Followers move to the live session. Anyone else keeps their pick
+      // unless it no longer exists.
+      const current = selectedSessionIdRef.current;
+      const live = data.find((s) => s.isActive);
+      if (followLiveRef.current && live) {
+        selectSession(live._id);
+      } else if (!current || !data.some((s) => s._id === current)) {
+        followLiveRef.current = true;
+        const fallback = live ?? data[0];
+        selectSession(fallback ? fallback._id : null);
       }
     } catch (err) {
       console.error("Failed to load sessions:", err);
@@ -141,56 +158,212 @@ export default function QuizArena() {
     }
   };
 
-  const fetchSessionDetails = async (id: string, targetQuestionId?: string, isSoftRefresh = false) => {
+  const fetchSessionDetails = async (id: string, questionId: string | null, isSoftRefresh = false) => {
+    if (!user) return;
+    const requestId = ++detailsRequestRef.current;
+    detailsInFlightRef.current += 1;
     if (!isSoftRefresh) setLoading(true);
     try {
-      if (!user) return;
       const token = await user.getIdToken();
-      let url = `${API_URL}/api/v1/sessions/${id}`;
-      if (targetQuestionId) {
-        url += `?questionId=${targetQuestionId}`;
-      } else if (selectedQuestionId) {
-        url += `?questionId=${selectedQuestionId}`;
-      }
-
-      const res = await fetch(url, {
+      const query = questionId ? `?questionId=${encodeURIComponent(questionId)}` : "";
+      const res = await fetch(`${API_URL}/api/v1/sessions/${id}${query}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSelectedSession(data.session);
-        setAllQuestions(data.allQuestions || []);
-        setQuestion(data.question);
-        setUserAnswer(data.userAnswer || null);
-        setSubmissions(data.submissions || []);
-        setSessionAnswers(data.sessionAnswers || []);
-      }
+      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
+      const data = await res.json();
+      // Drop the response if a newer request started or the viewer moved on.
+      if (requestId !== detailsRequestRef.current || id !== selectedSessionIdRef.current) return;
+      setSelectedSession(data.session);
+      setAllQuestions(data.allQuestions || []);
+      setQuestion(data.question);
+      setUserAnswer(data.userAnswer || null);
+      setSubmissions(data.submissions || []);
+      setSessionAnswers(data.sessionAnswers || []);
     } catch (err) {
       console.error("Failed to load session details:", err);
+      if (!isSoftRefresh && requestId === detailsRequestRef.current) {
+        if (pendingExportRef.current === id) pendingExportRef.current = null;
+        addToast("Could not load this session. Please try again.", "error");
+      }
     } finally {
-      if (!isSoftRefresh) setLoading(false);
+      detailsInFlightRef.current -= 1;
+      if (requestId === detailsRequestRef.current) setLoading(false);
     }
   };
 
+  /**
+   * Refresh the selected session's details after a short delay. Calls in the
+   * meantime are merged, so a burst of 50 submissions costs one request.
+   */
+  const scheduleRefresh = (refreshDetails: boolean) => {
+    if (refreshDetails) refreshNeededRef.current = true;
+    if (refreshTimerRef.current) return;
+    refreshTimerRef.current = setTimeout(() => {
+      refreshTimerRef.current = null;
+
+      const count = newSubmissionsRef.current;
+      newSubmissionsRef.current = 0;
+      if (count === 1) {
+        addToast("📩 A student has submitted their response!", "info");
+      } else if (count > 1) {
+        addToast(`📩 ${count} new responses received!`, "info");
+      }
+
+      const id = selectedSessionIdRef.current;
+      if (refreshNeededRef.current && id) {
+        fetchSessionDetails(id, selectedQuestionIdRef.current, true);
+      }
+      refreshNeededRef.current = false;
+    }, STAFF_REFRESH_DELAY_MS);
+  };
+
+  /** Show a newly released question of the selected session. */
+  const applyReleasedQuestion = (released: QuestionItem) => {
+    if (lastReleasedIdRef.current === released._id) return;
+    lastReleasedIdRef.current = released._id;
+    if (selectedQuestionIdRef.current) {
+      // The viewer is on an older question: jump to the live one.
+      selectQuestion(null);
+      return;
+    }
+    if (detailsInFlightRef.current > 0) {
+      // A response already in flight could overwrite the update; reload instead.
+      scheduleRefresh(true);
+      return;
+    }
+    setAllQuestions((prev) => [
+      released,
+      ...prev.filter((q) => q._id !== released._id).map((q) => ({ ...q, isActive: false })),
+    ]);
+    setQuestion(released);
+    setUserAnswer(null);
+    setSubmissions([]);
+  };
+
+  const handleQuizEvent = (event: QuizEvent) => {
+    const selectedId = selectedSessionIdRef.current;
+    const isSelected = !!selectedId && event.sessionId === selectedId;
+
+    switch (event.type) {
+      case "session-created":
+      case "session-started":
+      case "session-ended":
+      case "session-deleted":
+        fetchSessions();
+        if (isSelected && selectedId && event.type !== "session-deleted") {
+          fetchSessionDetails(selectedId, selectedQuestionIdRef.current, true);
+        }
+        break;
+      case "question-released":
+        addToast("🔔 A new question has been released!", "info");
+        if (isSelected) applyReleasedQuestion(event.question);
+        break;
+      case "answer-submitted":
+        newSubmissionsRef.current += 1;
+        scheduleRefresh(isSelected);
+        break;
+      case "answer-graded":
+        if (isSelected) scheduleRefresh(true);
+        break;
+      case "my-answer-graded": {
+        const { answerId, isCorrect, pointsAwarded } = event;
+        setUserAnswer((prev) =>
+          prev && prev._id === answerId ? { ...prev, isCorrect, pointsAwarded } : prev
+        );
+        if (isCorrect) {
+          addToast(`🎉 Your answer was correct! +${pointsAwarded} points`, "success");
+        } else {
+          addToast("Your answer was marked incorrect.", "info");
+        }
+        break;
+      }
+    }
+  };
+
+  // WebSocket real-time synchronization
   useEffect(() => {
-    if (user) {
+    if (!isReady || !user) return;
+
+    const socket = io(API_URL.replace("/api/v1", ""), {
+      transports: ["websocket", "polling"],
+      // Runs on every connection attempt, so reconnects send a fresh token.
+      auth: (cb) => {
+        user.getIdToken().then(
+          (token) => cb({ token }),
+          () => cb({})
+        );
+      },
+    });
+
+    let hasJoined = false;
+    // Socket.IO drops room membership on reconnect, so join on every connect.
+    const joinQuizArena = () => {
+      socket.emit("join-quiz-arena", (reply?: { ok: boolean }) => {
+        if (!reply?.ok) return;
+        if (hasJoined) {
+          // Reconnected: reload whatever changed while we were offline.
+          fetchSessions();
+          const id = selectedSessionIdRef.current;
+          if (id) fetchSessionDetails(id, selectedQuestionIdRef.current, true);
+        }
+        hasJoined = true;
+      });
+    };
+
+    socket.on("connect", joinQuizArena);
+    socket.on("connect_error", (err) => {
+      console.warn("Quiz Arena live updates unavailable:", err.message);
+    });
+    socket.on("quiz-event", handleQuizEvent);
+
+    return () => {
+      socket.off();
+      socket.disconnect();
+      if (refreshTimerRef.current) {
+        clearTimeout(refreshTimerRef.current);
+        refreshTimerRef.current = null;
+      }
+    };
+    // The handlers read the selection from refs, so they never go stale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, user, API_URL]);
+
+  useEffect(() => {
+    if (isReady) {
       fetchSessions();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [isReady, user]);
 
   useEffect(() => {
-    if (selectedSessionId) {
-      setSelectedQuestionId(null);
-    }
-  }, [selectedSessionId]);
-
-  useEffect(() => {
-    if (selectedSessionId) {
-      fetchSessionDetails(selectedSessionId, selectedQuestionId || undefined);
+    if (isReady && selectedSessionId) {
+      fetchSessionDetails(selectedSessionId, selectedQuestionId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSessionId, selectedQuestionId]);
+  }, [isReady, user, selectedSessionId, selectedQuestionId]);
+
+  // Print once the exported session's details are on screen.
+  useEffect(() => {
+    const target = pendingExportRef.current;
+    if (!target || loading || selectedSession?._id !== target) return;
+    pendingExportRef.current = null;
+    window.print();
+  }, [loading, selectedSession]);
+
+  const handleExportSession = (session: SessionItem) => {
+    pendingExportRef.current = session._id;
+    if (selectedSessionIdRef.current !== session._id) {
+      // Stay on this session while it loads; the print effect then prints it.
+      followLiveRef.current = session.isActive;
+      selectSession(session._id);
+    } else if (!loading && selectedSession?._id === session._id) {
+      pendingExportRef.current = null;
+      window.print();
+    } else if (!loading) {
+      // Selected but never loaded (an earlier load failed): load it again.
+      fetchSessionDetails(session._id, selectedQuestionIdRef.current);
+    }
+  };
 
   const handleCreateSession = async (name: string) => {
     try {
@@ -206,7 +379,8 @@ export default function QuizArena() {
       });
       if (res.ok) {
         const data = await res.json();
-        setSelectedSessionId(data.session._id);
+        followLiveRef.current = true;
+        selectSession(data.session._id);
         await fetchSessions();
       } else {
         const err = await res.json();
@@ -214,7 +388,7 @@ export default function QuizArena() {
       }
     } catch (err) {
       const error = err as Error;
-      alert(error.message);
+      addToast(error.message, "error");
     }
   };
 
@@ -228,7 +402,9 @@ export default function QuizArena() {
       });
       if (res.ok) {
         await fetchSessions();
-        await fetchSessionDetails(id);
+        if (selectedSessionIdRef.current === id) {
+          await fetchSessionDetails(id, selectedQuestionIdRef.current, true);
+        }
       } else {
         const err = await res.json();
         throw new Error(err.message || "Failed to start session");
@@ -249,7 +425,9 @@ export default function QuizArena() {
       });
       if (res.ok) {
         await fetchSessions();
-        await fetchSessionDetails(id);
+        if (selectedSessionIdRef.current === id) {
+          await fetchSessionDetails(id, selectedQuestionIdRef.current, true);
+        }
       } else {
         const err = await res.json();
         throw new Error(err.message || "Failed to end session");
@@ -262,9 +440,10 @@ export default function QuizArena() {
 
   const handleReleaseQuestion = async (text: string) => {
     try {
-      if (!selectedSessionId || !user) return;
+      const sessionId = selectedSessionIdRef.current;
+      if (!sessionId || !user) return;
       const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions/${selectedSessionId}/question`, {
+      const res = await fetch(`${API_URL}/api/v1/sessions/${sessionId}/question`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -273,7 +452,9 @@ export default function QuizArena() {
         body: JSON.stringify({ questionText: text }),
       });
       if (res.ok) {
-        await fetchSessionDetails(selectedSessionId);
+        const data = await res.json();
+        // The "question-released" event does the same; applying it twice is harmless.
+        if (selectedSessionIdRef.current === sessionId) applyReleasedQuestion(data.question);
       } else {
         const err = await res.json();
         throw new Error(err.message || "Failed to release question");
@@ -300,7 +481,10 @@ export default function QuizArena() {
         }),
       });
       if (res.ok) {
-        await fetchSessionDetails(selectedSessionId!);
+        const data = await res.json();
+        setUserAnswer(data.answer);
+        // A refresh already in flight would show the form again; follow it up.
+        if (detailsInFlightRef.current > 0) scheduleRefresh(true);
       } else {
         const err = await res.json();
         throw new Error(err.message || "Failed to submit answer");
@@ -324,7 +508,12 @@ export default function QuizArena() {
         body: JSON.stringify({ isCorrect, points }),
       });
       if (res.ok) {
-        await fetchSessionDetails(selectedSessionId!);
+        // Show the grade right away; the "answer-graded" event refreshes the rest.
+        const { answer } = (await res.json()) as { answer: SubmissionItem };
+        const replace = (list: SubmissionItem[]) =>
+          list.map((s) => (s._id === answer._id ? { ...s, ...answer } : s));
+        setSubmissions(replace);
+        setSessionAnswers(replace);
       } else {
         const err = await res.json();
         throw new Error(err.message || "Failed to grade answer");
@@ -351,12 +540,8 @@ export default function QuizArena() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        if (selectedSessionId === id) {
-          setSelectedSessionId(null);
-          setSelectedSession(null);
-          setQuestion(null);
-          setSubmissions([]);
-        }
+        // fetchSessions then selects the next session to show.
+        if (selectedSessionIdRef.current === id) selectSession(null);
         await fetchSessions();
         addToast("Session deleted successfully.", "success");
       } else {
@@ -368,6 +553,14 @@ export default function QuizArena() {
       addToast(error.message, "error");
     }
   };
+
+  if (authLoading) {
+    return <ProfileLoader />;
+  }
+
+  if (!user) {
+    return <AskSignIn />;
+  }
 
   const activeSessionItem = sessions.find((s) => s.isActive) || null;
 
@@ -415,11 +608,11 @@ export default function QuizArena() {
                   sessions={sessions}
                   selectedSessionId={selectedSessionId}
                   onSelectSession={(id) => {
-                    setSelectedSessionId(id);
+                    pickSession(id);
                     setActiveTab("workspace"); // Auto switch to workspace
                   }}
                   onDeleteSession={handleDeleteSession}
-                  onExportSession={() => window.print()}
+                  onExportSession={handleExportSession}
                   role={role}
                 />
 
@@ -481,8 +674,6 @@ export default function QuizArena() {
                       session={selectedSession}
                       question={question}
                       submissions={submissions}
-                      allQuestions={allQuestions}
-                      sessionAnswers={sessionAnswers}
                       filter={filter}
                       onGradeAnswer={handleGradeAnswer}
                     />
@@ -501,7 +692,7 @@ export default function QuizArena() {
                 filter={filter}
                 setFilter={setFilter}
                 onSelectQuestion={(id) => {
-                  setSelectedQuestionId(id);
+                  selectQuestion(id);
                   setActiveTab("workspace"); // Auto switch to workspace to view selected
                 }}
               />
@@ -509,17 +700,13 @@ export default function QuizArena() {
           )}
         </div>
 
-        {/* Print report fallback (only visible in print preview) */}
-        {selectedSession && question && (
+        {/* Session scorecard, only visible when printing ("Export PDF Report") */}
+        {isQuizMasterOrAdmin && selectedSession && (
           <div className="hidden print:block">
-            <GradingPanel
+            <SessionPrintReport
               session={selectedSession}
-              question={question}
-              submissions={submissions}
               allQuestions={allQuestions}
               sessionAnswers={sessionAnswers}
-              filter={filter}
-              onGradeAnswer={handleGradeAnswer}
             />
           </div>
         )}

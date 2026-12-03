@@ -3,6 +3,11 @@ const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
 const Session = require("../Schema/sessionSchema");
 const { isValidObjectId, readText } = require("../Utils/validate");
+const {
+  broadcastQuizEvent,
+  notifyQuizStaff,
+  notifyQuizUser,
+} = require("../Realtime/quizArena");
 
 const MAX_POINTS_PER_ANSWER = 100;
 const MAX_QUESTION_LENGTH = 2000;
@@ -76,10 +81,17 @@ async function createQuestion(req, res) {
       uploadedBy: req.mongoUser._id,
     });
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "question-released", sessionId, questionId: question._id });
-    }
+    // The question travels in the event, so clients update without refetching.
+    broadcastQuizEvent(req, {
+      type: "question-released",
+      sessionId: String(sessionId),
+      question: {
+        _id: String(question._id),
+        questionText: question.questionText,
+        releasedAt: question.releasedAt,
+        isActive: true,
+      },
+    });
 
     return res.status(201).json({
       message: "Question released successfully",
@@ -161,10 +173,13 @@ async function submitAnswer(req, res) {
       throw error;
     }
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "answer-submitted", questionId, answerId: answer._id });
-    }
+    // Only graders need to hear about other students' submissions.
+    notifyQuizStaff(req, {
+      type: "answer-submitted",
+      sessionId: String(question.sessionId),
+      questionId: String(question._id),
+      answerId: String(answer._id),
+    });
 
     return res.status(201).json({
       message: "Answer submitted successfully",
@@ -254,10 +269,21 @@ async function gradeAnswer(req, res) {
       "name email photoURL points"
     );
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "answer-graded", answerId: answer._id, userId: answer.userId });
-    }
+    // The grade is already saved; a failed lookup only drops the sessionId.
+    const question = await Question.findById(answer.questionId, { sessionId: 1 }).catch(() => null);
+    const gradedEvent = {
+      sessionId: question ? String(question.sessionId) : null,
+      questionId: String(answer.questionId),
+      answerId: String(answer._id),
+    };
+    notifyQuizStaff(req, { type: "answer-graded", ...gradedEvent });
+    // The student gets their own result directly, with no refetch needed.
+    notifyQuizUser(req, answer.userId, {
+      type: "my-answer-graded",
+      ...gradedEvent,
+      isCorrect: updatedAnswer.isCorrect,
+      pointsAwarded: updatedAnswer.pointsAwarded,
+    });
 
     return res.status(200).json({
       message: "Answer graded successfully",

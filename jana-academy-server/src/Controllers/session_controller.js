@@ -2,6 +2,7 @@ const Session = require("../Schema/sessionSchema");
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const { isValidObjectId, readText } = require("../Utils/validate");
+const { broadcastQuizEvent } = require("../Realtime/quizArena");
 
 const MAX_SESSION_NAME_LENGTH = 120;
 
@@ -60,10 +61,7 @@ async function createSession(req, res) {
       createdBy: req.mongoUser._id,
     });
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "session-created", sessionId: session._id });
-    }
+    broadcastQuizEvent(req, { type: "session-created", sessionId: String(session._id) });
 
     return res.status(201).json({
       message: "Session created successfully",
@@ -94,10 +92,7 @@ async function startSession(req, res) {
     session.startTime = new Date();
     await session.save();
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "session-started", sessionId: session._id });
-    }
+    broadcastQuizEvent(req, { type: "session-started", sessionId: String(session._id) });
 
     return res.status(200).json({
       message: "Session started successfully",
@@ -128,10 +123,7 @@ async function endSession(req, res) {
     // Mark active question in ended session as inactive
     await Question.updateMany({ sessionId: session._id, isActive: true }, { isActive: false });
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "session-ended", sessionId: session._id });
-    }
+    broadcastQuizEvent(req, { type: "session-ended", sessionId: String(session._id) });
 
     return res.status(200).json({
       message: "Session ended successfully",
@@ -252,10 +244,7 @@ async function deleteSession(req, res) {
       }
     }
 
-    const io = req.app.get("io");
-    if (io) {
-      io.to("quiz-arena-room").emit("quiz-event", { type: "session-deleted", sessionId: session._id });
-    }
+    broadcastQuizEvent(req, { type: "session-deleted", sessionId: String(session._id) });
 
     return res.status(200).json({
       message: "Session and all associated data deleted successfully",

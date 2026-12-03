@@ -6,6 +6,7 @@ const http = require("http");
 const { Server } = require("socket.io");
 const router = require("./Routes/routes");
 const connectDB = require("./db/index");
+const { setupQuizArenaSocket } = require("./Realtime/quizArena");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -68,18 +69,7 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ message: "Internal server error" });
 });
 
-io.on("connection", (socket) => {
-  console.log("Client connected via WebSocket:", socket.id);
-
-  socket.on("join-quiz-arena", () => {
-    socket.join("quiz-arena-room");
-    console.log(`Socket ${socket.id} joined quiz arena room`);
-  });
-
-  socket.on("disconnect", () => {
-    console.log("Client disconnected from WebSocket:", socket.id);
-  });
-});
+setupQuizArenaSocket(io);
 
 async function startServer() {
   await connectDB();
