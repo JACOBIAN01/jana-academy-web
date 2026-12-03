@@ -5,7 +5,9 @@
   "main": "./src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "build": "tsc"
+    "build": "tsc",
+    "migrate:decode-entities": "node scripts/decode-html-entities.js",
+    "seed:results": "node scripts/seed-results.js"
   },
   "keywords": [],
   "author": "",

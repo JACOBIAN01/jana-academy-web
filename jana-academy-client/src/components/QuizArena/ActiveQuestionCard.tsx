@@ -227,7 +227,7 @@ export default function ActiveQuestionCard({
               <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
                 <div className="space-y-2">
                   <label className="block text-sm font-bold text-gray-700">
-                    Release Daily Question
+                    Release First Question
                   </label>
                   <textarea
                     required

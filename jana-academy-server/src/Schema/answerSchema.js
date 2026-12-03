@@ -24,6 +24,12 @@ const answerSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Seconds between the question's release and this submission. Answers saved
+    // before this field existed have no value.
+    timeTaken: {
+      type: Number,
+      min: 0,
+    },
   },
   { timestamps: true }
 );

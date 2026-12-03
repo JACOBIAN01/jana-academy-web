@@ -153,14 +153,9 @@ router.delete(
   deleteUpcomingEvent
 );
 
-// Daily Quiz (Test Your Knowledge)
+// Live Quiz Arena question (Home's "Test Your Knowledge"). Questions are only
+// released through POST /sessions/:sessionId/question.
 router.get("/question/active", verifyFirebaseToken, requireDbUser, getActiveQuestion);
-router.post(
-  "/question",
-  verifyFirebaseToken,
-  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
-  createQuestion
-);
 router.post("/question/answers", verifyFirebaseToken, requireDbUser, submitAnswer);
 
 // Feedback

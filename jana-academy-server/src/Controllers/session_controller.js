@@ -1,7 +1,6 @@
 const Session = require("../Schema/sessionSchema");
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
-const { sanitizeText } = require("../Utils/sanitize");
 const { isValidObjectId, readText } = require("../Utils/validate");
 
 const MAX_SESSION_NAME_LENGTH = 120;
@@ -39,7 +38,6 @@ async function createSession(req, res) {
     if (name.error) {
       return res.status(400).json({ message: name.error });
     }
-    const sanitizedName = sanitizeText(name.value);
 
     // Never orphan a live session: it must be ended before a new one is created.
     const liveSession = await Session.findOne({ isActive: true, status: "Started" });
@@ -55,7 +53,8 @@ async function createSession(req, res) {
     await Question.updateMany({ isActive: true }, { isActive: false });
 
     const session = await Session.create({
-      name: sanitizedName,
+      // Stored as plain text; React escapes it when rendering.
+      name: name.value,
       isActive: true,
       status: "Created",
       createdBy: req.mongoUser._id,

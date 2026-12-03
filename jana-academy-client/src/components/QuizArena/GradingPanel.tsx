@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, X } from "lucide-react";
-import { formatIndianTime } from "../../utils/timeFormatter";
+import { formatDuration, formatIndianTime } from "../../utils/timeFormatter";
 import type { SessionItem } from "./QuizArenaSidebar";
 import type { QuestionItem } from "./ActiveQuestionCard";
 
@@ -117,6 +117,11 @@ export default function GradingPanel({
                   <span className="text-[10px] text-gray-500 font-bold whitespace-nowrap">
                     {formatIndianTime(sub.createdAt)}
                   </span>
+                  {typeof sub.timeTaken === "number" && (
+                    <span className="text-[10px] text-gray-400 font-semibold whitespace-nowrap block">
+                      in {formatDuration(sub.timeTaken)}
+                    </span>
+                  )}
                 </div>
 
                 {/* Grade actions */}
@@ -287,6 +292,9 @@ export default function GradingPanel({
                               : "text-amber-500"
                           }`}>
                             {ans.isCorrect === true ? `✅ (${ans.pointsAwarded}p)` : ans.isCorrect === false ? "❌" : "⏳"}
+                            {typeof ans.timeTaken === "number" && (
+                              <span className="block text-[9px] font-medium text-gray-400">{formatDuration(ans.timeTaken)}</span>
+                            )}
                           </td>
                         );
                       })}

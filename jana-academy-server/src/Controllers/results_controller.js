@@ -1,72 +1,13 @@
 const YearlyQuiz = require("../Schema/yearlyQuizSchema");
 const JAQPL = require("../Schema/jaqplSchema");
 
-// Default seeding data if database collection is empty
-const defaultYearly = [
-  {
-    year: 2022,
-    first: "Subhashis Chanda (Kolkata)",
-    second: "Swagatam Guin (Purba Bardhaman)",
-    third: "Subhranil De (Paschim Medinipur)",
-  },
-  {
-    year: 2023,
-    first: "Subhashis Chanda (Kolkata)",
-    second: "Swagatam Guin (Purba Bardhaman)",
-    third: "Ishita Guin (Purba Bardhaman)",
-  },
-  {
-    year: 2024,
-    first: "Subhashis Chanda (Kolkata)",
-    second: "Swagatam Guin (Purba Bardhaman)",
-    third: "Sundar Chattopadhyay (North 24 Parganas)",
-  },
-  {
-    year: 2025,
-    first: "Ankit Dey (Paschim Medinipur)",
-    second: "Susnata Maity (South 24 Parganas)",
-    third: "Swagatam Guin (Purba Bardhaman)",
-  },
-];
-
-const defaultJaqpl = [
-  {
-    year: 2022,
-    champion: "Nandakumar Info Maniac",
-    runner_up: "The Musketeers",
-  },
-  {
-    year: 2023,
-    champion: "Satan's Hideout",
-    runner_up: "Satan's Hideout",
-  },
-  {
-    year: 2024,
-    champion: "North 24 Parganas",
-    runner_up: "Bardhaman",
-  },
-  {
-    year: 2025,
-    champion: "North 24 Parganas",
-    runner_up: "Hooghly",
-  },
-  {
-    year: 2026,
-    champion: "Syndicate of Bongaon",
-    runner_up: "Night Dementors",
-  },
-];
-
 // --- Yearly Quiz Results Controllers ---
 
 async function getYearlyResults(req, res) {
   try {
-    let results = await YearlyQuiz.find().sort({ year: 1 });
-    if (results.length === 0) {
-      // Seed default data
-      await YearlyQuiz.insertMany(defaultYearly);
-      results = await YearlyQuiz.find().sort({ year: 1 });
-    }
+    // Historical results are seeded once with `npm run seed:results`, never
+    // here: seeding on read brought deleted results back.
+    const results = await YearlyQuiz.find().sort({ year: 1 });
     return res.status(200).json(results);
   } catch (error) {
     console.error("Get Yearly Results Error:", error);
@@ -160,12 +101,7 @@ async function deleteYearlyResult(req, res) {
 
 async function getJaqplResults(req, res) {
   try {
-    let results = await JAQPL.find().sort({ year: 1 });
-    if (results.length === 0) {
-      // Seed default data
-      await JAQPL.insertMany(defaultJaqpl);
-      results = await JAQPL.find().sort({ year: 1 });
-    }
+    const results = await JAQPL.find().sort({ year: 1 });
     return res.status(200).json(results);
   } catch (error) {
     console.error("Get JAQPL Results Error:", error);

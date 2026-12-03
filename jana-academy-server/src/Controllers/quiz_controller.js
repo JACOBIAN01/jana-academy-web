@@ -2,7 +2,6 @@ const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
 const Session = require("../Schema/sessionSchema");
-const { sanitizeText } = require("../Utils/sanitize");
 const { isValidObjectId, readText } = require("../Utils/validate");
 
 const MAX_POINTS_PER_ANSWER = 100;
@@ -42,7 +41,8 @@ async function getActiveQuestion(req, res) {
 async function createQuestion(req, res) {
   try {
     const body = req.body || {};
-    const sessionId = req.params.sessionId || body.sessionId;
+    // Already validated as an ObjectId by router.param("sessionId").
+    const { sessionId } = req.params;
 
     const questionText = readText(body.questionText, {
       field: "questionText",
@@ -51,13 +51,6 @@ async function createQuestion(req, res) {
     });
     if (questionText.error) {
       return res.status(400).json({ message: questionText.error });
-    }
-    const sanitizedQuestion = sanitizeText(questionText.value);
-    if (!sessionId) {
-      return res.status(400).json({ message: "sessionId is required" });
-    }
-    if (!isValidObjectId(sessionId)) {
-      return res.status(400).json({ message: "sessionId is invalid" });
     }
 
     // Questions can only be released into the current session while it is live.
@@ -75,7 +68,8 @@ async function createQuestion(req, res) {
     await Question.updateMany({ sessionId, isActive: true }, { isActive: false });
 
     const question = await Question.create({
-      questionText: sanitizedQuestion,
+      // Stored as plain text; React escapes it when rendering.
+      questionText: questionText.value,
       sessionId,
       releasedAt: new Date(),
       isActive: true,

@@ -99,10 +99,6 @@ export default function ManageWebsite() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // New question form state
-  const [newQuestionText, setNewQuestionText] = useState("");
-  const [isSubmittingQuestion, setIsSubmittingQuestion] = useState(false);
-
   const API_URL = import.meta.env.VITE_API_URL;
   const isAuthorized = role === "Admin" || role === "Super_Admin";
 
@@ -263,38 +259,7 @@ export default function ManageWebsite() {
     }
   };
 
-  // --- Quiz Riddle Management Handlers ---
-
-  const handleCreateQuestion = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newQuestionText.trim()) return;
-
-    setIsSubmittingQuestion(true);
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/question`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ questionText: newQuestionText }),
-      });
-
-      if (!res.ok) throw new Error("Failed to publish question");
-
-      addToast("New riddle published successfully!", "success");
-      setNewQuestionText("");
-    } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to publish question", "error");
-    } finally {
-      setIsSubmittingQuestion(false);
-    }
-  };
+  // --- Quiz Answer Grading Handler ---
 
   const sendGradeRequest = async (
     answerId: string,
@@ -551,10 +516,6 @@ export default function ManageWebsite() {
 
         {activeTab === "quiz" && (
           <QuizTab
-            newQuestionText={newQuestionText}
-            setNewQuestionText={setNewQuestionText}
-            isSubmittingQuestion={isSubmittingQuestion}
-            onPublishQuestion={handleCreateQuestion}
             answers={answers}
             onGradeAnswer={sendGradeRequest}
           />
