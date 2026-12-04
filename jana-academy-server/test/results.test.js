@@ -1,9 +1,11 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { mockReq, mockRes, fakeDoc, objectId } = require("./support");
+const { mockReq, mockRes, fakeDoc, fakeQuery, objectId } = require("./support");
 const YearlyQuiz = require("../src/Schema/yearlyQuizSchema");
 const JAQPL = require("../src/Schema/jaqplSchema");
 const {
+  getYearlyResults,
+  getJaqplResults,
   createYearlyResult,
   updateYearlyResult,
   createJaqplResult,
@@ -121,4 +123,26 @@ describe("createJaqplResult", () => {
     assert.equal(ok.statusCode, 201);
     assert.equal(create.mock.calls[0].arguments[0].runner_up, "Night Dementors");
   });
+});
+
+describe("the public results lists", () => {
+  for (const [name, list, Model] of [
+    ["yearly", getYearlyResults, YearlyQuiz],
+    ["JAQPL", getJaqplResults, JAQPL],
+  ]) {
+    it(`leave out who uploaded each ${name} result`, async (t) => {
+      const query = fakeQuery([]);
+      t.mock.method(Model, "find", () => query);
+      const res = mockRes();
+      await list(mockReq(), res);
+
+      assert.equal(res.statusCode, 200);
+      const select = query.calls.find(([method]) => method === "select");
+      assert.ok(select && /-uploadedBy\b/.test(select[1]), "must leave uploadedBy out");
+      assert.deepEqual(
+        query.calls.find(([method]) => method === "sort"),
+        ["sort", { year: 1 }]
+      );
+    });
+  }
 });
