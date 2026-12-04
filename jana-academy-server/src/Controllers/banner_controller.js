@@ -4,6 +4,7 @@ const { readText } = require("../Utils/validate");
 const { readImage, imagePath, sendStoredImage } = require("../Utils/images");
 
 const MAX_BANNER_TEXT_LENGTH = 1000;
+const ADMIN_ROLES = ["Admin", "Super_Admin"];
 
 /**
  * Home page banners ("Today's Special", "Upcoming Event"): one document each,
@@ -22,9 +23,16 @@ function createBannerController(Model, { path, label }) {
     return { ...plain, imagePath: imagePath(`${path}/image`, banner) };
   };
 
+  /**
+   * Public. Who last edited the banner goes to admins only (signed in through
+   * identifyUser); visitors don't get the editor's name or id.
+   */
   async function getBanner(req, res) {
     try {
-      const banner = await latest().select("-imageUrl").populate("updatedBy", "name");
+      const showEditor = ADMIN_ROLES.includes(req.mongoUser?.role);
+      const query = latest().select(showEditor ? "-imageUrl" : "-imageUrl -updatedBy");
+      if (showEditor) query.populate("updatedBy", "name");
+      const banner = await query;
       return res.status(200).json(banner ? toResponse(banner) : null);
     } catch (error) {
       console.error(`Get ${label} Error:`, error);

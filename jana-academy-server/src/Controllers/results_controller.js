@@ -67,7 +67,8 @@ function createResultsController(Model, { label, noun, fields }) {
     try {
       // Historical results are seeded once with `npm run seed:results`, never
       // here: seeding on read brought deleted results back.
-      const results = await Model.find().sort({ year: 1 });
+      // The list is public, so it leaves out which admin uploaded each result.
+      const results = await Model.find().select("-uploadedBy").sort({ year: 1 });
       return res.status(200).json(results);
     } catch (error) {
       console.error(`Get ${label}s Error:`, error);

@@ -14,7 +14,7 @@ export default function JAQPL() {
 
   useEffect(() => {
     let ignore = false;
-    api<JaqplItem[]>("/results/jaqpl")
+    api<JaqplItem[]>("/results/jaqpl", { auth: false })
       .then((data) => {
         if (!ignore) setResults(data);
       })

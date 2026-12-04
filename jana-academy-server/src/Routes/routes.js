@@ -3,6 +3,7 @@ const { getAllNews } = require("../Controllers/news_controller");
 const { getCurrentUser, syncUser, updateProfile } = require("../Controllers/role_controller");
 const {
   verifyFirebaseToken,
+  identifyUser,
   authorizeRoles,
   requireDbUser,
 } = require("../Middleware/auth");
@@ -68,6 +69,9 @@ const imageJsonBody = express.json({ limit: "6mb" });
 // Public analytics endpoints are unauthenticated, so cap them per client IP.
 const analyticsHitLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
 const analyticsVitalLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60 });
+// Home, Gallery and the results are public. One Home visit makes four of
+// these reads, so this allows plenty of browsing while stopping scrapers.
+const publicReadLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300 });
 
 // Reject malformed ids with 400 before they reach Mongoose.
 router.param("id", rejectInvalidObjectIdParam);
@@ -92,13 +96,16 @@ router.get(
 );
 
 // Images are loaded by <img> tags, which cannot send a token, so the image
-// URLs are public like any image on a website. Lists still need sign-in.
+// URLs are public like any image on a website.
 router.get("/gallery/:id/image", getGalleryImage);
 router.get("/special/image", banners.special.getBannerImage);
 router.get("/upcoming/image", banners.upcoming.getBannerImage);
 
+// Public reads: the gallery, the Home banners and the quiz results are shown
+// to visitors who have not signed in. Every change to them needs an admin.
+
 // Gallery
-router.get("/gallery", verifyFirebaseToken, getGalleryItems);
+router.get("/gallery", publicReadLimiter, getGalleryItems);
 router.post(
   "/gallery",
   verifyFirebaseToken,
@@ -121,7 +128,8 @@ router.delete(
 );
 
 // Special Day Banner
-router.get("/special", verifyFirebaseToken, banners.special.getBanner);
+// identifyUser: admins also get who last edited the banner.
+router.get("/special", publicReadLimiter, identifyUser, banners.special.getBanner);
 router.post(
   "/special",
   verifyFirebaseToken,
@@ -137,7 +145,7 @@ router.delete(
 );
 
 // Upcoming Event Banner
-router.get("/upcoming", verifyFirebaseToken, banners.upcoming.getBanner);
+router.get("/upcoming", publicReadLimiter, identifyUser, banners.upcoming.getBanner);
 router.post(
   "/upcoming",
   verifyFirebaseToken,
@@ -161,7 +169,7 @@ router.post("/question/answers", verifyFirebaseToken, requireDbUser, submitAnswe
 router.post("/feedback", verifyFirebaseToken, requireDbUser, submitFeedback);
 
 // Dynamic Quiz Results
-router.get("/results/yearly", verifyFirebaseToken, getYearlyResults);
+router.get("/results/yearly", publicReadLimiter, getYearlyResults);
 router.post(
   "/results/yearly",
   verifyFirebaseToken,
@@ -181,7 +189,7 @@ router.delete(
   deleteYearlyResult
 );
 
-router.get("/results/jaqpl", verifyFirebaseToken, getJaqplResults);
+router.get("/results/jaqpl", publicReadLimiter, getJaqplResults);
 router.post(
   "/results/jaqpl",
   verifyFirebaseToken,

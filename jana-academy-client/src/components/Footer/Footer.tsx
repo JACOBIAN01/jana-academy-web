@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUI } from "../../context/UIContext";
+import { useAuth } from "../../Auth/AuthProvider";
+import GoogleSignIn from "../Auth/GoogleSignIn";
 import { api, errorMessage } from "../../utils/api";
 
 const QUICK_LINKS = [
@@ -26,6 +28,7 @@ export default function Footer() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { addToast } = useUI();
+  const { user, loading } = useAuth();
   const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedbackText.trim()) return;
@@ -128,7 +131,15 @@ export default function Footer() {
             </p>
           </div>
 
-          {isSubmitted ? (
+          {!user ? (
+            // Feedback is tied to an account, so visitors sign in first.
+            !loading && (
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-gray-600">Sign in to send feedback.</p>
+                <GoogleSignIn compact />
+              </div>
+            )
+          ) : isSubmitted ? (
             <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-xl p-3 text-xs font-semibold animate-fade-in">
               <CheckCircle className="w-3.5 h-3.5 flex-shrink-0" />
               <span>Feedback submitted successfully. Thank you!</span>

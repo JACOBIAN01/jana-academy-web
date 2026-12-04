@@ -4,6 +4,7 @@ import { HelpCircle, Send, CheckCircle, AlertTriangle, Clock } from "lucide-reac
 import { useAuth } from "../../Auth/AuthProvider";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage } from "../../utils/api";
+import GoogleSignIn from "../Auth/GoogleSignIn";
 
 type QuestionItem = {
   _id: string;
@@ -18,7 +19,7 @@ type AnswerItem = {
 } | null;
 
 export default function TestYourKnowledge() {
-  const { role } = useAuth();
+  const { role, user, loading } = useAuth();
   const { addToast } = useUI();
   const [question, setQuestion] = useState<QuestionItem>(null);
   const [userAnswer, setUserAnswer] = useState<AnswerItem>(null);
@@ -33,14 +34,22 @@ export default function TestYourKnowledge() {
     setUserAnswer(data.userAnswer);
   };
 
+  // Home is public, but the live question is for members: wait for Firebase
+  // to restore the session, and load again when a different user signs in.
   useEffect(() => {
+    if (loading || !user) return;
+    let ignore = false;
     api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active")
       .then((data) => {
+        if (ignore) return;
         setQuestion(data.question);
         setUserAnswer(data.userAnswer);
       })
       .catch((err) => console.error("Failed to load live question:", err));
-  }, []);
+    return () => {
+      ignore = true;
+    };
+  }, [loading, user]);
 
   const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +89,16 @@ export default function TestYourKnowledge() {
           </div>
         </div>
 
-        {question ? (
+        {!user ? (
+          !loading && (
+            <div className="text-center py-6 space-y-4">
+              <p className="text-gray-600 font-medium">
+                Sign in to see the live question and answer it for streak points.
+              </p>
+              <GoogleSignIn compact />
+            </div>
+          )
+        ) : question ? (
           <div className="space-y-6">
             {/* Question Text */}
             <div className="bg-rose-50/30 rounded-2xl p-5 border border-rose-50">

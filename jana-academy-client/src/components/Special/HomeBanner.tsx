@@ -72,7 +72,7 @@ const NO_IMAGE: ImageChoice = { file: null, link: "" };
 export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   const config = BANNERS[kind];
   const { classes } = config;
-  const { role, user } = useAuth();
+  const { role } = useAuth();
   const { addToast, confirm } = useUI();
   const [banner, setBanner] = useState<Banner>(null);
   const [loading, setLoading] = useState(true);
@@ -84,9 +84,9 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
   useEffect(() => {
-    if (!user) return;
     let ignore = false;
-    api<Banner>(config.path)
+    // Public, but admins send their token to also get who last edited it.
+    api<Banner>(config.path, { auth: isAdmin })
       .then((data) => {
         if (!ignore) setBanner(data);
       })
@@ -100,7 +100,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
     return () => {
       ignore = true;
     };
-  }, [user, config]);
+  }, [config, isAdmin]);
 
   const openEditor = () => {
     setText(banner?.text ?? "");
@@ -214,7 +214,8 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
           <p className="text-gray-800 text-base md:text-lg font-semibold leading-relaxed">
             {displayText}
           </p>
-          {banner?.updatedBy && (
+          {/* The server sends who last edited it to admins only. */}
+          {isAdmin && banner?.updatedBy && (
             <p className="text-xs text-gray-500 mt-2 font-medium">
               Updated by admin: {banner.updatedBy.name}
             </p>
