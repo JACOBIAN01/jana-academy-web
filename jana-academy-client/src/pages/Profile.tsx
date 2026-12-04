@@ -206,6 +206,7 @@ const Profile = () => {
                       </label>
                       <input
                         id={`${fieldId}-phone`}
+                        autoComplete="tel"
                         type="tel"
                         value={phoneNumber}
                         maxLength={20}
@@ -225,6 +226,7 @@ const Profile = () => {
                       </label>
                       <input
                         id={`${fieldId}-birthday`}
+                        autoComplete="bday"
                         type="date"
                         value={dateOfBirth}
                         onChange={(e) => setDateOfBirth(e.target.value)}
@@ -256,6 +258,7 @@ const Profile = () => {
                         </label>
                         <input
                           id={`${fieldId}-occupation`}
+                          autoComplete="organization-title"
                           type="text"
                           value={occupation}
                           maxLength={100}
@@ -339,6 +342,7 @@ const Profile = () => {
                       </label>
                       <input
                         id={`${fieldId}-city`}
+                        autoComplete="address-level2"
                         type="text"
                         value={city}
                         maxLength={100}
