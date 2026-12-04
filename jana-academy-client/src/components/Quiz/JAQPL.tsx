@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { auth } from "../../Auth/auth";
+import { api } from "../../utils/api";
 import { useMarqueeScroll } from "../../hooks/useMarqueeScroll";
 
 type JaqplItem = {
@@ -12,35 +12,25 @@ type JaqplItem = {
 export default function JAQPL() {
   const [results, setResults] = useState<JaqplItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const API_URL = import.meta.env.VITE_API_URL;
 
   // Consume our custom marquee scrolling hook!
   // It handles all refs, updates scroll coordinates, and binds mouse/touch handlers.
   const { containerRef, bindEvents } = useMarqueeScroll(0.8, !loading && results.length > 0);
 
-  const fetchResults = async () => {
-    try {
-      const user = auth.currentUser;
-      if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/results/jaqpl`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setResults(data);
-      }
-    } catch (err) {
-      console.error("Failed to load JAQPL results:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchResults();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [API_URL]);
+    let ignore = false;
+    api<JaqplItem[]>("/results/jaqpl")
+      .then((data) => {
+        if (!ignore) setResults(data);
+      })
+      .catch((err) => console.error("Failed to load JAQPL results:", err))
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   if (loading) {
     return (

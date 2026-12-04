@@ -10,48 +10,39 @@ import {
   User,
   Mail
 } from "lucide-react";
-import { auth } from "../../Auth/auth";
+import { Link } from "react-router-dom";
 import { useUI } from "../../context/UIContext";
+import { api, errorMessage } from "../../utils/api";
+
+const QUICK_LINKS = [
+  { to: "/", title: "Home", Icon: Home },
+  { to: "/about", title: "About Academy", Icon: Info },
+  { to: "/gallery", title: "Event Gallery", Icon: Image },
+  { to: "/profile", title: "My Profile", Icon: User },
+];
 
 export default function Footer() {
   const [feedbackText, setFeedbackText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { addToast } = useUI();
-  const API_URL = import.meta.env.VITE_API_URL;
-
   const handleSubmitFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedbackText.trim()) return;
 
     setIsSubmitting(true);
     try {
-      const user = auth.currentUser;
-      if (!user) throw new Error("No authenticated user");
-      const token = await user.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/feedback`, {
+      await api("/feedback", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          feedbackText: feedbackText.trim(),
-        }),
+        body: { feedbackText: feedbackText.trim() },
       });
-
-      if (!res.ok) {
-        throw new Error("Failed to submit feedback");
-      }
 
       setIsSubmitted(true);
       setFeedbackText("");
       setTimeout(() => setIsSubmitted(false), 5000);
       addToast("Feedback submitted successfully!", "success");
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to submit feedback", "error");
+      addToast(errorMessage(err, "Failed to submit feedback"), "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -112,34 +103,17 @@ export default function Footer() {
         <div className="space-y-3 lg:pl-12">
           <h3 className="text-base font-bold text-gray-900">Quick Links</h3>
           <div className="flex items-center gap-2.5">
-            <a
-              href="/"
-              title="Home"
-              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
-            >
-              <Home className="w-4 h-4" />
-            </a>
-            <a
-              href="/about"
-              title="About Academy"
-              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
-            >
-              <Info className="w-4 h-4" />
-            </a>
-            <a
-              href="/gallery"
-              title="Event Gallery"
-              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
-            >
-              <Image className="w-4 h-4" />
-            </a>
-            <a
-              href="/profile"
-              title="My Profile"
-              className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
-            >
-              <User className="w-4 h-4" />
-            </a>
+            {QUICK_LINKS.map(({ to, title, Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                title={title}
+                aria-label={title}
+                className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
+              >
+                <Icon className="w-4 h-4" />
+              </Link>
+            ))}
           </div>
         </div>
 

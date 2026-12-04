@@ -4,8 +4,9 @@ const vitalSchema = new mongoose.Schema(
   {
     metric: {
       type: String,
-      required: true, // LCP, FID, CLS, FCP, TTFB
+      required: true, // LCP, INP, CLS, FCP, TTFB (FID from older clients)
     },
+    // LCP and FCP in seconds, INP, FID and TTFB in milliseconds, CLS unitless.
     value: {
       type: Number,
       required: true,

@@ -14,6 +14,7 @@ import SessionPrintReport from "../components/QuizArena/SessionPrintReport";
 import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
 import { Clock, Layers, Zap, Archive, HelpCircle } from "lucide-react";
 import { useUI } from "../context/UIContext";
+import { api, errorMessage } from "../utils/api";
 
 /** Events the server sends on "quiz-event" (see server Realtime/quizArena.js). */
 type QuizEvent =
@@ -133,12 +134,7 @@ export default function QuizArena() {
     if (!user) return;
     const requestId = ++sessionsRequestRef.current;
     try {
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-      const data: SessionItem[] = await res.json();
+      const data = await api<SessionItem[]>("/sessions");
       if (requestId !== sessionsRequestRef.current) return;
       setSessions(data);
 
@@ -166,13 +162,15 @@ export default function QuizArena() {
     detailsInFlightRef.current += 1;
     if (!isSoftRefresh) setLoading(true);
     try {
-      const token = await user.getIdToken();
       const query = questionId ? `?questionId=${encodeURIComponent(questionId)}` : "";
-      const res = await fetch(`${API_URL}/api/v1/sessions/${id}${query}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-      const data = await res.json();
+      const data = await api<{
+        session: SessionItem;
+        allQuestions?: QuestionItem[];
+        question: QuestionItem | null;
+        userAnswer?: AnswerItem | null;
+        submissions?: SubmissionItem[];
+        sessionAnswers?: SubmissionItem[];
+      }>(`/sessions/${id}${query}`);
       // Drop the response if a newer request started or the viewer moved on.
       if (requestId !== detailsRequestRef.current || id !== selectedSessionIdRef.current) return;
       setSelectedSession(data.session);
@@ -372,73 +370,41 @@ export default function QuizArena() {
   const handleCreateSession = async (name: string) => {
     try {
       if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions`, {
+      const data = await api<{ session: SessionItem }>("/sessions", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ name }),
+        body: { name },
       });
-      if (res.ok) {
-        const data = await res.json();
-        followLiveRef.current = true;
-        selectSession(data.session._id);
-        await fetchSessions();
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to create session");
-      }
+      followLiveRef.current = true;
+      selectSession(data.session._id);
+      await fetchSessions();
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to create session"), "error");
     }
   };
 
   const handleStartSession = async (id: string) => {
     try {
       if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions/${id}/start`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        await fetchSessions();
-        if (selectedSessionIdRef.current === id) {
-          await fetchSessionDetails(id, selectedQuestionIdRef.current, true);
-        }
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to start session");
+      await api(`/sessions/${id}/start`, { method: "POST" });
+      await fetchSessions();
+      if (selectedSessionIdRef.current === id) {
+        await fetchSessionDetails(id, selectedQuestionIdRef.current, true);
       }
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to start session"), "error");
     }
   };
 
   const handleEndSession = async (id: string) => {
     try {
       if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions/${id}/end`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        await fetchSessions();
-        if (selectedSessionIdRef.current === id) {
-          await fetchSessionDetails(id, selectedQuestionIdRef.current, true);
-        }
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to end session");
+      await api(`/sessions/${id}/end`, { method: "POST" });
+      await fetchSessions();
+      if (selectedSessionIdRef.current === id) {
+        await fetchSessionDetails(id, selectedQuestionIdRef.current, true);
       }
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to end session"), "error");
     }
   };
 
@@ -446,85 +412,46 @@ export default function QuizArena() {
     try {
       const sessionId = selectedSessionIdRef.current;
       if (!sessionId || !user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions/${sessionId}/question`, {
+      const data = await api<{ question: QuestionItem }>(`/sessions/${sessionId}/question`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ questionText: text }),
+        body: { questionText: text },
       });
-      if (res.ok) {
-        const data = await res.json();
-        // The "question-released" event does the same; applying it twice is harmless.
-        if (selectedSessionIdRef.current === sessionId) applyReleasedQuestion(data.question);
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to release question");
-      }
+      // The "question-released" event does the same; applying it twice is harmless.
+      if (selectedSessionIdRef.current === sessionId) applyReleasedQuestion(data.question);
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to release question"), "error");
     }
   };
 
   const handleSubmitAnswer = async (text: string) => {
     try {
       if (!question || !user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/question/answers`, {
+      const data = await api<{ answer: AnswerItem }>("/question/answers", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          questionId: question._id,
-          answerText: text,
-        }),
+        body: { questionId: question._id, answerText: text },
       });
-      if (res.ok) {
-        const data = await res.json();
-        setUserAnswer(data.answer);
-        // A refresh already in flight would show the form again; follow it up.
-        if (detailsInFlightRef.current > 0) scheduleRefresh(true);
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to submit answer");
-      }
+      setUserAnswer(data.answer);
+      // A refresh already in flight would show the form again; follow it up.
+      if (detailsInFlightRef.current > 0) scheduleRefresh(true);
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to submit answer"), "error");
     }
   };
 
   const handleGradeAnswer = async (answerId: string, isCorrect: boolean, points: number) => {
     try {
       if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/admin/answers/${answerId}/grade`, {
+      const { answer } = await api<{ answer: SubmissionItem }>(`/admin/answers/${answerId}/grade`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ isCorrect, points }),
+        body: { isCorrect, points },
       });
-      if (res.ok) {
-        // Show the grade right away; the "answer-graded" event refreshes the rest.
-        const { answer } = (await res.json()) as { answer: SubmissionItem };
-        const replace = (list: SubmissionItem[]) =>
-          list.map((s) => (s._id === answer._id ? { ...s, ...answer } : s));
-        setSubmissions(replace);
-        setSessionAnswers(replace);
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to grade answer");
-      }
+      // Show the grade right away; the "answer-graded" event refreshes the rest.
+      const replace = (list: SubmissionItem[]) =>
+        list.map((s) => (s._id === answer._id ? { ...s, ...answer } : s));
+      setSubmissions(replace);
+      setSessionAnswers(replace);
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to grade answer"), "error");
     }
   };
 
@@ -538,23 +465,13 @@ export default function QuizArena() {
     if (!isConfirmed) return;
     try {
       if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/sessions/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        // fetchSessions then selects the next session to show.
-        if (selectedSessionIdRef.current === id) selectSession(null);
-        await fetchSessions();
-        addToast("Session deleted successfully.", "success");
-      } else {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to delete session");
-      }
+      await api(`/sessions/${id}`, { method: "DELETE" });
+      // fetchSessions then selects the next session to show.
+      if (selectedSessionIdRef.current === id) selectSession(null);
+      await fetchSessions();
+      addToast("Session deleted successfully.", "success");
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message, "error");
+      addToast(errorMessage(err, "Failed to delete session"), "error");
     }
   };
 

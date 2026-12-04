@@ -5,8 +5,7 @@ import JAQPL from "../components/Quiz/JAQPL";
 import YearlyQuizResults from "../components/Quiz/YearlyQuizResults";
 import ProfileLoader from "../components/Profile/ProfileLoader";
 import AskSignIn from "../components/Auth/AskSignIn";
-import TodaysSpecial from "../components/Special/TodaysSpecial";
-import UpcomingEvent from "../components/Special/UpcomingEvent";
+import HomeBanner from "../components/Special/HomeBanner";
 import TestYourKnowledge from "../components/Quiz/TestYourKnowledge";
 import Footer from "../components/Footer/Footer";
 
@@ -26,8 +25,8 @@ const Home = () => {
       <Navbar user={user} />
       <div className="flex-1">
         <div className="max-w-7xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
-          <TodaysSpecial />
-          <UpcomingEvent />
+          <HomeBanner kind="special" />
+          <HomeBanner kind="upcoming" />
         </div>
         <News />
         <TestYourKnowledge />

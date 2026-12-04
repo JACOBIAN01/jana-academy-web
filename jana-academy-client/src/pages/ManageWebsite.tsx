@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../Auth/AuthProvider";
 import Navbar from "../components/Navbar/Navbar";
 import AskSignIn from "../components/Auth/AskSignIn";
 import ProfileLoader from "../components/Profile/ProfileLoader";
-import { auth } from "../Auth/auth";
 import { useUI } from "../context/UIContext";
+import { api, errorMessage } from "../utils/api";
 import {
   Users,
   HelpCircle,
@@ -30,16 +31,6 @@ type DashboardStats = {
   totalFeedback: number;
 };
 
-type UserItem = {
-  _id: string;
-  name: string;
-  email: string;
-  role: "Super_Admin" | "Admin" | "Quiz_Master" | "User";
-  status: "Active" | "Banned";
-  photoURL?: string;
-  points?: number;
-};
-
 type AnswerItem = {
   _id: string;
   answerText: string;
@@ -52,17 +43,6 @@ type AnswerItem = {
     email: string;
     photoURL?: string;
     points: number;
-  };
-};
-
-type FeedbackItem = {
-  _id: string;
-  feedbackText: string;
-  createdAt: string;
-  userId: {
-    name: string;
-    email: string;
-    photoURL?: string;
   };
 };
 
@@ -88,178 +68,50 @@ export default function ManageWebsite() {
   const { addToast, confirm } = useUI();
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [users, setUsers] = useState<UserItem[]>([]);
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
-  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
 
   // Quiz Results States
   const [yearlyResults, setYearlyResults] = useState<YearlyResultItem[]>([]);
   const [jaqplResults, setJaqplResults] = useState<JaqplResultItem[]>([]);
 
-  // User directory search & filter state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-
-  const API_URL = import.meta.env.VITE_API_URL;
   const isAuthorized = role === "Admin" || role === "Super_Admin";
 
   // --- API Fetch Functions ---
 
-  const fetchStats = async (token: string) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/admin/stats`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) setStats(await res.json());
-    } catch (err) {
-      console.error("Failed to load dashboard stats:", err);
-    }
-  };
+  const loadStats = useCallback(() => {
+    api<DashboardStats>("/admin/stats")
+      .then(setStats)
+      .catch((err) => console.error("Failed to load dashboard stats:", err));
+  }, []);
 
-  const fetchUsers = async (token: string) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/admin/users`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) setUsers(await res.json());
-    } catch (err) {
-      console.error("Failed to load users:", err);
-    }
-  };
+  const loadAnswers = useCallback(() => {
+    api<AnswerItem[]>("/admin/questions/answers")
+      .then(setAnswers)
+      .catch((err) => console.error("Failed to load quiz answers:", err));
+  }, []);
 
-  const fetchAnswers = async (token: string) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/admin/questions/answers`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) setAnswers(await res.json());
-    } catch (err) {
-      console.error("Failed to load quiz answers:", err);
-    }
-  };
+  const loadYearlyResults = useCallback(() => {
+    api<YearlyResultItem[]>("/results/yearly")
+      .then(setYearlyResults)
+      .catch((err) => console.error("Failed to load yearly results:", err));
+  }, []);
 
-  const fetchFeedbacks = async (token: string) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/admin/feedback`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) setFeedbacks(await res.json());
-    } catch (err) {
-      console.error("Failed to load feedback log:", err);
-    }
-  };
+  const loadJaqplResults = useCallback(() => {
+    api<JaqplResultItem[]>("/results/jaqpl")
+      .then(setJaqplResults)
+      .catch((err) => console.error("Failed to load JAQPL results:", err));
+  }, []);
 
-  const fetchYearlyResults = async (token: string) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/results/yearly`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) setYearlyResults(await res.json());
-    } catch (err) {
-      console.error("Failed to load yearly results:", err);
-    }
-  };
-
-  const fetchJaqplResults = async (token: string) => {
-    try {
-      const res = await fetch(`${API_URL}/api/v1/results/jaqpl`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) setJaqplResults(await res.json());
-    } catch (err) {
-      console.error("Failed to load JAQPL results:", err);
-    }
-  };
-
-  const loadTabData = async () => {
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      fetchStats(token);
-      if (activeTab === "users") fetchUsers(token);
-      if (activeTab === "quiz") fetchAnswers(token);
-      if (activeTab === "feedback") fetchFeedbacks(token);
-      if (activeTab === "results") {
-        fetchYearlyResults(token);
-        fetchJaqplResults(token);
-      }
-    } catch (err) {
-      console.error("Failed to load current tab data:", err);
-    }
-  };
-
+  // The users and feedback tabs load their own pages.
   useEffect(() => {
-    if (isAuthorized) {
-      loadTabData();
+    if (!isAuthorized) return;
+    loadStats();
+    if (activeTab === "quiz") loadAnswers();
+    if (activeTab === "results") {
+      loadYearlyResults();
+      loadJaqplResults();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, API_URL, isAuthorized]);
-
-  // --- Administrative User Mutation Handlers ---
-
-  const handleRoleChange = async (userId: string, newRole: string) => {
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/admin/users/${userId}/role`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ role: newRole }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to update role");
-      }
-
-      addToast("User role updated successfully", "success");
-      fetchUsers(token);
-      fetchStats(token);
-    } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to update user role", "error");
-    }
-  };
-
-  const handleStatusChange = async (userId: string, newStatus: string) => {
-    try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const res = await fetch(
-        `${API_URL}/api/v1/admin/users/${userId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ status: newStatus }),
-        }
-      );
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to update user status");
-      }
-
-      addToast(`User is now marked as ${newStatus}`, "success");
-      fetchUsers(token);
-      fetchStats(token);
-    } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to change user status", "error");
-    }
-  };
+  }, [activeTab, isAuthorized, loadStats, loadAnswers, loadYearlyResults, loadJaqplResults]);
 
   // --- Quiz Answer Grading Handler ---
 
@@ -269,29 +121,15 @@ export default function ManageWebsite() {
     points: number
   ) => {
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-      const res = await fetch(
-        `${API_URL}/api/v1/admin/answers/${answerId}/grade`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ isCorrect, points }),
-        }
-      );
-
-      if (!res.ok) throw new Error("Failed to submit grading decision");
-
+      await api(`/admin/answers/${answerId}/grade`, {
+        method: "PATCH",
+        body: { isCorrect, points },
+      });
       addToast(`Answer marked as ${isCorrect ? "Correct" : "Incorrect"}`, "success");
-      fetchAnswers(token);
+      loadAnswers();
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to grade answer", "error");
-      throw error;
+      addToast(errorMessage(err, "Failed to grade answer"), "error");
+      throw err;
     }
   };
 
@@ -302,35 +140,15 @@ export default function ManageWebsite() {
     id?: string
   ) => {
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const method = id ? "PATCH" : "POST";
-      const url = id
-        ? `${API_URL}/api/v1/results/yearly/${id}`
-        : `${API_URL}/api/v1/results/yearly`;
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
+      await api(id ? `/results/yearly/${id}` : "/results/yearly", {
+        method: id ? "PATCH" : "POST",
+        body: form,
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to save yearly result");
-      }
-
       addToast("Yearly result saved successfully", "success");
-      fetchYearlyResults(token);
+      loadYearlyResults();
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Error saving yearly result", "error");
-      throw error;
+      addToast(errorMessage(err, "Error saving yearly result"), "error");
+      throw err;
     }
   };
 
@@ -343,22 +161,11 @@ export default function ManageWebsite() {
     if (!isConfirmed) return;
 
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/results/yearly/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!res.ok) throw new Error("Failed to delete yearly result");
-
+      await api(`/results/yearly/${id}`, { method: "DELETE" });
       addToast("Yearly result deleted successfully", "success");
-      fetchYearlyResults(token);
+      loadYearlyResults();
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Error deleting yearly result", "error");
+      addToast(errorMessage(err, "Error deleting yearly result"), "error");
     }
   };
 
@@ -367,35 +174,15 @@ export default function ManageWebsite() {
     id?: string
   ) => {
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const method = id ? "PATCH" : "POST";
-      const url = id
-        ? `${API_URL}/api/v1/results/jaqpl/${id}`
-        : `${API_URL}/api/v1/results/jaqpl`;
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
+      await api(id ? `/results/jaqpl/${id}` : "/results/jaqpl", {
+        method: id ? "PATCH" : "POST",
+        body: form,
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to save JAQPL result");
-      }
-
       addToast("JAQPL result saved successfully", "success");
-      fetchJaqplResults(token);
+      loadJaqplResults();
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Error saving JAQPL result", "error");
-      throw error;
+      addToast(errorMessage(err, "Error saving JAQPL result"), "error");
+      throw err;
     }
   };
 
@@ -408,22 +195,11 @@ export default function ManageWebsite() {
     if (!isConfirmed) return;
 
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) return;
-      const token = await currentUser.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/results/jaqpl/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (!res.ok) throw new Error("Failed to delete JAQPL result");
-
+      await api(`/results/jaqpl/${id}`, { method: "DELETE" });
       addToast("JAQPL result deleted successfully", "success");
-      fetchJaqplResults(token);
+      loadJaqplResults();
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Error deleting JAQPL result", "error");
+      addToast(errorMessage(err, "Error deleting JAQPL result"), "error");
     }
   };
 
@@ -452,12 +228,12 @@ export default function ManageWebsite() {
               This panel is only accessible to authenticated Administrators or Super Admins.
             </p>
           </div>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-block bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition shadow-md"
           >
             Go Back Home
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -512,17 +288,9 @@ export default function ManageWebsite() {
 
         {activeTab === "users" && (
           <UsersTab
-            users={users}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            roleFilter={roleFilter}
-            setRoleFilter={setRoleFilter}
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
             appUserId={appUser?._id}
             currentUserRole={role}
-            onRoleChange={handleRoleChange}
-            onStatusChange={handleStatusChange}
+            onUsersChanged={loadStats}
           />
         )}
 
@@ -544,7 +312,7 @@ export default function ManageWebsite() {
           />
         )}
 
-        {activeTab === "feedback" && <FeedbackTab feedbacks={feedbacks} />}
+        {activeTab === "feedback" && <FeedbackTab />}
 
         {activeTab === "analytics" && role === "Super_Admin" && <AnalyticsTab />}
       </main>

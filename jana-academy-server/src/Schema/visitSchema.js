@@ -20,11 +20,17 @@ const visitSchema = new mongoose.Schema(
     },
     browser: {
       type: String,
-      default: "Chrome",
+      default: "Other",
     },
+    // Browser time zone, e.g. "Asia/Kolkata". Missing when the browser
+    // did not report one.
+    timeZone: {
+      type: String,
+    },
+    // No longer recorded: older visits were all stored as "India" whatever
+    // their real location. Kept so existing documents still load.
     country: {
       type: String,
-      default: "India",
     },
   },
   { timestamps: true }
