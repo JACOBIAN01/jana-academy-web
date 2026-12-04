@@ -25,6 +25,10 @@ type GalleryPage = { items: GalleryItem[]; nextCursor: string | null };
 const PAGE_SIZE = 24;
 const NO_IMAGE: ImageChoice = { file: null, link: "" };
 
+/** Edit and delete buttons on a photo: dark enough to read over any picture. */
+const PHOTO_ACTION_CLASS =
+  "grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white shadow-md backdrop-blur-xs hover:bg-black/80 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 export default function Gallery() {
   const { user, role } = useAuth();
   const { addToast, confirm } = useUI();
@@ -238,85 +242,76 @@ export default function Gallery() {
 
           {/* Cards list */}
           {!isLoadingGallery && items.map((item) => (
-            <motion.div
+            <motion.figure
               key={item._id}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
               whileHover={{ y: -4 }}
-              className="w-full relative group/card overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xs hover:shadow-lg transition self-start"
+              className="w-full overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xs hover:shadow-lg transition self-start"
             >
-              <img
-                src={serverUrl(item.imagePath)}
-                alt={item.bio}
-                className="w-full h-auto block"
-                loading="lazy"
-              />
+              <div className="relative">
+                <img
+                  src={serverUrl(item.imagePath)}
+                  alt={item.bio}
+                  className="w-full h-auto block"
+                  loading="lazy"
+                />
 
-              {/* Hover Overlay containing details */}
-              <div className="absolute inset-0 bg-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 text-white z-10">
-                {/* Admin controls and description at top inside transparent capsule */}
-                <div className="flex justify-between items-start gap-3 w-full bg-black/65 backdrop-blur-xs rounded-2xl p-3 shadow-md border border-white/5">
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold leading-relaxed line-clamp-3">
-                      {item.bio}
-                    </p>
+                {/* Always shown: touch screens have no hover to reveal them. */}
+                {isAdmin && (
+                  <div className="absolute top-3 right-3 flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleEditClick(item)}
+                      className={PHOTO_ACTION_CLASS}
+                      title="Edit photo"
+                      aria-label="Edit photo"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteClick(item._id)}
+                      className={PHOTO_ACTION_CLASS}
+                      title="Delete photo"
+                      aria-label="Delete photo"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                  {isAdmin && (
-                    <div className="flex gap-1 shrink-0">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditClick(item);
-                        }}
-                        className="bg-white/10 hover:bg-white/20 text-white grid h-10 w-10 place-items-center rounded-full shadow-md transition cursor-pointer"
-                        title="Edit photo"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteClick(item._id);
-                        }}
-                        className="bg-white/10 hover:bg-white/20 text-white grid h-10 w-10 place-items-center rounded-full shadow-md transition cursor-pointer"
-                        title="Delete photo"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
+                )}
+              </div>
 
-                {/* Footer Metadata at bottom inside transparent capsule */}
-                <div className="flex items-center justify-between bg-black/65 backdrop-blur-xs rounded-2xl p-3 text-xs text-white/90 font-bold uppercase tracking-wider shadow-md border border-white/5">
-                  <div className="flex items-center gap-1.5">
+              <figcaption className="p-4 space-y-3">
+                <GalleryCaption text={item.bio} />
+
+                <div className="flex items-center justify-between gap-3 text-xs font-medium text-gray-500">
+                  <span className="flex items-center gap-1.5 min-w-0">
                     {item.uploadedBy?.photoURL ? (
                       <img
                         src={item.uploadedBy.photoURL}
-                        alt={item.uploadedBy.name}
-                        className="w-5 h-5 rounded-full object-cover border border-white/20"
+                        alt=""
+                        className="w-5 h-5 shrink-0 rounded-full object-cover border border-gray-200"
                       />
                     ) : (
-                      <UserRound className="w-5 h-5 p-0.5 rounded-full bg-white/10 text-white border border-white/10" />
+                      <UserRound className="w-5 h-5 shrink-0 p-0.5 rounded-full bg-gray-100 text-gray-500" />
                     )}
-                    <span className="truncate max-w-24">
-                      {item.uploadedBy?.name ?? "Jana Academy"}
-                    </span>
-                  </div>
+                    <span className="truncate">{item.uploadedBy?.name ?? "Jana Academy"}</span>
+                  </span>
 
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>
+                  <span className="flex items-center gap-1 shrink-0">
+                    <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                    <time dateTime={item.createdAt}>
                       {new Date(item.createdAt).toLocaleDateString(undefined, {
                         month: "short",
                         day: "numeric",
                       })}
-                    </span>
-                  </div>
+                    </time>
+                  </span>
                 </div>
-              </div>
-            </motion.div>
+              </figcaption>
+            </motion.figure>
           ))}
         </div>
 
@@ -412,6 +407,49 @@ export default function Gallery() {
         )}
       </AnimatePresence>
       <Footer />
+    </div>
+  );
+}
+
+/**
+ * A photo's caption, cut to three lines. When it runs longer, a button opens
+ * the rest: captions can be up to 1000 characters.
+ */
+function GalleryCaption({ text }: { text: string }) {
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isCut, setIsCut] = useState(false);
+
+  // Measured while the caption is cut, and again whenever the card's width
+  // changes (the observer also reports once as soon as it starts).
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element || isExpanded) return;
+    const observer = new ResizeObserver(() => {
+      setIsCut(element.scrollHeight > element.clientHeight + 1);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, isExpanded]);
+
+  return (
+    <div>
+      <p
+        ref={textRef}
+        className={`text-sm text-gray-800 leading-relaxed ${isExpanded ? "" : "line-clamp-3"}`}
+      >
+        {text}
+      </p>
+      {(isCut || isExpanded) && (
+        <button
+          type="button"
+          onClick={() => setIsExpanded((open) => !open)}
+          aria-expanded={isExpanded}
+          className="inline-flex min-h-10 items-center text-sm font-semibold text-rose-700 hover:text-rose-800 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+        >
+          {isExpanded ? "Show less" : "Read more"}
+        </button>
+      )}
     </div>
   );
 }
