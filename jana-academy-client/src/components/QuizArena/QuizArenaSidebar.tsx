@@ -26,7 +26,7 @@ const statusConfig = {
   Ended: {
     label: "Ended",
     icon: <CheckCircle2 className="w-3 h-3" />,
-    className: "bg-gray-100 text-gray-500 border border-gray-200",
+    className: "bg-gray-100 text-gray-600 border border-gray-200",
   },
   Started: {
     label: "Live",
@@ -62,105 +62,85 @@ export default function QuizArenaSidebar({
         </div>
       </div>
 
-      {/* Sessions Table */}
+      {/* Sessions list. Details sit under each name: the card is too narrow
+          on phones and beside the controls on desktop for separate columns. */}
       <div>
         {sessions.length === 0 ? (
           <div className="text-center py-8 text-xs text-gray-500 font-semibold">
             No quiz sessions yet.
           </div>
         ) : (
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500">Session</th>
-                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500 hidden sm:table-cell">Created By</th>
-                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500 hidden sm:table-cell">Date</th>
-                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500">Status</th>
-                {(isAdmin || role === "Super_Admin") && (
-                  <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500 text-right">Actions</th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {sessions.map((session) => {
-                const isSelected = selectedSessionId === session._id;
-                const status = statusConfig[session.status];
+          <ul className="divide-y divide-gray-100">
+            {sessions.map((session) => {
+              const isSelected = selectedSessionId === session._id;
+              const status = statusConfig[session.status];
+              const canExport = isAdmin && onExportSession;
+              const canDelete = role === "Super_Admin" && onDeleteSession;
 
-                return (
-                  <tr
-                    key={session._id}
+              return (
+                <li
+                  key={session._id}
+                  className={`flex items-center border-l-2 transition-colors ${
+                    isSelected ? "border-l-rose-500 bg-rose-50/50" : "border-l-transparent hover:bg-gray-50/70"
+                  }`}
+                >
+                  <button
+                    type="button"
                     onClick={() => onSelectSession(session._id)}
-                    className={`cursor-pointer transition-colors ${
-                      isSelected
-                        ? "bg-rose-50/50"
-                        : "hover:bg-gray-50/70"
-                    }`}
+                    aria-current={isSelected ? "true" : undefined}
+                    className="flex-1 min-w-0 self-stretch text-left px-3 py-3 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-500"
                   >
-                    {/* Session name */}
-                    <td className={`px-3 py-3 border-l-2 ${isSelected ? "border-l-rose-500" : "border-l-transparent"}`}>
-                      <span className={`text-xs font-bold block truncate max-w-[100px] ${isSelected ? "text-rose-700" : "text-gray-800"}`}>
-                        {session.name}
+                    <span className={`block text-xs font-bold wrap-break-word ${isSelected ? "text-rose-700" : "text-gray-800"}`}>
+                      {session.name}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 font-semibold">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
+                        {status.icon}
+                        {status.label}
                       </span>
-                    </td>
-
-                    {/* Creator */}
-                    <td className="px-3 py-3 hidden sm:table-cell">
-                      <span className="text-xs text-gray-500 font-semibold whitespace-nowrap">
-                        {session.createdBy?.name || "—"}
-                      </span>
-                    </td>
-
-                    {/* Date */}
-                    <td className="px-3 py-3 hidden sm:table-cell">
-                      <span className="text-xs text-gray-500 font-semibold whitespace-nowrap flex items-center gap-1">
-                        <Calendar className="w-3 h-3 shrink-0" />
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <Calendar className="w-3 h-3 shrink-0" aria-hidden="true" />
                         {new Date(session.createdAt).toLocaleDateString(undefined, {
                           month: "short",
                           day: "numeric",
                         })}
                       </span>
-                    </td>
+                      {session.createdBy?.name && (
+                        <span className="min-w-0 wrap-break-word">by {session.createdBy.name}</span>
+                      )}
+                    </span>
+                  </button>
 
-                    {/* Status badge */}
-                    <td className="px-3 py-3">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
-                        {status.icon}
-                        {status.label}
-                      </span>
-                    </td>
-
-                    {/* Actions */}
-                    {(isAdmin || role === "Super_Admin") && (
-                      <td className="px-3 py-3 text-right">
-                        <div className="flex items-center justify-end gap-0.5">
-                          {isAdmin && onExportSession && (
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); onExportSession(session); }}
-                              className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                              title="Export PDF Report"
-                            >
-                              <FileText className="w-4 h-4" />
-                            </button>
-                          )}
-                          {role === "Super_Admin" && onDeleteSession && (
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); onDeleteSession(session._id); }}
-                              className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                              title="Delete Session"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  {(canExport || canDelete) && (
+                    <div className="flex shrink-0 items-center gap-0.5 pr-2">
+                      {canExport && (
+                        <button
+                          type="button"
+                          onClick={() => onExportSession(session)}
+                          className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          title="Export PDF Report"
+                          aria-label={`Export PDF report for ${session.name}`}
+                        >
+                          <FileText className="w-4 h-4" />
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteSession(session._id)}
+                          className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          title="Delete Session"
+                          aria-label={`Delete session ${session.name}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </aside>
