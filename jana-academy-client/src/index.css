@@ -21,6 +21,12 @@
   ::placeholder {
     color: var(--color-gray-500);
   }
+
+  /* The skip link focuses the page's main area for a moment; a ring around the
+     whole page would only get in the way. */
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 @keyframes scale-in {

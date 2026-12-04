@@ -9,9 +9,9 @@ const About = () => {
   return (
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
       <Navbar user={user} />
-      <div className="flex-1">
+      <main id="main" className="flex-1">
         <AboutComponent />
-      </div>
+      </main>
       <Footer />
     </div>
   );

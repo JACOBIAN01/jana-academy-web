@@ -10,7 +10,7 @@ export default function AskSignIn() {
       <div className="min-h-screen bg-linear-to-b from-pink-50 via-white to-pink-100">
         <Navbar user={user} hideSignIn />
 
-        <main className="flex flex-col items-center justify-center px-6 py-16">
+        <main id="main" className="flex flex-col items-center justify-center px-6 py-16">
           <img
             src={logo}
             alt="Jana Academy"

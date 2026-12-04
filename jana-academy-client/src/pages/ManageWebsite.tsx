@@ -217,7 +217,7 @@ export default function ManageWebsite() {
 
   if (!isAuthorized) {
     return (
-      <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center border border-rose-100 shadow-xl space-y-6">
           <div className="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600 mx-auto">
             <Trophy className="w-8 h-8" />
@@ -235,7 +235,7 @@ export default function ManageWebsite() {
             Go Back Home
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -243,7 +243,7 @@ export default function ManageWebsite() {
     <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 pb-16">
       <Navbar user={user} />
 
-      <main className="max-w-7xl mx-auto px-4 mt-8">
+      <main id="main" className="max-w-7xl mx-auto px-4 mt-8">
         {/* Dashboard Header */}
         <div className="flex flex-col md:flex-col md:items-center md:justify-between gap-4 mb-8">
           <div className="text-left">

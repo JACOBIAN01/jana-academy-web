@@ -41,7 +41,7 @@ export default class PageErrorBoundary extends Component<Props, State> {
       : "Something went wrong while showing this page. Reloading usually fixes it.";
 
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-linear-to-b from-rose-50 via-white to-pink-50">
+      <main className="min-h-screen flex items-center justify-center p-4 bg-linear-to-b from-rose-50 via-white to-pink-50">
         <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center border border-rose-100 shadow-xl space-y-5">
           <h1 className="text-xl font-bold text-gray-900">This page didn't load</h1>
           <p className="text-sm text-gray-500">{message}</p>
@@ -59,7 +59,7 @@ export default class PageErrorBoundary extends Component<Props, State> {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 }

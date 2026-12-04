@@ -182,7 +182,7 @@ export default function Gallery() {
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
       <Navbar user={user} />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 mt-8 md:mt-12 w-full pb-10">
+      <main id="main" className="flex-1 max-w-7xl mx-auto px-4 mt-8 md:mt-12 w-full pb-10">
         {/* Page Title */}
         <div className="text-center mb-10">
           <h1 className="text-4xl font-extrabold text-gray-950 tracking-wide">

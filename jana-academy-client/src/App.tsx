@@ -12,6 +12,16 @@ const Gallery = lazy(() => import("./pages/Gallery"));
 const ManageWebsite = lazy(() => import("./pages/ManageWebsite"));
 const QuizArena = lazy(() => import("./pages/QuizArena"));
 
+// Tab titles, so browser tabs, history and screen readers can tell pages apart.
+const SITE_NAME = "Jana Academy";
+const PAGE_TITLES: Record<string, string> = {
+  "/about": "About Us",
+  "/profile": "Your Profile",
+  "/gallery": "Gallery",
+  "/manage": "Manage Website",
+  "/quiz-arena": "Quiz Arena",
+};
+
 const App = () => {
   const location = useLocation();
 
@@ -21,6 +31,11 @@ const App = () => {
 
   useEffect(() => {
     recordPageView(location.pathname);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const page = PAGE_TITLES[location.pathname.replace(/\/+$/, "")];
+    document.title = page ? `${page} – ${SITE_NAME}` : SITE_NAME;
   }, [location.pathname]);
 
   return (

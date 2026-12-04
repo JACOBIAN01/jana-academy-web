@@ -542,7 +542,7 @@ export default function QuizArena() {
         <Navbar user={user} />
       </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 flex flex-col gap-6 print:py-0 print:px-0">
+      <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 flex flex-col gap-6 print:py-0 print:px-0">
 
         {/* Universal Tab Selector Bar (Desktop & Mobile) */}
         <div className="flex justify-center bg-white/70 p-1.5 rounded-2xl shadow-xs ring-1 ring-gray-100/50 border border-rose-100/60 print:hidden">

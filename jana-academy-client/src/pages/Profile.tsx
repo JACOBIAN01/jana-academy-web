@@ -91,7 +91,7 @@ const Profile = () => {
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50 pt-1">
       <Navbar user={user} />
 
-      <main className="flex-1 w-[94%] max-w-4xl mx-auto mt-6 md:mt-10 pb-10">
+      <main id="main" className="flex-1 w-[94%] max-w-4xl mx-auto mt-6 md:mt-10 pb-10">
         <form onSubmit={handleUpdateProfile} className="space-y-6 text-left">
           <section className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-xl shadow-rose-100/70 ring-1 ring-rose-100/70">
             <div className="h-28 bg-linear-to-r from-rose-600 via-pink-400 to-amber-300 md:h-36" />
