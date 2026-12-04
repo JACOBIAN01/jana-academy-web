@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "../../utils/api";
-import { useMarqueeScroll } from "../../hooks/useMarqueeScroll";
 
 type JaqplItem = {
   _id: string;
@@ -12,10 +11,6 @@ type JaqplItem = {
 export default function JAQPL() {
   const [results, setResults] = useState<JaqplItem[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Consume our custom marquee scrolling hook!
-  // It handles all refs, updates scroll coordinates, and binds mouse/touch handlers.
-  const { containerRef, bindEvents } = useMarqueeScroll(0.8, !loading && results.length > 0);
 
   useEffect(() => {
     let ignore = false;
@@ -44,47 +39,31 @@ export default function JAQPL() {
     return null;
   }
 
-  // Duplicate items 3 times for a seamless scroll
-  const scrollItems = [...results, ...results, ...results];
+  const newestFirst = [...results].sort((a, b) => b.year - a.year);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 py-8 overflow-hidden">
-      <style>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-
+    <section className="max-w-7xl mx-auto px-4 py-8">
       {/* Heading */}
-      <div className="text-center mb-8 select-none">
-        <h1 className="text-3xl md:text-4xl font-bold text-rose-800">
+      <div className="text-center mb-8">
+        <h2 className="text-3xl md:text-4xl font-bold text-rose-800">
           🏆 Jana Academy Quiz Premier League
-        </h1>
+        </h2>
         <p className="mt-2 text-sm text-gray-500">
           Celebrating our champions through the years
         </p>
       </div>
 
-      {/* Carousel Container */}
-      <div
-        ref={containerRef}
-        {...bindEvents}
-        className="flex gap-5 flex-row overflow-x-auto scrollbar-hide cursor-grab active:cursor-grabbing py-2 select-none"
-      >
-        {scrollItems.map((item, idx) => (
-          <div
-            key={`${item._id}-${idx}`}
-            className="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {newestFirst.map((item) => (
+          <li
+            key={item._id}
+            className="overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
           >
             {/* Header */}
             <div className="bg-rose-600 py-2.5 px-4 text-center">
-              <h2 className="text-xl font-bold text-white">
+              <h3 className="text-xl font-bold text-white">
                 🏆 JAQPL {item.year}
-              </h2>
+              </h3>
             </div>
 
             {/* Champion */}
@@ -92,10 +71,9 @@ export default function JAQPL() {
               <p className="text-xs uppercase tracking-[3px] font-semibold text-rose-700">
                 Champion
               </p>
-
-              <h3 className="mt-2 text-xl font-bold text-gray-900">
+              <p className="mt-2 text-xl font-bold text-gray-900">
                 👑 {item.champion}
-              </h3>
+              </p>
             </div>
 
             {/* Runner-up */}
@@ -103,14 +81,13 @@ export default function JAQPL() {
               <p className="text-xs uppercase tracking-[3px] font-semibold text-rose-700">
                 Runner-Up
               </p>
-
-              <h3 className="mt-2 text-lg font-semibold text-gray-700">
+              <p className="mt-2 text-lg font-semibold text-gray-700">
                 🥈 {item.runner_up}
-              </h3>
+              </p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

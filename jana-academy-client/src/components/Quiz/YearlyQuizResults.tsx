@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "../../utils/api";
-import { useMarqueeScroll } from "../../hooks/useMarqueeScroll";
 
 type ResultItem = {
   _id: string;
@@ -13,10 +12,6 @@ type ResultItem = {
 export default function YearlyQuizResults() {
   const [results, setResults] = useState<ResultItem[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Consume our custom marquee scrolling hook!
-  // It handles all refs, updates scroll coordinates, and binds mouse/touch handlers.
-  const { containerRef, bindEvents } = useMarqueeScroll(0.8, !loading && results.length > 0);
 
   useEffect(() => {
     let ignore = false;
@@ -45,26 +40,15 @@ export default function YearlyQuizResults() {
     return null;
   }
 
-  // Duplicate items 3 times for a seamless scroll
-  const scrollItems = [...results, ...results, ...results];
+  const newestFirst = [...results].sort((a, b) => b.year - a.year);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 py-8 overflow-hidden">
-      <style>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-
+    <section className="max-w-7xl mx-auto px-4 py-8">
       {/* Heading */}
-      <div className="text-center mb-8 select-none">
-        <h1 className="text-3xl md:text-4xl font-bold text-rose-800">
+      <div className="text-center mb-8">
+        <p className="text-3xl md:text-4xl font-bold text-rose-800">
           🏆 Jana Academy
-        </h1>
+        </p>
         <h2 className="mt-2 text-xl md:text-2xl font-semibold text-gray-700">
           Yearly Quiz Session Final Results
         </h2>
@@ -73,16 +57,11 @@ export default function YearlyQuizResults() {
         </p>
       </div>
 
-      {/* Carousel Container */}
-      <div
-        ref={containerRef}
-        {...bindEvents}
-        className="flex gap-5 flex-row overflow-x-auto scrollbar-hide cursor-grab active:cursor-grabbing py-2 select-none"
-      >
-        {scrollItems.map((item, idx) => (
-          <div
-            key={`${item._id}-${idx}`}
-            className="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {newestFirst.map((item) => (
+          <li
+            key={item._id}
+            className="overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
           >
             {/* Year Header */}
             <div className="bg-rose-600 py-2.5 text-center">
@@ -90,7 +69,7 @@ export default function YearlyQuizResults() {
             </div>
 
             {/* 1st */}
-            <div className="bg-amber-50 px-4 py-3 border-b">
+            <div className="bg-amber-50 px-4 py-3 border-b border-amber-100">
               <p className="text-xs uppercase tracking-[3px] font-semibold text-amber-700">
                 🥇 1st Place
               </p>
@@ -100,7 +79,7 @@ export default function YearlyQuizResults() {
             </div>
 
             {/* 2nd */}
-            <div className="bg-gray-50 px-4 py-3 border-b">
+            <div className="bg-gray-50 px-4 py-3 border-b border-gray-100">
               <p className="text-xs uppercase tracking-[3px] font-semibold text-gray-500">
                 🥈 2nd Place
               </p>
@@ -118,9 +97,9 @@ export default function YearlyQuizResults() {
                 {item.third}
               </p>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

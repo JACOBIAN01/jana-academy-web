@@ -1,55 +1,54 @@
 import { useEffect, useRef, useState } from "react";
-import { useInView } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 import { Calendar, Users, Trophy, BookOpen } from "lucide-react";
 
-function Counter({ value }: { value: string }) {
+/**
+ * Counts up to `value` when scrolled into view. Screen readers always get the
+ * real value, and with "Reduce motion" on (or `animate` off) it is shown at once.
+ */
+function Counter({ value, animate = true }: { value: string; animate?: boolean }) {
   const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-50px" });
-  
+  const reduceMotion = useReducedMotion();
+
   const isPlus = value.endsWith("+");
   const numValue = parseInt(value.replace(/[^0-9]/g, ""), 10) || 0;
+  const shouldCount = animate && !reduceMotion;
 
   useEffect(() => {
-    if (!isInView) return;
-    if (numValue === 0) return;
+    if (!shouldCount || !isInView || numValue === 0) return;
 
-    const end = numValue;
     const duration = 1200; // ms
     let startTime: number | null = null;
+    let frame = 0;
 
-    const animate = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = timestamp - startTime;
-      const progressFraction = Math.min(progress / duration, 1);
-      
+    const step = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / duration, 1);
       // Ease out quad
-      const easedProgress = progressFraction * (2 - progressFraction);
-      const current = Math.floor(easedProgress * end);
-      
-      setCount(current);
-
-      if (progress < duration) {
-        requestAnimationFrame(animate);
-      } else {
-        setCount(end);
-      }
+      setCount(Math.floor(progress * (2 - progress) * numValue));
+      if (progress < 1) frame = requestAnimationFrame(step);
     };
 
-    requestAnimationFrame(animate);
-  }, [isInView, numValue]);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [shouldCount, isInView, numValue]);
 
   return (
     <span ref={ref}>
-      {count}
-      {isPlus && "+"}
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">
+        {shouldCount ? count : numValue}
+        {isPlus && "+"}
+      </span>
     </span>
   );
 }
 
 export default function StatsSection() {
   const stats = [
-    { value: "2019", label: "Founded", icon: Calendar, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
+    { value: "2019", label: "Founded", animate: false, icon: Calendar, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
     { value: "600+", label: "Members", icon: Users, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
     { value: "50+", label: "Events", icon: Trophy, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
     { value: "2", label: "Publications", icon: BookOpen, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
@@ -68,7 +67,7 @@ export default function StatsSection() {
               <Icon className="h-6 w-6 stroke-[2]" />
             </div>
             <h2 className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight">
-              <Counter value={item.value} />
+              <Counter value={item.value} animate={item.animate ?? true} />
             </h2>
             <p className="text-stone-500 font-semibold text-xs md:text-sm uppercase tracking-wider mt-2">{item.label}</p>
           </div>

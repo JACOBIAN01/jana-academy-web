@@ -71,7 +71,7 @@ export default function QuestionsArchive({
           <h2 className="text-base font-bold text-gray-900">Session Questions</h2>
         </div>
 
-        <div className="flex flex-col gap-2 overflow-y-auto max-h-[350px] md:max-h-[500px] scrollbar-hide pr-1">
+        <div className="flex flex-col gap-2 overflow-y-auto max-h-[350px] md:max-h-[500px] pr-1">
           {questions.length === 0 ? (
             <div className="text-center py-6 text-xs text-gray-500 font-semibold">
               No questions released yet.

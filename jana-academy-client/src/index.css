@@ -17,3 +17,17 @@
 }
 .animate-scale-in { animation: scale-in 0.18s ease-out both; }
 .animate-slide-in { animation: slide-in 0.22s ease-out both; }
+
+/* People who turn on "Reduce motion" in their OS get the end state at once:
+   no pulsing, pinging, sliding or hover lifts. Loading spinners keep turning,
+   since they are the only sign that something is still happening. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

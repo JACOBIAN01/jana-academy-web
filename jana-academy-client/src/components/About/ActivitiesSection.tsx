@@ -1,4 +1,3 @@
-import { useMarqueeScroll } from "../../hooks/useMarqueeScroll";
 import { Trophy, Palette, Mic2, Sparkles, BookOpen, GraduationCap, Heart, FlaskConical } from "lucide-react";
 
 export default function ActivitiesSection() {
@@ -53,10 +52,8 @@ export default function ActivitiesSection() {
     }
   ];
 
-  const { containerRef, bindEvents } = useMarqueeScroll(0.8);
-
   return (
-    <section className="py-6 overflow-hidden">
+    <section className="py-6">
       <div className="text-center mb-10">
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-100/80">
           Our Initiatives
@@ -67,37 +64,28 @@ export default function ActivitiesSection() {
         <div className="h-1 w-12 bg-rose-600 rounded-full mx-auto mt-4" />
       </div>
 
-      <div 
-        ref={containerRef}
-        {...bindEvents}
-        className="flex gap-6 overflow-x-auto whitespace-nowrap py-4 cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] select-none touch-pan-x"
-      >
-        {/* Render activities 3 times for seamless scrolling loop as required by useMarqueeScroll */}
-        {[0, 1, 2].map((loopIndex) => (
-          <div key={loopIndex} className="flex gap-6 shrink-0">
-            {activities.map((activity, actIndex) => {
-              const Icon = activity.icon;
-              return (
-                <div
-                  key={`${loopIndex}-${actIndex}`}
-                  className="w-80 shrink-0 bg-white/70 backdrop-blur-md border border-stone-200/50 rounded-2xl p-6 shadow-md shadow-stone-100/40 hover:border-rose-100/80 hover:shadow-lg hover:shadow-rose-900/5 transition-all duration-300 flex items-start gap-4 whitespace-normal"
-                >
-                  <div className={`p-3 rounded-xl border ${activity.color} shrink-0 flex items-center justify-center`}>
-                    <Icon className="h-6 w-6 stroke-[2]" />
-                  </div>
-                  <div>
-                    <h3 className="text-base md:text-lg font-bold text-stone-900 leading-snug">
-                      {activity.title}
-                    </h3>
-                    <p className="text-stone-500 text-xs md:text-sm mt-1.5 leading-relaxed font-medium">
-                      {activity.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ))}
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
+        {activities.map((activity) => {
+          const Icon = activity.icon;
+          return (
+            <div
+              key={activity.title}
+              className="bg-white/70 backdrop-blur-md border border-stone-200/50 rounded-2xl p-6 shadow-md shadow-stone-100/40 hover:border-rose-100/80 hover:shadow-lg hover:shadow-rose-900/5 transition-all duration-300 flex items-start gap-4"
+            >
+              <div className={`p-3 rounded-xl border ${activity.color} shrink-0 flex items-center justify-center`}>
+                <Icon className="h-6 w-6 stroke-[2]" />
+              </div>
+              <div>
+                <h3 className="text-base md:text-lg font-bold text-stone-900 leading-snug">
+                  {activity.title}
+                </h3>
+                <p className="text-stone-500 text-xs md:text-sm mt-1.5 leading-relaxed font-medium">
+                  {activity.desc}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
