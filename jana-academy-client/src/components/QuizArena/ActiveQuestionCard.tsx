@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { HelpCircle, Send, CheckCircle, AlertTriangle, Clock, PlayCircle, PlusCircle } from "lucide-react";
 import { formatIndianTime } from "../../utils/timeFormatter";
 import type { SessionItem } from "./QuizArenaSidebar";
@@ -37,6 +37,7 @@ export default function ActiveQuestionCard({
   onReleaseQuestion,
   onSubmitAnswer,
 }: ActiveQuestionCardProps) {
+  const fieldId = useId(); // ties each label to its field
   const [newQuestionText, setNewQuestionText] = useState("");
   const [answerText, setAnswerText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -161,13 +162,14 @@ export default function ActiveQuestionCard({
               (!isPastSession && session.status === "Started" && question.isActive) ? (
                 <form onSubmit={handleSubmitAnswer} className="space-y-4">
                   <textarea
+                    aria-label="Your answer"
                     required
                     rows={3}
                     value={answerText}
                     maxLength={2000}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder="Type your detailed response here..."
-                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-medium"
+                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400 font-medium"
                   />
                   <button
                     type="submit"
@@ -197,17 +199,18 @@ export default function ActiveQuestionCard({
             <div className="border-t border-gray-200 pt-5 mt-4">
               <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
                 <div className="space-y-2">
-                  <label className="block text-sm font-bold text-gray-700">
+                  <label htmlFor={`${fieldId}-next-question`} className="block text-sm font-bold text-gray-700">
                     Release Next Question (Archives the current active question)
                   </label>
                   <textarea
+                    id={`${fieldId}-next-question`}
                     required
                     rows={3}
                     value={newQuestionText}
                     maxLength={2000}
                     onChange={(e) => setNewQuestionText(e.target.value)}
                     placeholder="Enter the next riddle or question..."
-                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-semibold"
+                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400 font-semibold"
                   />
                 </div>
                 <button
@@ -233,17 +236,18 @@ export default function ActiveQuestionCard({
             canRelease ? (
               <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
                 <div className="space-y-2">
-                  <label className="block text-sm font-bold text-gray-700">
+                  <label htmlFor={`${fieldId}-first-question`} className="block text-sm font-bold text-gray-700">
                     Release First Question
                   </label>
                   <textarea
+                    id={`${fieldId}-first-question`}
                     required
                     rows={4}
                     value={newQuestionText}
                     maxLength={2000}
                     onChange={(e) => setNewQuestionText(e.target.value)}
                     placeholder="Enter the riddle, academic question, or brainteaser to push..."
-                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400 font-semibold"
+                    className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400 font-semibold"
                   />
                 </div>
                 <button

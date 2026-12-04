@@ -161,13 +161,14 @@ export default function TestYourKnowledge() {
               /* Submission Form */
               <form onSubmit={handleSubmitAnswer} className="space-y-4">
                 <textarea
+                  aria-label="Your answer"
                   required
                   rows={3}
                   value={answerText}
                   maxLength={2000}
                   onChange={(e) => setAnswerText(e.target.value)}
                   placeholder="Write your answer description here..."
-                  className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400"
+                  className="w-full rounded-2xl border border-gray-200 p-4 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400"
                 />
                 <button
                   type="submit"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Plus, X, Calendar, UserRound, Edit2, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar";
@@ -30,6 +30,7 @@ const PHOTO_ACTION_CLASS =
   "grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white shadow-md backdrop-blur-xs hover:bg-black/80 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export default function Gallery() {
+  const fieldId = useId(); // ties each label to its field
   const { user, role } = useAuth();
   const { addToast, confirm } = useUI();
   const [items, setItems] = useState<GalleryItem[]>([]);
@@ -360,17 +361,18 @@ export default function Gallery() {
               >
                 {/* Caption / Description */}
                 <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
+                  <label htmlFor={`${fieldId}-caption`} className="block text-sm font-semibold text-gray-700">
                     Caption / Description
                   </label>
                   <textarea
+                    id={`${fieldId}-caption`}
                     required
                     rows={3}
                     maxLength={1000}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Provide a one-line description of the event..."
-                    className="w-full rounded-2xl border border-gray-200 p-3.5 focus:border-rose-500 focus:outline-none text-sm text-gray-800 placeholder-gray-400"
+                    className="w-full rounded-2xl border border-gray-200 p-3.5 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400"
                   />
                 </div>
 

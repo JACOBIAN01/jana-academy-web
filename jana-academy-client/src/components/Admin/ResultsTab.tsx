@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 
 type YearlyResultItem = {
   _id: string;
@@ -32,6 +32,7 @@ export default function ResultsTab({
   onSaveJaqplResult,
   onDeleteJaqplResult,
 }: ResultsTabProps) {
+  const fieldId = useId(); // ties each label to its field
   // --- Local Yearly Modal States ---
   const [isYearlyModalOpen, setIsYearlyModalOpen] = useState(false);
   const [editingYearly, setEditingYearly] = useState<YearlyResultItem | null>(null);
@@ -236,47 +237,51 @@ export default function ResultsTab({
 
             <form onSubmit={handleYearlySubmit} className="space-y-4 text-left">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">Year</label>
+                <label htmlFor={`${fieldId}-yearly-year`} className="text-xs font-bold text-gray-500">Year</label>
                 <input
+                  id={`${fieldId}-yearly-year`}
                   type="number"
                   required
                   value={yearlyForm.year}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, year: e.target.value })}
                   placeholder="e.g. 2025"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">🥇 1st Place</label>
+                <label htmlFor={`${fieldId}-yearly-first`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥇</span> 1st Place</label>
                 <input
+                  id={`${fieldId}-yearly-first`}
                   type="text"
                   required
                   value={yearlyForm.first}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, first: e.target.value })}
                   placeholder="e.g. Nandakumar"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">🥈 2nd Place</label>
+                <label htmlFor={`${fieldId}-yearly-second`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥈</span> 2nd Place</label>
                 <input
+                  id={`${fieldId}-yearly-second`}
                   type="text"
                   required
                   value={yearlyForm.second}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, second: e.target.value })}
                   placeholder="e.g. Satan's Hideout"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">🥉 3rd Place</label>
+                <label htmlFor={`${fieldId}-yearly-third`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥉</span> 3rd Place</label>
                 <input
+                  id={`${fieldId}-yearly-third`}
                   type="text"
                   required
                   value={yearlyForm.third}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, third: e.target.value })}
                   placeholder="e.g. Bongaon"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
 
@@ -310,36 +315,39 @@ export default function ResultsTab({
 
             <form onSubmit={handleJaqplSubmit} className="space-y-4 text-left">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">Year</label>
+                <label htmlFor={`${fieldId}-jaqpl-year`} className="text-xs font-bold text-gray-500">Year</label>
                 <input
+                  id={`${fieldId}-jaqpl-year`}
                   type="number"
                   required
                   value={jaqplForm.year}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, year: e.target.value })}
                   placeholder="e.g. 2026"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">👑 Champion</label>
+                <label htmlFor={`${fieldId}-jaqpl-champion`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">👑</span> Champion</label>
                 <input
+                  id={`${fieldId}-jaqpl-champion`}
                   type="text"
                   required
                   value={jaqplForm.champion}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, champion: e.target.value })}
                   placeholder="e.g. Satan's Hideout"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-500">🥈 Runner-up</label>
+                <label htmlFor={`${fieldId}-jaqpl-runner-up`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥈</span> Runner-up</label>
                 <input
+                  id={`${fieldId}-jaqpl-runner-up`}
                   type="text"
                   required
                   value={jaqplForm.runner_up}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, runner_up: e.target.value })}
                   placeholder="e.g. Night Dementors"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
                 />
               </div>
 

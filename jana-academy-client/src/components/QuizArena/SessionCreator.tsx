@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Plus, Play, Square, Activity } from "lucide-react";
 import type { SessionItem } from "./QuizArenaSidebar";
 
@@ -18,6 +18,7 @@ export default function SessionCreator({
   onEndSession,
   isQuizMasterOrAdmin,
 }: SessionCreatorProps) {
+  const fieldId = useId(); // ties each label to its field
   const [sessionName, setSessionName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   // A start or end request in flight: the buttons wait for it, so a double
@@ -91,17 +92,18 @@ export default function SessionCreator({
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1">
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+            <label htmlFor={`${fieldId}-name`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
               New Session Name
             </label>
             <input
+              id={`${fieldId}-name`}
               type="text"
               required
               value={sessionName}
               maxLength={120}
               onChange={(e) => setSessionName(e.target.value)}
               placeholder="E.g., Science Quiz - Round 1"
-              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 focus:border-rose-500 focus:outline-none text-sm text-gray-800 font-semibold"
+              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 font-semibold"
             />
           </div>
           <button
