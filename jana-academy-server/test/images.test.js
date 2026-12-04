@@ -4,7 +4,7 @@ const { mockReq, mockRes, fakeDoc, fakeQuery } = require("./support");
 const { MAX_IMAGE_BYTES, readImage, sendStoredImage } = require("../src/Utils/images");
 const Gallery = require("../src/Schema/gallerySchema");
 const Special = require("../src/Schema/specialSchema");
-const { getGalleryItems } = require("../src/Controllers/gallery_controller");
+const { getGalleryItems, updateGalleryItem } = require("../src/Controllers/gallery_controller");
 const banners = require("../src/Controllers/banner_controller");
 
 const PNG_BYTES = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
@@ -117,6 +117,23 @@ describe("gallery list", () => {
     assert.equal(res.body.nextCursor, String(rows[1]._id));
     assert.equal(res.body.items[0].imagePath, `/api/v1/gallery/${rows[0]._id}/image?v=3000`);
     assert.equal("imageUrl" in res.body.items[0], false);
+  });
+
+  it("keeps the uploader when another admin edits the caption", async (t) => {
+    const uploader = fakeDoc({ role: "Admin" });
+    const editor = fakeDoc({ role: "Super_Admin" });
+    const item = fakeDoc({ bio: "Old", imageUrl: pngDataUrl, uploadedBy: uploader._id, updatedAt: new Date(1000) });
+    t.mock.method(Gallery, "findById", async () => item);
+
+    const res = mockRes();
+    await updateGalleryItem(
+      mockReq({ params: { id: String(item._id) }, body: { bio: "New" }, mongoUser: editor }),
+      res
+    );
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(item.bio, "New");
+    assert.equal(item.uploadedBy, uploader._id);
   });
 
   it("rejects a malformed cursor", async (t) => {

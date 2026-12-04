@@ -9,6 +9,14 @@ import Footer from "../components/Footer/Footer";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage } from "../utils/api";
 
+// Role badge on the profile header: label, badge colours, dot colour.
+const ROLE_BADGES = {
+  Super_Admin: { label: "Super Admin", badge: "bg-violet-50 text-violet-700 border-violet-200", dot: "bg-violet-500" },
+  Admin: { label: "Admin", badge: "bg-sky-50 text-sky-700 border-sky-200", dot: "bg-sky-500" },
+  Quiz_Master: { label: "Quiz Master", badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
+  User: { label: "User", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "bg-emerald-500" },
+} as const;
+
 // User Profile Page
 const Profile = () => {
   const { user, appUser, role, loading, setAppUser } = useAuth();
@@ -50,6 +58,7 @@ const Profile = () => {
     return <AskSignIn />;
   }
 
+  const roleBadge = ROLE_BADGES[role ?? "User"];
   const photoUrl = user.photoURL || appUser?.photoURL || "";
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
@@ -102,28 +111,10 @@ const Profile = () => {
                     </h1>
                     <div className="mt-2 max-w-xl text-base leading-relaxed text-gray-650">
                       <span
-                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors
-    ${role === "Super_Admin"
-                          ? "bg-violet-50 text-violet-700 border-violet-200"
-                          : role === "Admin"
-                            ? "bg-sky-550 text-sky-700 border-sky-200"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        }`}
+                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${roleBadge.badge}`}
                       >
-                        <span
-                          className={`h-2 w-2 rounded-full ${role === "Super_Admin"
-                              ? "bg-violet-500"
-                              : role === "Admin"
-                                ? "bg-sky-500"
-                                : "bg-emerald-500"
-                            }`}
-                        />
-
-                        {role === "Super_Admin"
-                          ? "Super Admin"
-                          : role === "Admin"
-                            ? "Admin"
-                            : "User"}
+                        <span className={`h-2 w-2 rounded-full ${roleBadge.dot}`} />
+                        {roleBadge.label}
                       </span>
                     </div>
                   </div>

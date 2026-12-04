@@ -109,8 +109,8 @@ async function updateGalleryItem(req, res) {
     }
 
     if (image.value !== undefined) item.imageUrl = image.value;
+    // uploadedBy stays: the card credits whoever uploaded the photo.
     item.bio = bio.value;
-    item.uploadedBy = req.mongoUser._id;
     await item.save();
     await item.populate("uploadedBy", UPLOADER_FIELDS);
 

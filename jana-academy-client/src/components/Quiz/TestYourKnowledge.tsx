@@ -129,6 +129,16 @@ export default function TestYourKnowledge() {
                   </div>
                 )}
               </div>
+            ) : canReleaseQuestions ? (
+              /* Staff grade answers in Quiz Arena instead of submitting one */
+              <div className="text-center py-4">
+                <Link
+                  to="/quiz-arena"
+                  className="inline-block bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition shadow-md"
+                >
+                  Grade answers in Quiz Arena
+                </Link>
+              </div>
             ) : (
               /* Submission Form */
               <form onSubmit={handleSubmitAnswer} className="space-y-4">

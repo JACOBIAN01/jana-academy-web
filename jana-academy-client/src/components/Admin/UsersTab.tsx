@@ -31,6 +31,14 @@ type UsersTabProps = {
 
 const SEARCH_DELAY_MS = 300;
 
+const ROLE_LABELS: Record<UserItem["role"], string> = {
+  Super_Admin: "Super Admin",
+  Admin: "Admin",
+  Quiz_Master: "Quiz Master",
+  User: "User",
+};
+const ROLES = Object.keys(ROLE_LABELS) as UserItem["role"][];
+
 export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }: UsersTabProps) {
   const { addToast } = useUI();
   const [searchInput, setSearchInput] = useState("");
@@ -105,6 +113,10 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
     updateUser(userId, "role", role, "User role updated successfully");
   const onStatusChange = (userId: string, status: string) =>
     updateUser(userId, "status", status, `User is now marked as ${status}`);
+
+  // Only a Super Admin can grant Admin or Super Admin (the server checks too).
+  const canGrant = (role: UserItem["role"]) =>
+    currentUserRole === "Super_Admin" || role === "Quiz_Master" || role === "User";
 
   const users = result?.users ?? [];
   const firstShown = result && result.total > 0 ? (result.page - 1) * result.pageSize + 1 : 0;
@@ -236,17 +248,12 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                           onChange={(e) => onRoleChange(u._id, e.target.value)}
                           className="rounded-lg border border-gray-200 px-2 py-1 text-xs font-bold text-gray-700 focus:outline-none focus:border-rose-500 bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
-                          {currentUserRole === "Super_Admin" && (
-                            <>
-                              <option value="Super_Admin">Super Admin</option>
-                              <option value="Admin">Admin</option>
-                            </>
-                          )}
-                          {currentUserRole === "Admin" && u.role === "Admin" && (
-                            <option value="Admin">Admin</option>
-                          )}
-                          <option value="Quiz_Master">Quiz Master</option>
-                          <option value="User">User</option>
+                          {/* The user's current role is always listed, so the select shows it. */}
+                          {ROLES.filter((r) => canGrant(r) || r === u.role).map((r) => (
+                            <option key={r} value={r} disabled={!canGrant(r)}>
+                              {ROLE_LABELS[r]}
+                            </option>
+                          ))}
                         </select>
                       </div>
 

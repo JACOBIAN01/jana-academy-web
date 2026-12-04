@@ -24,8 +24,9 @@ interface ActiveQuestionCardProps {
   question: QuestionItem | null;
   userAnswer: AnswerItem | null;
   isQuizMasterOrAdmin: boolean;
-  onReleaseQuestion: (text: string) => Promise<void>;
-  onSubmitAnswer: (text: string) => Promise<void>;
+  /** Resolve to true once saved; the typed text is kept when they fail. */
+  onReleaseQuestion: (text: string) => Promise<boolean>;
+  onSubmitAnswer: (text: string) => Promise<boolean>;
 }
 
 export default function ActiveQuestionCard({
@@ -45,8 +46,7 @@ export default function ActiveQuestionCard({
     if (!newQuestionText.trim()) return;
     setIsSubmitting(true);
     try {
-      await onReleaseQuestion(newQuestionText.trim());
-      setNewQuestionText("");
+      if (await onReleaseQuestion(newQuestionText.trim())) setNewQuestionText("");
     } finally {
       setIsSubmitting(false);
     }
@@ -57,8 +57,7 @@ export default function ActiveQuestionCard({
     if (!answerText.trim()) return;
     setIsSubmitting(true);
     try {
-      await onSubmitAnswer(answerText.trim());
-      setAnswerText("");
+      if (await onSubmitAnswer(answerText.trim())) setAnswerText("");
     } finally {
       setIsSubmitting(false);
     }
@@ -78,6 +77,10 @@ export default function ActiveQuestionCard({
     );
   }
 
+  // Only the current session takes new questions; older ones are read-only.
+  const canRelease = isQuizMasterOrAdmin && session.isActive && session.status === "Started";
+  const isPastSession = !session.isActive;
+
   return (
     <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xl shadow-rose-50/50 flex flex-col gap-6">
       {/* Session Title Bar */}
@@ -86,7 +89,7 @@ export default function ActiveQuestionCard({
           <PlayCircle className="w-8 h-8 text-rose-600 flex-shrink-0" />
           <div>
             <span className="text-[10px] text-rose-500 font-extrabold uppercase tracking-wider bg-rose-50 border border-rose-100 px-2.5 py-0.5 rounded-full">
-              {session.status}
+              {isPastSession ? `Past session · ${session.status}` : session.status}
             </span>
             <h2 className="text-xl font-black text-gray-900 mt-1">{session.name}</h2>
           </div>
@@ -155,7 +158,7 @@ export default function ActiveQuestionCard({
           ) : (
             /* Student Input Form */
             !isQuizMasterOrAdmin && (
-              (session.status === "Started" && question.isActive) ? (
+              (!isPastSession && session.status === "Started" && question.isActive) ? (
                 <form onSubmit={handleSubmitAnswer} className="space-y-4">
                   <textarea
                     required
@@ -190,7 +193,7 @@ export default function ActiveQuestionCard({
           )}
 
           {/* Quiz Master: Release Next Question Form */}
-          {isQuizMasterOrAdmin && session.status === "Started" && (
+          {canRelease && (
             <div className="border-t border-gray-150 pt-5 mt-4">
               <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
                 <div className="space-y-2">
@@ -222,8 +225,12 @@ export default function ActiveQuestionCard({
       ) : (
         /* Empty Question Frame */
         <div className="text-center py-8">
-          {isQuizMasterOrAdmin ? (
-            session.status === "Started" ? (
+          {isPastSession || session.status === "Ended" ? (
+            <div className="py-6 text-center text-sm font-semibold text-gray-400 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
+              No questions were released in this session.
+            </div>
+          ) : isQuizMasterOrAdmin ? (
+            canRelease ? (
               <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
                 <div className="space-y-2">
                   <label className="block text-sm font-bold text-gray-700">
@@ -250,9 +257,7 @@ export default function ActiveQuestionCard({
               </form>
             ) : (
               <div className="py-6 text-center text-sm font-semibold text-gray-400 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
-                {session.status === "Ended" 
-                  ? "This session has ended. You cannot release questions." 
-                  : "You must start the session using the control panel before releasing a question."}
+                You must start the session using the control panel before releasing a question.
               </div>
             )
           ) : (

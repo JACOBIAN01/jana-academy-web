@@ -10,6 +10,8 @@ const {
 } = require("../Realtime/quizArena");
 
 const MAX_POINTS_PER_ANSWER = 100;
+// Staff release and grade questions; only students answer them.
+const QUIZ_STAFF_ROLES = ["Admin", "Super_Admin", "Quiz_Master"];
 const MAX_QUESTION_LENGTH = 2000;
 const MAX_ANSWER_LENGTH = 2000;
 
@@ -105,6 +107,10 @@ async function createQuestion(req, res) {
 
 async function submitAnswer(req, res) {
   try {
+    if (QUIZ_STAFF_ROLES.includes(req.mongoUser.role)) {
+      return res.status(403).json({ message: "Quiz staff grade answers and can't submit them" });
+    }
+
     const body = req.body || {};
     const { questionId } = body;
 

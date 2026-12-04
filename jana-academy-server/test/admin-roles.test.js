@@ -24,6 +24,29 @@ async function changeRole(actor, targetDoc, role) {
 }
 
 describe("updateUserRole", () => {
+  it("answers 400, not 500, for a request without a body", async (t) => {
+    const { actor, targetDoc } = setup(t, { actorRole: "Super_Admin", target: { role: "User" } });
+    const res = mockRes();
+    await updateUserRole(
+      mockReq({ params: { id: String(targetDoc._id) }, body: undefined, mongoUser: actor }),
+      res
+    );
+    assert.equal(res.statusCode, 400);
+  });
+
+  it("returns only the directory fields of the updated user", async (t) => {
+    const { actor, targetDoc } = setup(t, {
+      actorRole: "Super_Admin",
+      target: { role: "User", name: "Rina", email: "r@example.com", phoneNumber: "98300", dateOfBirth: "2008-01-01" },
+    });
+    const res = await changeRole(actor, targetDoc, "Quiz_Master");
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.user.role, "Quiz_Master");
+    assert.equal(res.body.user.name, "Rina");
+    assert.equal("phoneNumber" in res.body.user, false);
+    assert.equal("dateOfBirth" in res.body.user, false);
+  });
+
   it("rejects an unknown role", async (t) => {
     const { actor, targetDoc } = setup(t, { actorRole: "Super_Admin", target: { role: "User" } });
     const res = await changeRole(actor, targetDoc, "Owner");

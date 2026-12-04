@@ -40,8 +40,12 @@ export default function QuizTab({
 
   const handleAwardSubmit = async () => {
     if (!gradingId) return;
-    await onGradeAnswer(gradingId, true, awardedPoints);
-    setGradingId(null);
+    try {
+      await onGradeAnswer(gradingId, true, awardedPoints);
+      setGradingId(null);
+    } catch {
+      // The dashboard already showed the error; keep the modal open to retry.
+    }
   };
 
   const handleMarkIncorrect = async (answerId: string) => {
@@ -50,8 +54,11 @@ export default function QuizTab({
       message: "Are you sure you want to mark this answer as incorrect?",
       variant: "warning",
     });
-    if (isConfirmed) {
+    if (!isConfirmed) return;
+    try {
       await onGradeAnswer(answerId, false, 0);
+    } catch {
+      // The dashboard already showed the error.
     }
   };
 

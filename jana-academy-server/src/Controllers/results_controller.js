@@ -1,201 +1,172 @@
 const YearlyQuiz = require("../Schema/yearlyQuizSchema");
 const JAQPL = require("../Schema/jaqplSchema");
+const { readText } = require("../Utils/validate");
 
-// --- Yearly Quiz Results Controllers ---
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
+const MAX_NAME_LENGTH = 200;
 
-async function getYearlyResults(req, res) {
-  try {
-    // Historical results are seeded once with `npm run seed:results`, never
-    // here: seeding on read brought deleted results back.
-    const results = await YearlyQuiz.find().sort({ year: 1 });
-    return res.status(200).json(results);
-  } catch (error) {
-    console.error("Get Yearly Results Error:", error);
-    return res.status(500).json({ message: "Failed to fetch yearly results" });
+/**
+ * Reads a year sent as a number or a numeric string ("2024").
+ * Returns `{ value }`, `{ value: undefined }` for an optional year that was
+ * not sent, or `{ error }`.
+ */
+function readYear(value, { required }) {
+  if (value === undefined) {
+    return required ? { error: "year is required" } : { value: undefined };
   }
+  const year =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^\d{4}$/.test(value.trim())
+        ? Number(value.trim())
+        : NaN;
+  if (!Number.isInteger(year) || year < MIN_YEAR || year > MAX_YEAR) {
+    return { error: `year must be a whole number between ${MIN_YEAR} and ${MAX_YEAR}` };
+  }
+  return { value: year };
 }
 
-async function createYearlyResult(req, res) {
-  try {
-    const { year, first, second, third } = req.body;
+/**
+ * Historical results (Yearly Quiz podium, JAQPL final): one record per year.
+ * Both kinds work the same way and differ only in their name fields.
+ *
+ * @param {import("mongoose").Model<any>} Model
+ * @param {{ label: string, noun: string, fields: Record<string, string> }} options
+ *   `label` starts messages ("Yearly result created"), `noun` is used inside
+ *   them ("Failed to create yearly result"); `fields` maps each name field to
+ *   how messages call it.
+ */
+function createResultsController(Model, { label, noun, fields }) {
+  /**
+   * Validates a create (every field required) or a partial update (only the
+   * fields sent, none of them empty). Returns `{ values }` or `{ error }`.
+   */
+  function readResult(body, { partial }) {
+    const values = {};
+    const year = readYear(body.year, { required: !partial });
+    if (year.error) return { error: year.error };
+    if (year.value !== undefined) values.year = year.value;
 
-    if (!year || !first || !second || !third) {
-      return res.status(400).json({ message: "All fields are required" });
+    for (const [field, name] of Object.entries(fields)) {
+      const text = readText(body[field], {
+        field: name,
+        max: MAX_NAME_LENGTH,
+        required: !partial || body[field] !== undefined,
+      });
+      if (text.error) return { error: text.error };
+      if (text.value !== undefined) values[field] = text.value;
     }
-
-    // Check duplicate year
-    const existing = await YearlyQuiz.findOne({ year });
-    if (existing) {
-      return res.status(400).json({ message: `Result for year ${year} already exists` });
-    }
-
-    const newResult = await YearlyQuiz.create({
-      year: Number(year),
-      first,
-      second,
-      third,
-      uploadedBy: req.mongoUser._id,
-    });
-
-    return res.status(201).json({
-      message: "Yearly result created successfully",
-      result: newResult,
-    });
-  } catch (error) {
-    console.error("Create Yearly Result Error:", error);
-    return res.status(500).json({ message: "Failed to create yearly result" });
+    return { values };
   }
-}
 
-async function updateYearlyResult(req, res) {
-  try {
-    const { id } = req.params;
-    const { year, first, second, third } = req.body;
+  const duplicateYear = (res, year) =>
+    res.status(400).json({ message: `Result for year ${year} already exists` });
 
-    const result = await YearlyQuiz.findById(id);
-    if (!result) {
-      return res.status(404).json({ message: "Yearly result record not found" });
+  async function list(req, res) {
+    try {
+      // Historical results are seeded once with `npm run seed:results`, never
+      // here: seeding on read brought deleted results back.
+      const results = await Model.find().sort({ year: 1 });
+      return res.status(200).json(results);
+    } catch (error) {
+      console.error(`Get ${label}s Error:`, error);
+      return res.status(500).json({ message: `Failed to fetch ${noun}s` });
     }
+  }
 
-    if (year !== undefined) {
-      // check duplicate year
-      if (Number(year) !== result.year) {
-        const existing = await YearlyQuiz.findOne({ year });
-        if (existing) {
-          return res.status(400).json({ message: `Result for year ${year} already exists` });
+  async function create(req, res) {
+    try {
+      const result = readResult(req.body || {}, { partial: false });
+      if (result.error) {
+        return res.status(400).json({ message: result.error });
+      }
+      const { values } = result;
+
+      if (await Model.exists({ year: values.year })) {
+        return duplicateYear(res, values.year);
+      }
+
+      const created = await Model.create({ ...values, uploadedBy: req.mongoUser._id });
+      return res.status(201).json({
+        message: `${label} created successfully`,
+        result: created,
+      });
+    } catch (error) {
+      // Lost a race with another create for the same year (unique index).
+      if (error.code === 11000) return duplicateYear(res, (req.body || {}).year);
+      console.error(`Create ${label} Error:`, error);
+      return res.status(500).json({ message: `Failed to create ${noun}` });
+    }
+  }
+
+  async function update(req, res) {
+    try {
+      const parsed = readResult(req.body || {}, { partial: true });
+      if (parsed.error) {
+        return res.status(400).json({ message: parsed.error });
+      }
+      const { values } = parsed;
+
+      const record = await Model.findById(req.params.id);
+      if (!record) {
+        return res.status(404).json({ message: `${label} record not found` });
+      }
+
+      if (values.year !== undefined && values.year !== record.year) {
+        if (await Model.exists({ year: values.year })) {
+          return duplicateYear(res, values.year);
         }
       }
-      result.year = Number(year);
+
+      Object.assign(record, values);
+      await record.save();
+
+      return res.status(200).json({
+        message: `${label} updated successfully`,
+        result: record,
+      });
+    } catch (error) {
+      if (error.code === 11000) return duplicateYear(res, (req.body || {}).year);
+      console.error(`Update ${label} Error:`, error);
+      return res.status(500).json({ message: `Failed to update ${noun}` });
     }
-    if (first !== undefined) result.first = first;
-    if (second !== undefined) result.second = second;
-    if (third !== undefined) result.third = third;
-
-    await result.save();
-
-    return res.status(200).json({
-      message: "Yearly result updated successfully",
-      result,
-    });
-  } catch (error) {
-    console.error("Update Yearly Result Error:", error);
-    return res.status(500).json({ message: "Failed to update yearly result" });
   }
-}
 
-async function deleteYearlyResult(req, res) {
-  try {
-    const { id } = req.params;
-    const deleted = await YearlyQuiz.findByIdAndDelete(id);
-    if (!deleted) {
-      return res.status(404).json({ message: "Yearly result record not found" });
-    }
-    return res.status(200).json({ message: "Yearly result deleted successfully" });
-  } catch (error) {
-    console.error("Delete Yearly Result Error:", error);
-    return res.status(500).json({ message: "Failed to delete yearly result" });
-  }
-}
-
-// --- JAQPL Results Controllers ---
-
-async function getJaqplResults(req, res) {
-  try {
-    const results = await JAQPL.find().sort({ year: 1 });
-    return res.status(200).json(results);
-  } catch (error) {
-    console.error("Get JAQPL Results Error:", error);
-    return res.status(500).json({ message: "Failed to fetch JAQPL results" });
-  }
-}
-
-async function createJaqplResult(req, res) {
-  try {
-    const { year, champion, runner_up } = req.body;
-
-    if (!year || !champion || !runner_up) {
-      return res.status(400).json({ message: "All fields are required" });
-    }
-
-    // Check duplicate year
-    const existing = await JAQPL.findOne({ year });
-    if (existing) {
-      return res.status(400).json({ message: `Result for year ${year} already exists` });
-    }
-
-    const newResult = await JAQPL.create({
-      year: Number(year),
-      champion,
-      runner_up,
-      uploadedBy: req.mongoUser._id,
-    });
-
-    return res.status(201).json({
-      message: "JAQPL result created successfully",
-      result: newResult,
-    });
-  } catch (error) {
-    console.error("Create JAQPL Result Error:", error);
-    return res.status(500).json({ message: "Failed to create JAQPL result" });
-  }
-}
-
-async function updateJaqplResult(req, res) {
-  try {
-    const { id } = req.params;
-    const { year, champion, runner_up } = req.body;
-
-    const result = await JAQPL.findById(id);
-    if (!result) {
-      return res.status(404).json({ message: "JAQPL result record not found" });
-    }
-
-    if (year !== undefined) {
-      // check duplicate year
-      if (Number(year) !== result.year) {
-        const existing = await JAQPL.findOne({ year });
-        if (existing) {
-          return res.status(400).json({ message: `Result for year ${year} already exists` });
-        }
+  async function remove(req, res) {
+    try {
+      const deleted = await Model.findByIdAndDelete(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ message: `${label} record not found` });
       }
-      result.year = Number(year);
+      return res.status(200).json({ message: `${label} deleted successfully` });
+    } catch (error) {
+      console.error(`Delete ${label} Error:`, error);
+      return res.status(500).json({ message: `Failed to delete ${noun}` });
     }
-    if (champion !== undefined) result.champion = champion;
-    if (runner_up !== undefined) result.runner_up = runner_up;
-
-    await result.save();
-
-    return res.status(200).json({
-      message: "JAQPL result updated successfully",
-      result,
-    });
-  } catch (error) {
-    console.error("Update JAQPL Result Error:", error);
-    return res.status(500).json({ message: "Failed to update JAQPL result" });
   }
+
+  return { list, create, update, remove };
 }
 
-async function deleteJaqplResult(req, res) {
-  try {
-    const { id } = req.params;
-    const deleted = await JAQPL.findByIdAndDelete(id);
-    if (!deleted) {
-      return res.status(404).json({ message: "JAQPL result record not found" });
-    }
-    return res.status(200).json({ message: "JAQPL result deleted successfully" });
-  } catch (error) {
-    console.error("Delete JAQPL Result Error:", error);
-    return res.status(500).json({ message: "Failed to delete JAQPL result" });
-  }
-}
+const yearly = createResultsController(YearlyQuiz, {
+  label: "Yearly result",
+  noun: "yearly result",
+  fields: { first: "1st place", second: "2nd place", third: "3rd place" },
+});
+const jaqpl = createResultsController(JAQPL, {
+  label: "JAQPL result",
+  noun: "JAQPL result",
+  fields: { champion: "Champion", runner_up: "Runner-up" },
+});
 
 module.exports = {
-  getYearlyResults,
-  createYearlyResult,
-  updateYearlyResult,
-  deleteYearlyResult,
-  getJaqplResults,
-  createJaqplResult,
-  updateJaqplResult,
-  deleteJaqplResult,
+  getYearlyResults: yearly.list,
+  createYearlyResult: yearly.create,
+  updateYearlyResult: yearly.update,
+  deleteYearlyResult: yearly.remove,
+  getJaqplResults: jaqpl.list,
+  createJaqplResult: jaqpl.create,
+  updateJaqplResult: jaqpl.update,
+  deleteJaqplResult: jaqpl.remove,
 };

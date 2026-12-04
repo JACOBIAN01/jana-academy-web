@@ -5,10 +5,12 @@ const { isValidObjectId, readText } = require("../Utils/validate");
 const { broadcastQuizEvent } = require("../Realtime/quizArena");
 
 const MAX_SESSION_NAME_LENGTH = 120;
+// Every signed-in user sees sessions; they only need to know who ran one.
+const CREATOR_FIELDS = "name";
 
 async function getActiveSession(req, res) {
   try {
-    const session = await Session.findOne({ isActive: true }).populate("createdBy", "name email");
+    const session = await Session.findOne({ isActive: true }).populate("createdBy", CREATOR_FIELDS);
     if (!session) {
       return res.status(200).json({ session: null, question: null, userAnswer: null });
     }
@@ -138,7 +140,7 @@ async function endSession(req, res) {
 async function getAllSessions(req, res) {
   try {
     const sessions = await Session.find()
-      .populate("createdBy", "name email")
+      .populate("createdBy", CREATOR_FIELDS)
       .sort({ createdAt: -1 });
     return res.status(200).json(sessions);
   } catch (error) {
@@ -150,7 +152,7 @@ async function getAllSessions(req, res) {
 async function getSessionDetails(req, res) {
   try {
     const { id } = req.params;
-    const session = await Session.findById(id).populate("createdBy", "name email");
+    const session = await Session.findById(id).populate("createdBy", CREATOR_FIELDS);
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
     }
