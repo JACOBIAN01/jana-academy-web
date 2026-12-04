@@ -66,9 +66,10 @@ export default function StatsSection() {
             <div className={`p-3 rounded-xl border ${item.color} mb-4 flex items-center justify-center`}>
               <Icon className="h-6 w-6 stroke-[2]" />
             </div>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight">
+            {/* Figures, not headings: they'd clutter the page outline. */}
+            <p className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight">
               <Counter value={item.value} animate={item.animate ?? true} />
-            </h2>
+            </p>
             <p className="text-stone-500 font-semibold text-xs md:text-sm uppercase tracking-wider mt-2">{item.label}</p>
           </div>
         );

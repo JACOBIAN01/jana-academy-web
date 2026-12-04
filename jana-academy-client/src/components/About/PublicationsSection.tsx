@@ -48,7 +48,9 @@ export default function PublicationsSection() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-all duration-300 shadow-lg shadow-rose-950/10 hover:shadow-rose-950/20 text-sm"
               >
-                Read Magazine &rarr;
+                Read Magazine
+                <span className="sr-only">: Jnaner Sikha (PDF, opens in a new tab)</span>
+                <span aria-hidden="true" className="ml-1">&rarr;</span>
               </a>
             </div>
           </div>
@@ -84,7 +86,9 @@ export default function PublicationsSection() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-all duration-300 shadow-lg shadow-rose-950/10 hover:shadow-rose-950/20 text-sm"
               >
-                Read Magazine &rarr;
+                Read Magazine
+                <span className="sr-only">: Prothom Aalo (PDF, opens in a new tab)</span>
+                <span aria-hidden="true" className="ml-1">&rarr;</span>
               </a>
             </div>
           </div>
