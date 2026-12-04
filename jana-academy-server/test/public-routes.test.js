@@ -11,7 +11,7 @@ require.cache[redisPath] = {
   exports: { client: { isReady: false }, connectRedis: async () => {} },
 };
 const router = require("../src/Routes/routes");
-const { verifyFirebaseToken } = require("../src/Middleware/auth");
+const { verifyFirebaseToken, identifyUser } = require("../src/Middleware/auth");
 
 /** The middleware and handler functions registered for one method and path. */
 function handlersFor(method, path) {
@@ -28,6 +28,12 @@ describe("public pages", () => {
   for (const path of PUBLIC_READS) {
     it(`GET ${path} needs no sign-in`, () => {
       assert.ok(!handlersFor("get", path).includes(verifyFirebaseToken));
+    });
+  }
+
+  for (const path of ["/special", "/upcoming"]) {
+    it(`GET ${path} checks for an admin, to tell them who edited it`, () => {
+      assert.ok(handlersFor("get", path).includes(identifyUser));
     });
   }
 

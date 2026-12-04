@@ -3,6 +3,7 @@ const { getAllNews } = require("../Controllers/news_controller");
 const { getCurrentUser, syncUser, updateProfile } = require("../Controllers/role_controller");
 const {
   verifyFirebaseToken,
+  identifyUser,
   authorizeRoles,
   requireDbUser,
 } = require("../Middleware/auth");
@@ -127,7 +128,8 @@ router.delete(
 );
 
 // Special Day Banner
-router.get("/special", publicReadLimiter, banners.special.getBanner);
+// identifyUser: admins also get who last edited the banner.
+router.get("/special", publicReadLimiter, identifyUser, banners.special.getBanner);
 router.post(
   "/special",
   verifyFirebaseToken,
@@ -143,7 +145,7 @@ router.delete(
 );
 
 // Upcoming Event Banner
-router.get("/upcoming", publicReadLimiter, banners.upcoming.getBanner);
+router.get("/upcoming", publicReadLimiter, identifyUser, banners.upcoming.getBanner);
 router.post(
   "/upcoming",
   verifyFirebaseToken,

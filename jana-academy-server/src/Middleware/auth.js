@@ -40,6 +40,36 @@ async function verifyFirebaseToken(req, res, next) {
 }
 
 /**
+ * For public routes that show admins a little more. With a valid token it
+ * loads `req.user` and `req.mongoUser` like verifyFirebaseToken; with no
+ * token, a bad or expired one, or a banned account, the request goes on as a
+ * visitor's. It never turns a request away.
+ */
+async function identifyUser(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return next();
+
+  let verified;
+  try {
+    verified = await verifyFirebaseIdToken(authHeader.split(" ")[1]);
+  } catch {
+    return next();
+  }
+
+  try {
+    const user = await User.findOne({ firebaseUid: verified.sub });
+    if (user && user.status !== "Banned") {
+      req.user = verified;
+      req.mongoUser = user;
+    }
+  } catch (error) {
+    // The public content can still be served without knowing who asked.
+    console.warn("Could not load the signed-in user:", error.message);
+  }
+  next();
+}
+
+/**
  * Requires that the authenticated Firebase user also has a database record
  * (created by POST /users/sync). Use on routes that read `req.mongoUser`.
  */
@@ -66,6 +96,7 @@ function authorizeRoles(...roles) {
 
 module.exports = {
   verifyFirebaseToken,
+  identifyUser,
   requireDbUser,
   authorizeRoles,
 };

@@ -85,7 +85,8 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
 
   useEffect(() => {
     let ignore = false;
-    api<Banner>(config.path, { auth: false })
+    // Public, but admins send their token to also get who last edited it.
+    api<Banner>(config.path, { auth: isAdmin })
       .then((data) => {
         if (!ignore) setBanner(data);
       })
@@ -99,7 +100,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
     return () => {
       ignore = true;
     };
-  }, [config]);
+  }, [config, isAdmin]);
 
   const openEditor = () => {
     setText(banner?.text ?? "");
@@ -213,7 +214,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
           <p className="text-gray-800 text-base md:text-lg font-semibold leading-relaxed">
             {displayText}
           </p>
-          {/* Who last edited it is for the admins, not visitors. */}
+          {/* The server sends who last edited it to admins only. */}
           {isAdmin && banner?.updatedBy && (
             <p className="text-xs text-gray-500 mt-2 font-medium">
               Updated by admin: {banner.updatedBy.name}
