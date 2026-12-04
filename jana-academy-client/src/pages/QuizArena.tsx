@@ -89,6 +89,16 @@ export default function QuizArena() {
   const lastReleasedIdRef = useRef<string | null>(null);
   // Viewers follow the live session until they pick an older one themselves.
   const followLiveRef = useRef(true);
+  // Picking a session or question switches to the workspace tab, which removes
+  // the button just pressed; focus then goes to the workspace's heading.
+  const workspaceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusWorkspaceRef = useRef(false);
+
+  useEffect(() => {
+    if (activeTab !== "workspace" || !focusWorkspaceRef.current) return;
+    focusWorkspaceRef.current = false;
+    workspaceHeadingRef.current?.focus();
+  }, [activeTab]);
 
   // Clock tick in IST
   useEffect(() => {
@@ -124,6 +134,11 @@ export default function QuizArena() {
   const selectQuestion = (id: string | null) => {
     selectedQuestionIdRef.current = id;
     setSelectedQuestionId(id);
+  };
+
+  const openWorkspace = () => {
+    focusWorkspaceRef.current = true;
+    setActiveTab("workspace");
   };
 
   /** A session picked by hand: stay on it unless it is the live one. */
@@ -568,7 +583,7 @@ export default function QuizArena() {
                     selectedSessionId={selectedSessionId}
                     onSelectSession={(id) => {
                       pickSession(id);
-                      setActiveTab("workspace"); // Auto switch to workspace
+                      openWorkspace();
                     }}
                     onDeleteSession={handleDeleteSession}
                     onExportSession={handleExportSession}
@@ -591,6 +606,9 @@ export default function QuizArena() {
 
           {activeTab === "workspace" && (
             <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+              <h2 ref={workspaceHeadingRef} tabIndex={-1} className="sr-only">
+                Live Workspace
+              </h2>
               {/* IST Clock Badge — top-right corner of workspace */}
               <div className="flex justify-end">
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-rose-600 text-white rounded-xl shadow-md font-bold text-xs tracking-wide">
@@ -655,7 +673,7 @@ export default function QuizArena() {
                 setFilter={setFilter}
                 onSelectQuestion={(id) => {
                   selectQuestion(id);
-                  setActiveTab("workspace"); // Auto switch to workspace to view selected
+                  openWorkspace();
                 }}
               />
             </div>
