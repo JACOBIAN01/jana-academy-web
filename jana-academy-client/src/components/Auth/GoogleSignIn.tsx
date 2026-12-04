@@ -1,7 +1,8 @@
 import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../../Auth/auth";
 
-export default function GoogleSignIn() {
+/** `compact` is the small pill used in the navbar, footer and Home cards. */
+export default function GoogleSignIn({ compact = false }: { compact?: boolean }) {
   const provider = new GoogleAuthProvider();
   const handleGoogleSignIn = async () => {
     try {
@@ -12,13 +13,19 @@ export default function GoogleSignIn() {
   };
   return (
     <button
+      type="button"
       onClick={handleGoogleSignIn}
-      className="flex items-center gap-3 px-5 py-3 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition cursor-pointer"
+      className={
+        compact
+          ? "inline-flex min-h-11 items-center gap-2 px-4 bg-white border border-gray-300 rounded-full shadow-sm hover:bg-gray-50 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+          : "flex items-center gap-3 px-5 py-3 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition cursor-pointer"
+      }
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 48 48"
         className="w-5 h-5"
+        aria-hidden="true"
       >
         <path
           fill="#FFC107"
@@ -38,7 +45,9 @@ export default function GoogleSignIn() {
         />
       </svg>
 
-      <span className="text-gray-700 font-medium">Sign in with Google</span>
+      <span className={compact ? "text-sm font-semibold text-gray-700 whitespace-nowrap" : "text-gray-700 font-medium"}>
+        {compact ? "Sign in" : "Sign in with Google"}
+      </span>
     </button>
   );
 }

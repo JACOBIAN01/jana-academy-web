@@ -3,22 +3,14 @@ import News from "../components/News/News";
 import { useAuth } from "../Auth/AuthProvider";
 import JAQPL from "../components/Quiz/JAQPL";
 import YearlyQuizResults from "../components/Quiz/YearlyQuizResults";
-import ProfileLoader from "../components/Profile/ProfileLoader";
-import AskSignIn from "../components/Auth/AskSignIn";
 import HomeBanner from "../components/Special/HomeBanner";
 import TestYourKnowledge from "../components/Quiz/TestYourKnowledge";
 import Footer from "../components/Footer/Footer";
 
 const Home = () => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return <ProfileLoader />;
-  }
-
-  if (!user) {
-    return <AskSignIn />;
-  }
+  // Home is public; parts that need an account (answering the live question,
+  // editing banners) check the user themselves.
+  const { user } = useAuth();
 
   return (
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">

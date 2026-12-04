@@ -15,7 +15,7 @@ export default function YearlyQuizResults() {
 
   useEffect(() => {
     let ignore = false;
-    api<ResultItem[]>("/results/yearly")
+    api<ResultItem[]>("/results/yearly", { auth: false })
       .then((data) => {
         if (!ignore) setResults(data);
       })

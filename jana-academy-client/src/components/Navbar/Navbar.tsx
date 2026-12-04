@@ -4,18 +4,21 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import { useAuth } from "../../Auth/AuthProvider";
+import GoogleSignIn from "../Auth/GoogleSignIn";
 
 type NavbarProps = {
   user?: {
     displayName: string | null;
     photoURL: string | null;
   } | null;
+  /** The full-page sign-in screen has its own button, so it hides this one. */
+  hideSignIn?: boolean;
 };
 
-export default function Navbar({ user }: NavbarProps) {
+export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { role, appUser } = useAuth();
+  const { role, appUser, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const userName = user?.displayName || "User";
   const firstName = userName.split(" ")[0];
@@ -144,6 +147,9 @@ export default function Navbar({ user }: NavbarProps) {
               </span>
             </motion.button>
           )}
+
+          {/* Public pages need a way in; hidden while Firebase restores a session. */}
+          {!user && !loading && !hideSignIn && <GoogleSignIn compact />}
 
           <motion.button
             type="button"

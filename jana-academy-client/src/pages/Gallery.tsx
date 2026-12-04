@@ -3,7 +3,6 @@ import { Plus, X, Calendar, UserRound, Edit2, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
-import AskSignIn from "../components/Auth/AskSignIn";
 import ImageUploadField, { type ImageChoice } from "../components/UI/ImageUploadField";
 import { useAuth } from "../Auth/AuthProvider";
 import { useUI } from "../context/UIContext";
@@ -27,7 +26,7 @@ const PAGE_SIZE = 24;
 const NO_IMAGE: ImageChoice = { file: null, link: "" };
 
 export default function Gallery() {
-  const { user, role, loading } = useAuth();
+  const { user, role } = useAuth();
   const { addToast, confirm } = useUI();
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -46,7 +45,7 @@ export default function Gallery() {
   const loadFirstPage = useCallback(async () => {
     const generation = ++listGeneration.current;
     try {
-      const page = await api<GalleryPage>(`/gallery?limit=${PAGE_SIZE}`);
+      const page = await api<GalleryPage>(`/gallery?limit=${PAGE_SIZE}`, { auth: false });
       if (generation !== listGeneration.current) return;
       setItems(page.items);
       setNextCursor(page.nextCursor);
@@ -64,7 +63,8 @@ export default function Gallery() {
     setIsLoadingMore(true);
     try {
       const page = await api<GalleryPage>(
-        `/gallery?limit=${PAGE_SIZE}&before=${encodeURIComponent(nextCursor)}`
+        `/gallery?limit=${PAGE_SIZE}&before=${encodeURIComponent(nextCursor)}`,
+        { auth: false }
       );
       if (generation !== listGeneration.current) return;
       setItems((current) => {
@@ -84,13 +84,10 @@ export default function Gallery() {
     loadFirstPage();
   };
 
-  // Firebase restores the session after the first render, so wait for it
-  // instead of reading auth.currentUser once on mount.
+  // The gallery is public, so it loads without waiting for sign-in.
   useEffect(() => {
-    if (!loading && user) {
-      loadFirstPage();
-    }
-  }, [loading, user, loadFirstPage]);
+    loadFirstPage();
+  }, [loadFirstPage]);
 
   const openUploader = () => {
     setBio("");
@@ -172,12 +169,7 @@ export default function Gallery() {
     }
   };
 
-  // The gallery API needs a signed-in user.
-  if (!loading && !user) {
-    return <AskSignIn />;
-  }
-
-  const isLoadingGallery = loading || status === "loading";
+  const isLoadingGallery = status === "loading";
 
   return (
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
