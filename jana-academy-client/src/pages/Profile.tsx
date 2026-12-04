@@ -215,7 +215,7 @@ const Profile = () => {
                         className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
                             ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                            : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                         }`}
                       />
                     </div>
@@ -232,7 +232,7 @@ const Profile = () => {
                         className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
                             ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-85" 
-                            : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                         }`}
                       />
                     </div>
@@ -265,7 +265,7 @@ const Profile = () => {
                           className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
                             !isEditing 
                               ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                              : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                              : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                           }`}
                         />
                       </div>
@@ -284,7 +284,7 @@ const Profile = () => {
                           className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
                             !isEditing 
                               ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                              : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                              : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                           }`}
                         />
                       </div>
@@ -304,7 +304,7 @@ const Profile = () => {
                         className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
                             ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                            : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                         }`}
                       />
                     </div>
@@ -348,7 +348,7 @@ const Profile = () => {
                         className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
                             ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-85" 
-                            : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                         }`}
                       />
                     </div>

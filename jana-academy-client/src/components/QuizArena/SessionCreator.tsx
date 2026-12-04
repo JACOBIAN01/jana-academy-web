@@ -103,7 +103,7 @@ export default function SessionCreator({
               maxLength={120}
               onChange={(e) => setSessionName(e.target.value)}
               placeholder="E.g., Science Quiz - Round 1"
-              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 font-semibold"
+              className="w-full rounded-xl border border-field px-3.5 py-2.5 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 font-semibold"
             />
           </div>
           <button

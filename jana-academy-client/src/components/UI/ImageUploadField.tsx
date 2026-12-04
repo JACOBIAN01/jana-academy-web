@@ -5,8 +5,14 @@ import { checkImageFile, MAX_SOURCE_IMAGE_MB } from "../../utils/imageCompressor
 export type ImageChoice = { file: File | null; link: string };
 
 const ACCENTS = {
-  rose: { dropzone: "hover:bg-rose-50/20", input: "focus:border-rose-500" },
-  indigo: { dropzone: "hover:bg-indigo-50/20", input: "focus:border-indigo-500" },
+  rose: {
+    dropzone: "hover:bg-rose-50/20 focus-within:border-rose-500 focus-within:ring-1 focus-within:ring-rose-500",
+    input: "focus:border-rose-500 focus:ring-1 focus:ring-rose-500",
+  },
+  indigo: {
+    dropzone: "hover:bg-indigo-50/20 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500",
+    input: "focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500",
+  },
 } as const;
 
 type Props = {
@@ -66,7 +72,7 @@ export default function ImageUploadField({
       <div className="space-y-2">
         <label htmlFor={`${fieldId}-file`} className="block text-sm font-semibold text-gray-700">{fileLabel}</label>
         <div
-          className={`flex items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-6 transition relative ${colors.dropzone}`}
+          className={`flex items-center justify-center border-2 border-dashed border-field rounded-2xl p-6 transition relative ${colors.dropzone}`}
         >
           <input
             id={`${fieldId}-file`}
@@ -97,7 +103,7 @@ export default function ImageUploadField({
           value={link}
           onChange={(e) => onChange({ file: e.target.value ? null : file, link: e.target.value })}
           placeholder={linkPlaceholder}
-          className={`w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:outline-none ${colors.input}`}
+          className={`w-full rounded-xl border border-field px-3.5 py-2.5 text-base sm:text-sm focus:outline-none ${colors.input}`}
         />
       </div>
 

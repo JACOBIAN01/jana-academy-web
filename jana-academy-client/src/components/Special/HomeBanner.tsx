@@ -37,7 +37,7 @@ const BANNERS = {
       tag: "bg-rose-700/90 shadow-rose-900/30",
       editButton: "hover:bg-rose-600",
       modal: "border-rose-100",
-      textarea: "focus:border-rose-500",
+      textarea: "focus:border-rose-500 focus:ring-1 focus:ring-rose-500",
       submit: "bg-rose-600 hover:bg-rose-700 shadow-rose-200 disabled:bg-rose-300",
     },
   },
@@ -61,7 +61,7 @@ const BANNERS = {
       tag: "bg-indigo-600/90 shadow-indigo-900/30",
       editButton: "hover:bg-indigo-600",
       modal: "border-indigo-100",
-      textarea: "focus:border-indigo-500",
+      textarea: "focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500",
       submit: "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200 disabled:bg-indigo-300",
     },
   },
@@ -258,7 +258,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={config.textPlaceholder}
-                  className={`w-full rounded-2xl border border-gray-200 p-3.5 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400 ${classes.textarea}`}
+                  className={`w-full rounded-2xl border border-field p-3.5 focus:outline-none text-base sm:text-sm text-gray-800 ${classes.textarea}`}
                 />
               </div>
 

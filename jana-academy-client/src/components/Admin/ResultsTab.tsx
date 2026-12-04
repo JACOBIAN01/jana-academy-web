@@ -254,7 +254,7 @@ export default function ResultsTab({
                   value={yearlyForm.year}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, year: e.target.value })}
                   placeholder="e.g. 2025"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -266,7 +266,7 @@ export default function ResultsTab({
                   value={yearlyForm.first}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, first: e.target.value })}
                   placeholder="e.g. Nandakumar"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -278,7 +278,7 @@ export default function ResultsTab({
                   value={yearlyForm.second}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, second: e.target.value })}
                   placeholder="e.g. Satan's Hideout"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -290,7 +290,7 @@ export default function ResultsTab({
                   value={yearlyForm.third}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, third: e.target.value })}
                   placeholder="e.g. Bongaon"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
 
@@ -337,7 +337,7 @@ export default function ResultsTab({
                   value={jaqplForm.year}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, year: e.target.value })}
                   placeholder="e.g. 2026"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -349,7 +349,7 @@ export default function ResultsTab({
                   value={jaqplForm.champion}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, champion: e.target.value })}
                   placeholder="e.g. Satan's Hideout"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
               <div className="space-y-1">
@@ -361,7 +361,7 @@ export default function ResultsTab({
                   value={jaqplForm.runner_up}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, runner_up: e.target.value })}
                   placeholder="e.g. Night Dementors"
-                  className="w-full rounded-xl border border-gray-200 p-2.5 text-base sm:text-sm focus:border-rose-500 focus:outline-none bg-white"
+                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
                 />
               </div>
 

@@ -377,7 +377,7 @@ export default function Gallery() {
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Provide a one-line description of the event..."
-                    className="w-full rounded-2xl border border-gray-200 p-3.5 focus:border-rose-500 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400"
+                    className="w-full rounded-2xl border border-field p-3.5 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none text-base sm:text-sm text-gray-800"
                   />
                 </div>
 
