@@ -8,6 +8,7 @@ import ProfileLoader from "../components/Profile/ProfileLoader";
 import Footer from "../components/Footer/Footer";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage } from "../utils/api";
+import Logo from "../assets/logo.png";
 
 // Role badge on the profile header: label, badge colours, dot colour.
 const ROLE_BADGES = {
@@ -60,7 +61,8 @@ const Profile = () => {
   }
 
   const roleBadge = ROLE_BADGES[role ?? "User"];
-  const photoUrl = user.photoURL || appUser?.photoURL || "";
+  // No photo on the account: show the academy logo, as the menu bar does.
+  const photoUrl = user.photoURL || appUser?.photoURL || Logo;
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
     : "Not available";
