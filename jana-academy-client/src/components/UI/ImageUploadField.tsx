@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useId, useMemo } from "react";
 import { Image as ImageIcon, X } from "lucide-react";
 import { checkImageFile, MAX_SOURCE_IMAGE_MB } from "../../utils/imageCompressor";
 
@@ -33,6 +33,7 @@ export default function ImageUploadField({
   linkPlaceholder,
   accent = "rose",
 }: Props) {
+  const fieldId = useId(); // ties each label to its field
   const { file, link } = value;
   const colors = ACCENTS[accent];
 
@@ -63,11 +64,12 @@ export default function ImageUploadField({
   return (
     <>
       <div className="space-y-2">
-        <label className="block text-sm font-semibold text-gray-700">{fileLabel}</label>
+        <label htmlFor={`${fieldId}-file`} className="block text-sm font-semibold text-gray-700">{fileLabel}</label>
         <div
           className={`flex items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-6 transition relative ${colors.dropzone}`}
         >
           <input
+            id={`${fieldId}-file`}
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
             onChange={handleFileChange}
@@ -88,19 +90,20 @@ export default function ImageUploadField({
       <div className="text-center text-xs text-gray-500 font-medium">- OR -</div>
 
       <div className="space-y-2">
-        <label className="block text-sm font-semibold text-gray-700">{linkLabel}</label>
+        <label htmlFor={`${fieldId}-link`} className="block text-sm font-semibold text-gray-700">{linkLabel}</label>
         <input
+          id={`${fieldId}-link`}
           type="url"
           value={link}
           onChange={(e) => onChange({ file: e.target.value ? null : file, link: e.target.value })}
           placeholder={linkPlaceholder}
-          className={`w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none ${colors.input}`}
+          className={`w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:outline-none ${colors.input}`}
         />
       </div>
 
       {previewSrc && (
         <div className="space-y-2">
-          <label className="block text-sm font-semibold text-gray-700">Preview</label>
+          <p className="block text-sm font-semibold text-gray-700">Preview</p>
           <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-stone-950 flex items-center justify-center">
             <img src={previewSrc} alt="Selected image preview" className="w-full h-full object-contain" />
             {hasNewImage && (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Edit2, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { useUI } from "../../context/UIContext";
@@ -70,6 +70,7 @@ const NO_IMAGE: ImageChoice = { file: null, link: "" };
 
 /** A Home page banner with an image and a line of text, editable by admins. */
 export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
+  const fieldId = useId(); // ties each label to its field
   const config = BANNERS[kind];
   const { classes } = config;
   const { role } = useAuth();
@@ -241,17 +242,18 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
 
             <form onSubmit={handleSave} className="p-6 space-y-5 overflow-y-auto flex-1">
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
+                <label htmlFor={`${fieldId}-text`} className="block text-sm font-semibold text-gray-700">
                   {config.textLabel}
                 </label>
                 <textarea
+                  id={`${fieldId}-text`}
                   required
                   rows={4}
                   maxLength={1000}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={config.textPlaceholder}
-                  className={`w-full rounded-2xl border border-gray-200 p-3.5 focus:outline-none text-sm text-gray-800 placeholder-gray-400 ${classes.textarea}`}
+                  className={`w-full rounded-2xl border border-gray-200 p-3.5 focus:outline-none text-base sm:text-sm text-gray-800 placeholder-gray-400 ${classes.textarea}`}
                 />
               </div>
 

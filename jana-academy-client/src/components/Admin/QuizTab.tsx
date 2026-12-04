@@ -188,6 +188,7 @@ export default function QuizTab({
             </div>
 
             <input
+              aria-label="Streak points to award"
               type="number"
               min={0}
               max={100}
