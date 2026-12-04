@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "../src/Auth/AuthProvider.tsx";
 import { Analytics } from "@vercel/analytics/react";
+import { MotionConfig } from "framer-motion";
 import { UIProvider } from "./context/UIContext.tsx";
 import { reloadForNewVersion } from "./utils/chunkReload.ts";
 
@@ -14,13 +15,17 @@ window.addEventListener("vite:preloadError", (event) => {
   if (reloadForNewVersion()) event.preventDefault();
 });
 
+// reducedMotion="user": with "Reduce motion" on, framer-motion skips slides,
+// lifts and scaling and only fades.
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <UIProvider>
-      <AuthProvider>
-        <App />
-        <Analytics />
-      </AuthProvider>
-    </UIProvider>
+    <MotionConfig reducedMotion="user">
+      <UIProvider>
+        <AuthProvider>
+          <App />
+          <Analytics />
+        </AuthProvider>
+      </UIProvider>
+    </MotionConfig>
   </BrowserRouter>,
 );
