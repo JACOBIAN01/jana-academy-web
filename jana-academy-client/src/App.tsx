@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import ProfileLoader from "./components/Profile/ProfileLoader";
+import PageErrorBoundary from "./components/UI/PageErrorBoundary";
 import { recordPageView, startWebVitalsReporting } from "./analytics";
 
 // Each page is its own chunk, fetched the first time its route is visited.
@@ -24,16 +25,18 @@ const App = () => {
 
   return (
     <div>
-      <Suspense fallback={<ProfileLoader />}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/manage" element={<ManageWebsite />} />
-          <Route path="/quiz-arena" element={<QuizArena />} />
-        </Routes>
-      </Suspense>
+      <PageErrorBoundary resetKey={location.pathname}>
+        <Suspense fallback={<ProfileLoader />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/manage" element={<ManageWebsite />} />
+            <Route path="/quiz-arena" element={<QuizArena />} />
+          </Routes>
+        </Suspense>
+      </PageErrorBoundary>
     </div>
   );
 };

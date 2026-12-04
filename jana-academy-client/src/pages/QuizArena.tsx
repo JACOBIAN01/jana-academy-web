@@ -61,6 +61,8 @@ export default function QuizArena() {
   const [activeTab, setActiveTab] = useState<"sessions" | "workspace" | "archive">("sessions");
   const [filter, setFilter] = useState<"all" | "pending" | "correct" | "incorrect">("all");
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
+  // The last session list request failed (shown only while there is no list).
+  const [sessionsError, setSessionsError] = useState(false);
   const { addToast, confirm } = useUI();
 
   const API_URL = import.meta.env.VITE_API_URL;
@@ -137,6 +139,7 @@ export default function QuizArena() {
       const data = await api<SessionItem[]>("/sessions");
       if (requestId !== sessionsRequestRef.current) return;
       setSessions(data);
+      setSessionsError(false);
 
       // Followers move to the live session. Anyone else keeps their pick
       // unless it no longer exists.
@@ -151,9 +154,16 @@ export default function QuizArena() {
       }
     } catch (err) {
       console.error("Failed to load sessions:", err);
+      if (requestId === sessionsRequestRef.current) setSessionsError(true);
     } finally {
-      setSessionsLoaded(true);
+      if (requestId === sessionsRequestRef.current) setSessionsLoaded(true);
     }
+  };
+
+  const retrySessions = () => {
+    setSessionsError(false);
+    setSessionsLoaded(false);
+    fetchSessions();
   };
 
   const fetchSessionDetails = async (id: string, questionId: string | null, isSoftRefresh = false) => {
@@ -367,9 +377,11 @@ export default function QuizArena() {
     }
   };
 
+  // These resolve to true when the server saved the change, so forms keep
+  // what was typed when it did not.
   const handleCreateSession = async (name: string) => {
     try {
-      if (!user) return;
+      if (!user) return false;
       const data = await api<{ session: SessionItem }>("/sessions", {
         method: "POST",
         body: { name },
@@ -377,8 +389,10 @@ export default function QuizArena() {
       followLiveRef.current = true;
       selectSession(data.session._id);
       await fetchSessions();
+      return true;
     } catch (err) {
       addToast(errorMessage(err, "Failed to create session"), "error");
+      return false;
     }
   };
 
@@ -411,21 +425,23 @@ export default function QuizArena() {
   const handleReleaseQuestion = async (text: string) => {
     try {
       const sessionId = selectedSessionIdRef.current;
-      if (!sessionId || !user) return;
+      if (!sessionId || !user) return false;
       const data = await api<{ question: QuestionItem }>(`/sessions/${sessionId}/question`, {
         method: "POST",
         body: { questionText: text },
       });
       // The "question-released" event does the same; applying it twice is harmless.
       if (selectedSessionIdRef.current === sessionId) applyReleasedQuestion(data.question);
+      return true;
     } catch (err) {
       addToast(errorMessage(err, "Failed to release question"), "error");
+      return false;
     }
   };
 
   const handleSubmitAnswer = async (text: string) => {
     try {
-      if (!question || !user) return;
+      if (!question || !user) return false;
       const data = await api<{ answer: AnswerItem }>("/question/answers", {
         method: "POST",
         body: { questionId: question._id, answerText: text },
@@ -433,8 +449,10 @@ export default function QuizArena() {
       setUserAnswer(data.answer);
       // A refresh already in flight would show the form again; follow it up.
       if (detailsInFlightRef.current > 0) scheduleRefresh(true);
+      return true;
     } catch (err) {
       addToast(errorMessage(err, "Failed to submit answer"), "error");
+      return false;
     }
   };
 
@@ -484,6 +502,23 @@ export default function QuizArena() {
   }
 
   const activeSessionItem = sessions.find((s) => s.isActive) || null;
+  // Without a list there is nothing to show, so say it failed instead of "no session".
+  const sessionsFailed = sessionsError && sessions.length === 0;
+  const sessionsLoadError = (
+    <div className="bg-white border border-rose-100 rounded-3xl p-8 text-center shadow-xl shadow-rose-50/50">
+      <h3 className="text-lg font-bold text-gray-900 mb-2">Couldn't load quiz sessions</h3>
+      <p className="text-sm text-gray-500 max-w-sm mx-auto font-medium mb-4">
+        Check your connection and try again.
+      </p>
+      <button
+        type="button"
+        onClick={retrySessions}
+        className="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-full transition cursor-pointer"
+      >
+        Try again
+      </button>
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50 print:bg-white print:from-white print:to-white">
@@ -525,17 +560,21 @@ export default function QuizArena() {
           {activeTab === "sessions" && (
             <div className="animate-fade-in">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                <QuizArenaSidebar
-                  sessions={sessions}
-                  selectedSessionId={selectedSessionId}
-                  onSelectSession={(id) => {
-                    pickSession(id);
-                    setActiveTab("workspace"); // Auto switch to workspace
-                  }}
-                  onDeleteSession={handleDeleteSession}
-                  onExportSession={handleExportSession}
-                  role={role}
-                />
+                {sessionsFailed ? (
+                  sessionsLoadError
+                ) : (
+                  <QuizArenaSidebar
+                    sessions={sessions}
+                    selectedSessionId={selectedSessionId}
+                    onSelectSession={(id) => {
+                      pickSession(id);
+                      setActiveTab("workspace"); // Auto switch to workspace
+                    }}
+                    onDeleteSession={handleDeleteSession}
+                    onExportSession={handleExportSession}
+                    role={role}
+                  />
+                )}
 
                 {isQuizMasterOrAdmin && (
                   <SessionCreator
@@ -559,13 +598,15 @@ export default function QuizArena() {
                   <span>🇮🇳 {currentIST} IST</span>
                 </div>
               </div>
-              {!sessionsLoaded || (loading && !selectedSession) ? (
+              {sessionsFailed ? (
+                sessionsLoadError
+              ) : !sessionsLoaded || (loading && !selectedSession) ? (
                 <div className="relative overflow-hidden rounded-3xl bg-white border border-rose-100 shadow-xl shadow-rose-50/50 p-8 text-center animate-pulse">
                   <div className="h-6 w-1/3 bg-rose-100/70 rounded-md mx-auto mb-4" />
                   <div className="h-4 w-1/2 bg-rose-50/50 rounded-md mx-auto mb-6" />
                   <div className="w-full aspect-video rounded-2xl bg-rose-50/40" />
                 </div>
-              ) : !selectedSession || !selectedSession.isActive ? (
+              ) : !selectedSession ? (
                 <div className="bg-white border border-rose-100 rounded-3xl p-8 text-center shadow-xl shadow-rose-50/50">
                   <HelpCircle className="w-12 h-12 text-rose-350 mx-auto mb-4" />
                   <h3 className="text-lg font-bold text-gray-900 mb-2">No Session is Active Now</h3>

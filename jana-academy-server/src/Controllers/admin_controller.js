@@ -14,6 +14,13 @@ const DIRECTORY_FIELDS = "name email role status photoURL points";
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** A user as the directory shows them, without private profile details. */
+function toDirectoryEntry(user) {
+  const entry = { _id: user._id };
+  for (const field of DIRECTORY_FIELDS.split(" ")) entry[field] = user[field];
+  return entry;
+}
+
 async function getDashboardStats(req, res) {
   try {
     const [totalUsers, totalAdmins, totalBanned, totalGallery, totalFeedback] =
@@ -84,7 +91,7 @@ async function getAllUsers(req, res) {
 async function updateUserRole(req, res) {
   try {
     const { id } = req.params;
-    const { role } = req.body;
+    const { role } = req.body || {};
 
     if (!ROLES.includes(role)) {
       return res.status(400).json({ message: "Invalid role value" });
@@ -128,7 +135,7 @@ async function updateUserRole(req, res) {
 
     return res.status(200).json({
       message: "User role updated successfully",
-      user: targetUser,
+      user: toDirectoryEntry(targetUser),
     });
   } catch (error) {
     console.error("Update User Role Error:", error);
@@ -139,7 +146,7 @@ async function updateUserRole(req, res) {
 async function updateUserStatus(req, res) {
   try {
     const { id } = req.params;
-    const { status } = req.body;
+    const { status } = req.body || {};
 
     if (!STATUSES.includes(status)) {
       return res.status(400).json({ message: "Invalid status value" });
@@ -170,7 +177,7 @@ async function updateUserStatus(req, res) {
 
     return res.status(200).json({
       message: `User status changed to ${status}`,
-      user: targetUser,
+      user: toDirectoryEntry(targetUser),
     });
   } catch (error) {
     console.error("Update User Status Error:", error);

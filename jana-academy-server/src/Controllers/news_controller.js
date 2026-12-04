@@ -6,8 +6,9 @@ async function getAllNews(req, res) {
   const cacheKey = "news:kolkata";
   let cacheData = null;
 
-  // 1. Try to fetch from Redis
-  if (client.isOpen) {
+  // 1. Try to fetch from Redis. isReady, not isOpen: isOpen stays true while
+  // the client reconnects, and commands sent then wait until Redis is back.
+  if (client.isReady) {
     try {
       cacheData = await client.get(cacheKey);
     } catch (redisError) {
@@ -42,7 +43,7 @@ async function getAllNews(req, res) {
     }
 
     // 3. Try to save to Redis cache
-    if (client.isOpen) {
+    if (client.isReady) {
       try {
         await client.set(cacheKey, JSON.stringify(news), {
           EX: 60 * 60 * 24, // 24 hours

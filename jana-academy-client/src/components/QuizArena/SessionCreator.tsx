@@ -4,7 +4,8 @@ import type { SessionItem } from "./QuizArenaSidebar";
 
 interface SessionCreatorProps {
   activeSession: SessionItem | null;
-  onCreateSession: (name: string) => Promise<void>;
+  /** Resolves to true once created; the typed name is kept when it fails. */
+  onCreateSession: (name: string) => Promise<boolean>;
   onStartSession: (id: string) => Promise<void>;
   onEndSession: (id: string) => Promise<void>;
   isQuizMasterOrAdmin: boolean;
@@ -19,14 +20,26 @@ export default function SessionCreator({
 }: SessionCreatorProps) {
   const [sessionName, setSessionName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // A start or end request in flight: the buttons wait for it, so a double
+  // click cannot send the same change twice.
+  const [pendingAction, setPendingAction] = useState<"start" | "end" | null>(null);
+
+  const runAction = async (action: "start" | "end", id: string) => {
+    if (pendingAction) return;
+    setPendingAction(action);
+    try {
+      await (action === "start" ? onStartSession(id) : onEndSession(id));
+    } finally {
+      setPendingAction(null);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sessionName.trim()) return;
     setIsSubmitting(true);
     try {
-      await onCreateSession(sessionName.trim());
-      setSessionName("");
+      if (await onCreateSession(sessionName.trim())) setSessionName("");
     } finally {
       setIsSubmitting(false);
     }
@@ -54,21 +67,23 @@ export default function SessionCreator({
           <div className="flex gap-3">
             {activeSession.status === "Created" && (
               <button
-                onClick={() => onStartSession(activeSession._id)}
-                className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl transition cursor-pointer shadow-md shadow-emerald-100"
+                onClick={() => runAction("start", activeSession._id)}
+                disabled={pendingAction !== null}
+                className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl transition cursor-pointer shadow-md shadow-emerald-100 disabled:bg-emerald-300 disabled:shadow-none disabled:cursor-not-allowed"
               >
                 <Play className="w-4 h-4 fill-white" />
-                Start Session
+                {pendingAction === "start" ? "Starting..." : "Start Session"}
               </button>
             )}
 
             {activeSession.status === "Started" && (
               <button
-                onClick={() => onEndSession(activeSession._id)}
-                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl transition cursor-pointer shadow-md shadow-red-100"
+                onClick={() => runAction("end", activeSession._id)}
+                disabled={pendingAction !== null}
+                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl transition cursor-pointer shadow-md shadow-red-100 disabled:bg-red-300 disabled:shadow-none disabled:cursor-not-allowed"
               >
                 <Square className="w-4 h-4 fill-white" />
-                End Session
+                {pendingAction === "end" ? "Ending..." : "End Session"}
               </button>
             )}
           </div>

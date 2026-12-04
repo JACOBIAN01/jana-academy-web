@@ -1,12 +1,13 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { mockReq, mockRes, fakeDoc, objectId } = require("./support");
+const { mockReq, mockRes, fakeDoc, fakeQuery, objectId } = require("./support");
 const Session = require("../src/Schema/sessionSchema");
 const Question = require("../src/Schema/questionSchema");
 const {
   createSession,
   startSession,
   endSession,
+  getAllSessions,
 } = require("../src/Controllers/session_controller");
 
 const quizMaster = fakeDoc({ role: "Quiz_Master" });
@@ -20,6 +21,16 @@ async function call(handler, reqOptions) {
   await handler(req, res);
   return { req, res };
 }
+
+describe("getAllSessions", () => {
+  it("names each session's creator without their email", async (t) => {
+    const query = fakeQuery([]);
+    t.mock.method(Session, "find", () => query);
+    const { res } = await call(getAllSessions, {});
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(query.calls.find(([m]) => m === "populate"), ["populate", "createdBy", "name"]);
+  });
+});
 
 describe("createSession", () => {
   it("needs a name", async (t) => {

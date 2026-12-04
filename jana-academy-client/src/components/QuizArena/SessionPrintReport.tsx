@@ -73,7 +73,7 @@ export default function SessionPrintReport({
         <div>
           <span className="text-[10px] text-gray-400 font-extrabold uppercase block">Session Details</span>
           <h2 className="text-lg font-bold text-gray-800 mt-1">{session.name}</h2>
-          <span className="text-xs text-gray-400 block mt-1">Created by: {session.createdBy.name}</span>
+          <span className="text-xs text-gray-400 block mt-1">Created by: {session.createdBy?.name || "—"}</span>
         </div>
 
         <div className="space-y-1">
