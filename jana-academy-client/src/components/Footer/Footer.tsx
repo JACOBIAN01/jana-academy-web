@@ -23,6 +23,9 @@ const QUICK_LINKS = [
   { to: "/profile", title: "My Profile", Icon: User },
 ];
 
+const CONTACT_LINK_CLASS =
+  "flex w-fit min-h-10 items-center gap-2 rounded-md hover:text-rose-700 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500";
+
 export default function Footer() {
   const [feedbackText, setFeedbackText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,45 +66,21 @@ export default function Footer() {
             education, and culture.
           </p>
 
-          <div className="space-y-2 text-xs font-semibold text-gray-500 pt-1">
-            <div className="flex items-center gap-2">
+          {/* The phone number and email start a call or an email when tapped. */}
+          <address className="not-italic text-xs font-semibold text-gray-500 pt-1">
+            <div className="flex min-h-10 items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
               <span>Bhagwanpur, Purba Medinipur, West Bengal</span>
             </div>
-            <div className="flex items-center gap-2">
+            <a href="tel:+917001997741" className={CONTACT_LINK_CLASS}>
               <Phone className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
               <span>+91 7001997741</span>
-            </div>
-            <div className="flex items-center gap-2">
+            </a>
+            <a href="mailto:janaacademy2019@gmail.com" className={CONTACT_LINK_CLASS}>
               <Mail className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
               <span>janaacademy2019@gmail.com</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5 pt-2">
-            <a
-              href="https://facebook.com"
-              aria-label="Facebook"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="grid h-11 w-11 place-items-center bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-full transition shadow-xs"
-            >
-              <svg className="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
-              </svg>
             </a>
-            <a
-              href="https://youtube.com"
-              aria-label="YouTube"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="grid h-11 w-11 place-items-center bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-full transition shadow-xs"
-            >
-              <svg className="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.507 9.388.507 9.388.507s7.518 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-              </svg>
-            </a>
-          </div>
+          </address>
         </div>
 
         {/* Column 2: Quick Links */}
