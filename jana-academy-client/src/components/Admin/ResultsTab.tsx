@@ -1,4 +1,5 @@
 import React, { useId, useState } from "react";
+import { useDialog } from "../UI/useDialog";
 
 type YearlyResultItem = {
   _id: string;
@@ -42,6 +43,9 @@ export default function ResultsTab({
   const [isJaqplModalOpen, setIsJaqplModalOpen] = useState(false);
   const [editingJaqpl, setEditingJaqpl] = useState<JaqplResultItem | null>(null);
   const [jaqplForm, setJaqplForm] = useState({ year: "", champion: "", runner_up: "" });
+
+  const { ref: yearlyRef, dialogProps: yearlyProps } = useDialog(isYearlyModalOpen, () => setIsYearlyModalOpen(false));
+  const { ref: jaqplRef, dialogProps: jaqplProps } = useDialog(isJaqplModalOpen, () => setIsJaqplModalOpen(false));
 
   const handleOpenAddYearly = () => {
     setEditingYearly(null);
@@ -230,8 +234,13 @@ export default function ResultsTab({
       {/* Yearly Modal */}
       {isYearlyModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4">
-            <h3 className="text-lg font-bold text-gray-900">
+          <div
+            ref={yearlyRef}
+            {...yearlyProps}
+            aria-labelledby={`${fieldId}-yearly-title`}
+            className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4 outline-none"
+          >
+            <h3 id={`${fieldId}-yearly-title`} className="text-lg font-bold text-gray-900">
               {editingYearly ? "Edit Yearly Result" : "Add Yearly Result"}
             </h3>
 
@@ -308,8 +317,13 @@ export default function ResultsTab({
       {/* JAQPL Modal */}
       {isJaqplModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4">
-            <h3 className="text-lg font-bold text-gray-900">
+          <div
+            ref={jaqplRef}
+            {...jaqplProps}
+            aria-labelledby={`${fieldId}-jaqpl-title`}
+            className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4 outline-none"
+          >
+            <h3 id={`${fieldId}-jaqpl-title`} className="text-lg font-bold text-gray-900">
               {editingJaqpl ? "Edit JAQPL Result" : "Add JAQPL Result"}
             </h3>
 

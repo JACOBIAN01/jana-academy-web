@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import ImageUploadField, { type ImageChoice } from "../components/UI/ImageUploadField";
+import { useDialog } from "../components/UI/useDialog";
 import { useAuth } from "../Auth/AuthProvider";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage, serverUrl } from "../utils/api";
@@ -112,6 +113,7 @@ export default function Gallery() {
     setIsModalOpen(false);
     setEditingItem(null);
   };
+  const { ref: editorRef, dialogProps } = useDialog(isModalOpen, closeModal);
 
   const handleDeleteClick = async (id: string) => {
     const isConfirmed = await confirm({
@@ -335,14 +337,17 @@ export default function Gallery() {
         {isModalOpen && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
             <motion.div
+              ref={editorRef}
+              {...dialogProps}
+              aria-labelledby={`${fieldId}-title`}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-rose-100 max-h-[90vh] flex flex-col"
+              className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-rose-100 max-h-[90vh] flex flex-col outline-none"
             >
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 id={`${fieldId}-title`} className="text-xl font-bold text-gray-900">
                   {editingItem ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>
                 <button
