@@ -61,7 +61,7 @@ export default function JAQPL() {
 
       {/* Heading */}
       <div className="text-center mb-8 select-none">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#b3133d]">
+        <h1 className="text-3xl md:text-4xl font-bold text-rose-800">
           🏆 Jana Academy Quiz Premier League
         </h1>
         <p className="mt-2 text-sm text-gray-500">
@@ -81,15 +81,15 @@ export default function JAQPL() {
             className="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
           >
             {/* Header */}
-            <div className="bg-[#e63b67] py-2.5 px-4 text-center">
+            <div className="bg-rose-600 py-2.5 px-4 text-center">
               <h2 className="text-xl font-bold text-white">
                 🏆 JAQPL {item.year}
               </h2>
             </div>
 
             {/* Champion */}
-            <div className="bg-[#fdf2f5] px-5 py-4 border-b border-pink-100">
-              <p className="text-[11px] uppercase tracking-[3px] font-semibold text-[#d6335d]">
+            <div className="bg-rose-50 px-5 py-4 border-b border-pink-100">
+              <p className="text-xs uppercase tracking-[3px] font-semibold text-rose-700">
                 Champion
               </p>
 
@@ -99,8 +99,8 @@ export default function JAQPL() {
             </div>
 
             {/* Runner-up */}
-            <div className="bg-[#fff9fa] px-5 py-4">
-              <p className="text-[11px] uppercase tracking-[3px] font-semibold text-[#d6335d]">
+            <div className="bg-rose-50/40 px-5 py-4">
+              <p className="text-xs uppercase tracking-[3px] font-semibold text-rose-700">
                 Runner-Up
               </p>
 

@@ -62,7 +62,7 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
                 <Icon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">
+                <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">
                   {item.label}
                 </p>
                 <h3 className="text-2xl font-bold text-gray-900 mt-1">

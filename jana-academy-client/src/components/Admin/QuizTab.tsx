@@ -91,7 +91,7 @@ export default function QuizTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-400 pb-3">
+              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
                 <th className="pb-3 pr-4">User</th>
                 <th className="pb-3 pr-4">Answer Text</th>
                 <th className="pb-3 pr-4">Status</th>
@@ -112,7 +112,7 @@ export default function QuizTab({
                         <p className="font-bold text-gray-900">
                           {ans.userId?.name || "Deleted User"}
                         </p>
-                        <p className="text-[10px] text-gray-400">
+                        <p className="text-xs text-gray-500">
                           Points: {ans.userId?.points || 0}
                         </p>
                       </div>
@@ -144,7 +144,7 @@ export default function QuizTab({
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleOpenGradingModal(ans._id)}
-                        className="p-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer"
+                        className="grid h-10 w-10 place-items-center rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer"
                         title="Mark Correct & Set Points"
                         disabled={ans.isCorrect !== null}
                       >
@@ -152,7 +152,7 @@ export default function QuizTab({
                       </button>
                       <button
                         onClick={() => handleMarkIncorrect(ans._id)}
-                        className="p-1 rounded bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                        className="grid h-10 w-10 place-items-center rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition cursor-pointer"
                         title="Mark Incorrect"
                         disabled={ans.isCorrect !== null}
                       >

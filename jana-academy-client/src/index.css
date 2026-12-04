@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
-/* Primary:    red-700
-Secondary: pink-300
-Accent:    pink-200
-Background: stone-50 / white
-Contrast:  black / red-900 */
+/* Palette (Tailwind's built-in colors only: shades are 50, 100, 200 ... 900, 950;
+   a class with any other number, like gray-150, outputs no CSS at all).
+   Brand:       rose-600 buttons (hover rose-700); rose-700 for small text on rose-50
+   Tints:       rose-50 / rose-100 backgrounds, rose-100 / rose-200 borders
+   Text:        gray-900 headings, gray-600 body, gray-500 lowest for readable text
+   Destructive: red-600 (ending sessions, deleting) */
 
 @keyframes scale-in {
   from { opacity: 0; transform: scale(0.93); }

@@ -95,7 +95,7 @@ export default function FeedbackTab() {
                 <p className="text-xs font-bold text-gray-900">
                   {f.userId?.name || "Deleted User"}
                 </p>
-                <p className="text-[9px] text-gray-400 uppercase font-semibold tracking-wider mt-0.5">
+                <p className="text-xs text-gray-500 uppercase font-semibold tracking-wider mt-0.5">
                   {new Date(f.createdAt).toLocaleDateString()}
                 </p>
               </div>
@@ -104,7 +104,7 @@ export default function FeedbackTab() {
         ))}
 
         {loadState === "loading" && (
-          <div className="col-span-full py-8 text-center text-gray-400 animate-pulse">
+          <div className="col-span-full py-8 text-center text-gray-500 animate-pulse">
             Loading feedback...
           </div>
         )}

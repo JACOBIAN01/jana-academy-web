@@ -18,7 +18,7 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
       />
 
       <div className="p-3">
-        <p className="text-xs text-blue-600 font-semibold uppercase">
+        <p className="text-xs text-rose-700 font-semibold uppercase">
           {article.source_name}
         </p>
 
@@ -34,7 +34,7 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
           href={article.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-block mt-3 text-xs font-medium text-blue-600 hover:underline"
+          className="inline-flex items-center min-h-11 mt-1 text-sm font-semibold text-rose-700 hover:underline"
         >
           Read More →
         </a>

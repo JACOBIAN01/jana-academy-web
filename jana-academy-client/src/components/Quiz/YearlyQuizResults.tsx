@@ -62,7 +62,7 @@ export default function YearlyQuizResults() {
 
       {/* Heading */}
       <div className="text-center mb-8 select-none">
-        <h1 className="text-3xl md:text-4xl font-bold text-[#b3133d]">
+        <h1 className="text-3xl md:text-4xl font-bold text-rose-800">
           🏆 Jana Academy
         </h1>
         <h2 className="mt-2 text-xl md:text-2xl font-semibold text-gray-700">
@@ -85,13 +85,13 @@ export default function YearlyQuizResults() {
             className="w-80 flex-shrink-0 overflow-hidden rounded-xl border border-pink-100 bg-white shadow-sm hover:shadow-md transition"
           >
             {/* Year Header */}
-            <div className="bg-[#e63b67] py-2.5 text-center">
+            <div className="bg-rose-600 py-2.5 text-center">
               <h3 className="text-xl font-bold text-white">📅 {item.year}</h3>
             </div>
 
             {/* 1st */}
-            <div className="bg-[#fff4d6] px-4 py-3 border-b">
-              <p className="text-[11px] uppercase tracking-[3px] font-semibold text-amber-700">
+            <div className="bg-amber-50 px-4 py-3 border-b">
+              <p className="text-xs uppercase tracking-[3px] font-semibold text-amber-700">
                 🥇 1st Place
               </p>
               <p className="mt-1 text-base font-bold text-gray-900">
@@ -100,8 +100,8 @@ export default function YearlyQuizResults() {
             </div>
 
             {/* 2nd */}
-            <div className="bg-[#f8f8f8] px-4 py-3 border-b">
-              <p className="text-[11px] uppercase tracking-[3px] font-semibold text-gray-500">
+            <div className="bg-gray-50 px-4 py-3 border-b">
+              <p className="text-xs uppercase tracking-[3px] font-semibold text-gray-500">
                 🥈 2nd Place
               </p>
               <p className="mt-1 text-base font-semibold text-gray-800">
@@ -110,8 +110,8 @@ export default function YearlyQuizResults() {
             </div>
 
             {/* 3rd */}
-            <div className="bg-[#fff0f3] px-4 py-3">
-              <p className="text-[11px] uppercase tracking-[3px] font-semibold text-[#d6335d]">
+            <div className="bg-rose-50 px-4 py-3">
+              <p className="text-xs uppercase tracking-[3px] font-semibold text-rose-700">
                 🥉 3rd Place
               </p>
               <p className="mt-1 text-base font-semibold text-gray-800">

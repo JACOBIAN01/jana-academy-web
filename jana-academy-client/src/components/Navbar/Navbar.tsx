@@ -104,8 +104,8 @@ export default function Navbar({ user }: NavbarProps) {
                 onClick={item.onClick}
                 aria-current={isActive(item.path) ? "page" : undefined}
                 className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs lg:px-4 lg:py-2.5 lg:text-sm font-bold tracking-tight whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
-                    ? "bg-rose-50 text-rose-600"
-                    : "text-gray-700 hover:bg-gray-50/70 hover:text-rose-650"
+                    ? "bg-rose-50 text-rose-700"
+                    : "text-gray-700 hover:bg-gray-50/70 hover:text-rose-600"
                   }`}
               >
                 <Icon className="h-4 w-4" />
@@ -123,7 +123,7 @@ export default function Navbar({ user }: NavbarProps) {
               whileTap={{ scale: 0.97 }}
               onClick={handleProfileNavigate}
               className={`flex items-center gap-1.5 rounded-full p-1 pr-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-3 flex-shrink-0 ${isActive("/profile")
-                  ? "bg-rose-50 text-rose-600"
+                  ? "bg-rose-50 text-rose-700"
                   : "hover:bg-pink-50 text-gray-700"
                 }`}
               aria-label="Open profile page"
@@ -139,7 +139,7 @@ export default function Navbar({ user }: NavbarProps) {
                 title={userName}
                 className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover flex-shrink-0"
               />
-              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-600 flex-shrink-0">
+              <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-700 flex-shrink-0">
                 🔥 {points}
               </span>
             </motion.button>
@@ -181,7 +181,7 @@ export default function Navbar({ user }: NavbarProps) {
                     onClick={item.onClick}
                     aria-current={isActive(item.path) ? "page" : undefined}
                     className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
-                        ? "bg-rose-50 text-rose-600"
+                        ? "bg-rose-50 text-rose-700"
                         : "text-gray-700 hover:bg-gray-50"
                       }`}
                   >
@@ -197,7 +197,7 @@ export default function Navbar({ user }: NavbarProps) {
                   onClick={handleProfileNavigate}
                   aria-current={isActive("/profile") ? "page" : undefined}
                   className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive("/profile")
-                      ? "bg-rose-50 text-rose-600"
+                      ? "bg-rose-50 text-rose-700"
                       : "text-gray-700 hover:bg-gray-50"
                     }`}
                 >

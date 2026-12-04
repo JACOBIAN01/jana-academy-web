@@ -33,7 +33,7 @@ const BANNERS = {
       card: "border-rose-100 shadow-rose-50/50",
       skeleton: "bg-rose-50/60",
       skeletonLine: "bg-rose-50/70",
-      tag: "bg-rose-600/90 shadow-rose-900/30",
+      tag: "bg-rose-700/90 shadow-rose-900/30",
       editButton: "hover:bg-rose-600",
       modal: "border-rose-100",
       textarea: "focus:border-rose-500",
@@ -190,7 +190,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
           />
 
           <div
-            className={`absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/20 shadow-lg select-none z-10 ${classes.tag}`}
+            className={`absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/20 shadow-lg select-none z-10 ${classes.tag}`}
           >
             <span className="flex h-2 w-2 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
@@ -202,10 +202,10 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
           {isAdmin && (
             <button
               onClick={openEditor}
-              className={`absolute top-3 right-3 bg-white/95 hover:text-white text-gray-700 p-2 rounded-full border border-gray-150 transition cursor-pointer shadow-md shadow-black/5 z-10 ${classes.editButton}`}
+              className={`absolute top-3 right-3 bg-white/95 hover:text-white text-gray-700 grid h-10 w-10 place-items-center rounded-full border border-gray-200 transition cursor-pointer shadow-md shadow-black/5 z-10 ${classes.editButton}`}
               title={`Edit ${config.tag}`}
             >
-              <Edit2 className="w-3.5 h-3.5" />
+              <Edit2 className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -215,7 +215,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
             {displayText}
           </p>
           {banner?.updatedBy && (
-            <p className="text-[10px] text-gray-400 mt-2 font-medium">
+            <p className="text-xs text-gray-500 mt-2 font-medium">
               Updated by admin: {banner.updatedBy.name}
             </p>
           )}
@@ -231,7 +231,8 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
               <h2 className="text-xl font-bold text-gray-900">Update {config.tag}</h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
+                aria-label="Close"
+                className="grid h-10 w-10 place-items-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>

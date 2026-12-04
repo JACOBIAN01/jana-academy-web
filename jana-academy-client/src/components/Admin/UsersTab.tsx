@@ -127,7 +127,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
       {/* Filters panel */}
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3 top-3 w-4.5 h-4.5 text-gray-400" />
+          <Search className="absolute left-3 top-3 w-4.5 h-4.5 text-gray-500" />
           <input
             type="text"
             placeholder="Search user name or email..."
@@ -172,7 +172,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-400 pb-3">
+            <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
               <th className="pb-3 pr-4">User</th>
               <th className="pb-3 pr-4">Role</th>
               <th className="pb-3 pr-4">Status</th>
@@ -241,7 +241,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                     <div className="flex items-center justify-end gap-2">
                       {/* Role Dropdown Selector */}
                       <div className="flex items-center gap-1">
-                        <Shield className="w-3.5 h-3.5 text-gray-400" />
+                        <Shield className="w-3.5 h-3.5 text-gray-500" />
                         <select
                           disabled={isSelf || isTargetHigher}
                           value={u.role}
@@ -266,7 +266,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                             u.status === "Banned" ? "Active" : "Banned"
                           )
                         }
-                        className={`p-1.5 rounded-lg border text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+                        className={`inline-flex min-h-10 items-center px-3 rounded-lg border text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
                           u.status === "Banned"
                             ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100/50"
                             : "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100/50"
@@ -283,7 +283,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
 
             {loadState === "loading" && (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-gray-400 animate-pulse">
+                <td colSpan={5} className="py-8 text-center text-gray-500 animate-pulse">
                   Loading users...
                 </td>
               </tr>

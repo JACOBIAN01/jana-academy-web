@@ -208,7 +208,7 @@ export default function Gallery() {
                 <Plus className="w-8 h-8" />
               </div>
               <span className="font-bold text-lg">Add Photo</span>
-              <span className="text-[10px] text-gray-400 text-center font-medium max-w-[180px] leading-relaxed">
+              <span className="text-xs text-gray-500 text-center font-medium max-w-[180px] leading-relaxed">
                 Upload event captures with descriptions
               </span>
             </motion.button>
@@ -277,27 +277,27 @@ export default function Gallery() {
                           e.stopPropagation();
                           handleEditClick(item);
                         }}
-                        className="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full shadow-md transition cursor-pointer"
+                        className="bg-white/10 hover:bg-white/20 text-white grid h-10 w-10 place-items-center rounded-full shadow-md transition cursor-pointer"
                         title="Edit photo"
                       >
-                        <Edit2 className="w-3 h-3" />
+                        <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDeleteClick(item._id);
                         }}
-                        className="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full shadow-md transition cursor-pointer"
+                        className="bg-white/10 hover:bg-white/20 text-white grid h-10 w-10 place-items-center rounded-full shadow-md transition cursor-pointer"
                         title="Delete photo"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   )}
                 </div>
 
                 {/* Footer Metadata at bottom inside transparent capsule */}
-                <div className="flex items-center justify-between bg-black/65 backdrop-blur-xs rounded-2xl p-3 text-[10px] text-white/90 font-bold uppercase tracking-wider shadow-md border border-white/5">
+                <div className="flex items-center justify-between bg-black/65 backdrop-blur-xs rounded-2xl p-3 text-xs text-white/90 font-bold uppercase tracking-wider shadow-md border border-white/5">
                   <div className="flex items-center gap-1.5">
                     {item.uploadedBy?.photoURL ? (
                       <img
@@ -359,7 +359,8 @@ export default function Gallery() {
                 </h2>
                 <button
                   onClick={closeModal}
-                  className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
+                  aria-label="Close"
+                  className="grid h-10 w-10 place-items-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

@@ -92,7 +92,7 @@ export default function TestYourKnowledge() {
             {userAnswer ? (
               <div className="space-y-4">
                 {/* Submitted Display */}
-                <div className="border border-gray-150 rounded-2xl p-4 bg-gray-50 text-sm">
+                <div className="border border-gray-200 rounded-2xl p-4 bg-gray-50 text-sm">
                   <p className="text-gray-500 font-medium">Your answer:</p>
                   <p className="text-gray-800 font-semibold mt-1">
                     {userAnswer.answerText}

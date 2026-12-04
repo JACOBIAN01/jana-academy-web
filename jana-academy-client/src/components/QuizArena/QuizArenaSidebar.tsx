@@ -58,26 +58,26 @@ export default function QuizArenaSidebar({
         </div>
         <div>
           <h2 className="text-sm font-bold text-gray-900 leading-tight">Quiz Sessions</h2>
-          <p className="text-[10px] text-gray-400 font-semibold">{sessions.length} session{sessions.length !== 1 ? "s" : ""}</p>
+          <p className="text-xs text-gray-500 font-semibold">{sessions.length} session{sessions.length !== 1 ? "s" : ""}</p>
         </div>
       </div>
 
       {/* Sessions Table */}
       <div>
         {sessions.length === 0 ? (
-          <div className="text-center py-8 text-xs text-gray-400 font-semibold">
+          <div className="text-center py-8 text-xs text-gray-500 font-semibold">
             No quiz sessions yet.
           </div>
         ) : (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="px-3 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Session</th>
-                <th className="px-3 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-gray-400 hidden sm:table-cell">Created By</th>
-                <th className="px-3 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-gray-400 hidden sm:table-cell">Date</th>
-                <th className="px-3 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-gray-400">Status</th>
+                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500">Session</th>
+                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500 hidden sm:table-cell">Created By</th>
+                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500 hidden sm:table-cell">Date</th>
+                <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500">Status</th>
                 {(isAdmin || role === "Super_Admin") && (
-                  <th className="px-3 py-2.5 text-[10px] font-extrabold uppercase tracking-wider text-gray-400 text-right">Actions</th>
+                  <th className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-gray-500 text-right">Actions</th>
                 )}
               </tr>
             </thead>
@@ -105,14 +105,14 @@ export default function QuizArenaSidebar({
 
                     {/* Creator */}
                     <td className="px-3 py-3 hidden sm:table-cell">
-                      <span className="text-[11px] text-gray-500 font-semibold whitespace-nowrap">
+                      <span className="text-xs text-gray-500 font-semibold whitespace-nowrap">
                         {session.createdBy?.name || "—"}
                       </span>
                     </td>
 
                     {/* Date */}
                     <td className="px-3 py-3 hidden sm:table-cell">
-                      <span className="text-[11px] text-gray-400 font-semibold whitespace-nowrap flex items-center gap-1">
+                      <span className="text-xs text-gray-500 font-semibold whitespace-nowrap flex items-center gap-1">
                         <Calendar className="w-3 h-3 shrink-0" />
                         {new Date(session.createdAt).toLocaleDateString(undefined, {
                           month: "short",
@@ -123,7 +123,7 @@ export default function QuizArenaSidebar({
 
                     {/* Status badge */}
                     <td className="px-3 py-3">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
                         {status.icon}
                         {status.label}
                       </span>
@@ -137,20 +137,20 @@ export default function QuizArenaSidebar({
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); onExportSession(session); }}
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                              className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                               title="Export PDF Report"
                             >
-                              <FileText className="w-3.5 h-3.5" />
+                              <FileText className="w-4 h-4" />
                             </button>
                           )}
                           {role === "Super_Admin" && onDeleteSession && (
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); onDeleteSession(session._id); }}
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                              className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                               title="Delete Session"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
