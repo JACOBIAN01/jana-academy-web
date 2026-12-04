@@ -1,4 +1,6 @@
+import { useId, useRef } from "react";
 import { AlertTriangle, X } from "lucide-react";
+import { useDialog } from "./useDialog";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -39,6 +41,11 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const id = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  // The safe choice gets focus, so a stray Enter doesn't confirm.
+  const { ref, dialogProps } = useDialog(isOpen, onCancel, { initialFocus: cancelRef });
+
   if (!isOpen) return null;
 
   const styles = variantStyles[variant];
@@ -53,7 +60,12 @@ export default function ConfirmModal({
 
       {/* Modal */}
       <div
-        className="relative bg-white rounded-3xl shadow-2xl shadow-black/10 border border-gray-100 w-full max-w-sm p-6 flex flex-col gap-4 animate-scale-in"
+        ref={ref}
+        {...dialogProps}
+        role="alertdialog"
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-message`}
+        className="relative bg-white rounded-3xl shadow-2xl shadow-black/10 border border-gray-100 w-full max-w-sm p-6 flex flex-col gap-4 animate-scale-in outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
@@ -70,15 +82,16 @@ export default function ConfirmModal({
           <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
             {styles.icon}
           </div>
-          <h3 className="text-base font-bold text-gray-900 leading-tight">{title}</h3>
+          <h3 id={`${id}-title`} className="text-base font-bold text-gray-900 leading-tight">{title}</h3>
         </div>
 
         {/* Message */}
-        <p className="text-sm text-gray-600 font-medium leading-relaxed pl-0">{message}</p>
+        <p id={`${id}-message`} className="text-sm text-gray-600 font-medium leading-relaxed pl-0">{message}</p>
 
         {/* Actions */}
         <div className="flex gap-3 mt-1">
           <button
+            ref={cancelRef}
             onClick={onCancel}
             className="flex-1 py-2.5 rounded-2xl border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50 transition cursor-pointer"
           >

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle, XCircle, Trophy, Zap } from "lucide-react";
 import Logo from "../../assets/logo.png";
 import { useUI } from "../../context/UIContext";
+import { useDialog } from "../UI/useDialog";
 
 type AnswerItem = {
   _id: string;
@@ -32,6 +33,8 @@ export default function QuizTab({
   // Encapsulated local grading state
   const [gradingId, setGradingId] = useState<string | null>(null);
   const [awardedPoints, setAwardedPoints] = useState(10);
+  const titleId = useId();
+  const { ref: awardRef, dialogProps: awardProps } = useDialog(gradingId !== null, () => setGradingId(null));
 
   const handleOpenGradingModal = (answerId: string) => {
     setGradingId(answerId);
@@ -178,10 +181,15 @@ export default function QuizTab({
       {/* Local Modal for Awarding Points */}
       {gradingId && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
-          <div className="bg-white rounded-3xl w-full max-w-xs shadow-2xl p-6 border border-rose-100 text-center space-y-4">
+          <div
+            ref={awardRef}
+            {...awardProps}
+            aria-labelledby={titleId}
+            className="bg-white rounded-3xl w-full max-w-xs shadow-2xl p-6 border border-rose-100 text-center space-y-4 outline-none"
+          >
             <Trophy className="w-12 h-12 text-amber-500 mx-auto" />
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Award Streak Points</h3>
+              <h3 id={titleId} className="text-lg font-bold text-gray-900">Award Streak Points</h3>
               <p className="text-xs text-gray-500 mt-1">
                 Set the score for this correct riddle resolution.
               </p>

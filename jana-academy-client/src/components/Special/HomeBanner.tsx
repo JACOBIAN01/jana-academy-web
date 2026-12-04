@@ -5,6 +5,7 @@ import { useUI } from "../../context/UIContext";
 import { api, errorMessage, serverUrl } from "../../utils/api";
 import { imageFileToDataUrl } from "../../utils/imageCompressor";
 import ImageUploadField, { type ImageChoice } from "../UI/ImageUploadField";
+import { useDialog } from "../UI/useDialog";
 
 type Banner = {
   _id: string;
@@ -81,6 +82,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   const [text, setText] = useState("");
   const [image, setImage] = useState<ImageChoice>(NO_IMAGE);
   const [isSaving, setIsSaving] = useState(false);
+  const { ref: editorRef, dialogProps } = useDialog(isModalOpen, () => setIsModalOpen(false));
 
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
@@ -227,10 +229,13 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
           <div
-            className={`bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border max-h-[90vh] flex flex-col ${classes.modal}`}
+            ref={editorRef}
+            {...dialogProps}
+            aria-labelledby={`${fieldId}-title`}
+            className={`bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border max-h-[90vh] flex flex-col outline-none ${classes.modal}`}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-xl font-bold text-gray-900">Update {config.tag}</h2>
+              <h2 id={`${fieldId}-title`} className="text-xl font-bold text-gray-900">Update {config.tag}</h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close"
