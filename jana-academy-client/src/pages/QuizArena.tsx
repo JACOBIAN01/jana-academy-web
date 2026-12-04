@@ -556,7 +556,9 @@ export default function QuizArena() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as "sessions" | "workspace" | "archive")}
-                className={`flex-1 flex items-center justify-center gap-1.5 min-h-11 py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer ${
+                aria-current={activeTab === tab.id ? "true" : undefined}
+                // Icon above the label on phones, so all three fit at 320px.
+                className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-11 py-2 px-2 sm:py-2.5 sm:px-3 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer ${
                   activeTab === tab.id
                     ? "bg-rose-600 text-white shadow-md shadow-rose-200"
                     : "text-gray-500 hover:bg-rose-50/50 hover:text-rose-600"
@@ -612,7 +614,7 @@ export default function QuizArena() {
               {/* IST Clock Badge — top-right corner of workspace */}
               <div className="flex justify-end">
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-rose-600 text-white rounded-xl shadow-md font-bold text-xs tracking-wide">
-                  <Clock className="w-3.5 h-3.5 animate-pulse text-rose-200" />
+                  <Clock className="w-3.5 h-3.5 animate-pulse-brief text-rose-200" />
                   <span>🇮🇳 {currentIST} IST</span>
                 </div>
               </div>

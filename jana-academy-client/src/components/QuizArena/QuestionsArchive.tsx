@@ -116,7 +116,7 @@ export default function QuestionsArchive({
                         <div className="flex items-center justify-between mt-1.5 flex-wrap gap-2">
                           <div className="flex items-center gap-1.5">
                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${
-                              q.isActive ? "bg-emerald-500 animate-pulse" : "bg-gray-300"
+                              q.isActive ? "bg-emerald-500 animate-pulse-brief" : "bg-gray-300"
                             }`} />
                             <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">
                               {q.isActive ? "Active Round" : "Archived"}

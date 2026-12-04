@@ -6,7 +6,7 @@ export default function HeroSection() {
       <div className="flex flex-col items-start text-left">
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-rose-700 bg-rose-50 border border-rose-100/80 shadow-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-600 animate-pulse-brief" />
             About Us
           </span>
         </div>

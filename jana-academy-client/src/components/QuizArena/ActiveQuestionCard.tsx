@@ -131,7 +131,7 @@ export default function ActiveQuestionCard({
               {/* Status Board */}
               {userAnswer.isCorrect === null && (
                 <div className="flex items-center gap-3 bg-amber-50 border border-amber-100 text-amber-800 rounded-2xl p-4 text-sm font-semibold">
-                  <Clock className="w-5 h-5 flex-shrink-0 animate-pulse" />
+                  <Clock className="w-5 h-5 flex-shrink-0 animate-pulse-brief" />
                   <p>
                     Evaluation Pending: Quiz Master is reviewing your response. Keep checking your points!
                   </p>
@@ -266,7 +266,7 @@ export default function ActiveQuestionCard({
             )
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <Clock className="w-8 h-8 text-rose-300 animate-pulse" />
+              <Clock className="w-8 h-8 text-rose-300 animate-pulse-brief" />
               <p className="text-gray-500 font-bold text-sm">
                 Waiting for the Quiz Master to release today's question. Stay tuned!
               </p>

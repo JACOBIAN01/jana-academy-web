@@ -120,7 +120,7 @@ export default function TestYourKnowledge() {
                 {/* Status Grading Card */}
                 {userAnswer.isCorrect === null && (
                   <div className="flex items-center gap-3 bg-amber-50 border border-amber-100 text-amber-800 rounded-2xl p-4 text-sm font-semibold">
-                    <Clock className="w-5 h-5 flex-shrink-0 animate-pulse" />
+                    <Clock className="w-5 h-5 flex-shrink-0 animate-pulse-brief" />
                     <p>
                       Evaluation Pending: An admin will grade your response
                       shortly. Keep checking your streak points!
