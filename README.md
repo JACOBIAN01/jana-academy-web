@@ -302,8 +302,8 @@ flowchart LR
 | Component | Description |
 |---|---|
 | **Pageview Tracker** | Assigns a persistent client-side identifier, records browser, referrer, and viewport data, and reports each hit to `POST /api/v1/analytics/hit`. |
-| **Performance Collector** | Captures Time to First Byte (TTFB) and First Contentful Paint (FCP) via the native `PerformanceObserver` API. |
-| **Aggregation Controller** | Computes bounce rate, average session duration, and top referrers, paths, countries, and operating systems from stored session data. |
+| **Performance Collector** | Reports real-user Core Web Vitals (LCP, INP, CLS) plus FCP and TTFB once per page load, using the `web-vitals` library. |
+| **Aggregation Controller** | Computes page views, unique visitors, visits (a visit ends after 30 minutes without a page view), bounce rate, average visit length, and top paths, referrers, time zones, browsers, and devices in MongoDB aggregations (MongoDB 5.0+). Web Vitals are reported at the 75th percentile. Periods with no data show "No data" rather than placeholder figures. |
 | **Analytics Dashboard** | A dedicated reporting view, restricted to `Super_Admin`, with configurable 24-hour, 7-day, and 30-day reporting windows. |
 
 <br/>
@@ -328,7 +328,7 @@ flowchart LR
 
 **Today's Special banner.** A homepage feature highlighting the current event, with real-time admin editing and a default fallback state when no event is configured.
 
-**Event gallery.** Displays uploaded event media in a responsive grid. Images are serialized to Base64 client-side for direct storage in MongoDB.
+**Event gallery.** Displays uploaded event media in a responsive grid, loading more photos on demand. Images are compressed client-side and stored in MongoDB (at most 4 MB each, JPEG/PNG/WebP/GIF/AVIF, or a link). List responses carry only an `imagePath`; each image is served from its own versioned, browser-cacheable URL.
 
 **Marquee-based result carousels.** Yearly quiz results and JAQPL leaderboard data are rendered in continuously scrolling carousels rather than static grids, implemented through a single reusable hook, `useMarqueeScroll.ts`, supporting drag, touch, and hover-to-pause interaction.
 
@@ -348,14 +348,18 @@ The API is presented here as an architectural reference, not as public developer
 
 <br/>
 
-All routes require an `Authorization: Bearer <idToken>` header, with the exception of `/news`.
+All routes require an `Authorization: Bearer <idToken>` header, except `/news`, `/analytics/hit`, `/analytics/vital`, and the image URLs below (which `<img>` tags load directly).
 
 | Method | Route | Description |
 |---|---|---|
 | `GET` | `/api/v1/news` | Retrieves regional news, served through Redis cache |
 | `POST` | `/api/v1/users/sync` | Synchronizes a Google login with MongoDB; returns points, status, and role |
-| `GET` | `/api/v1/gallery` | Retrieves the event gallery, sorted by creation date |
+| `GET` | `/api/v1/gallery` | Retrieves one page of the gallery, newest first (`?limit`, `?before=<last id>`); returns `{ items, nextCursor }` |
+| `GET` | `/api/v1/gallery/:id/image` | Serves a gallery image (public, cacheable) |
 | `GET` | `/api/v1/special` | Retrieves the active "Today's Special" details |
+| `GET` | `/api/v1/special/image` | Serves the "Today's Special" image (public, cacheable) |
+| `GET` | `/api/v1/upcoming` | Retrieves the "Upcoming Event" details |
+| `GET` | `/api/v1/upcoming/image` | Serves the "Upcoming Event" image (public, cacheable) |
 | `GET` | `/api/v1/question/active` | Retrieves the active quiz question and the requesting user's submission status |
 | `POST` | `/api/v1/question/answers` | Submits an answer to the active quiz question |
 | `POST` | `/api/v1/feedback` | Submits a feedback or suggestion record |
@@ -375,15 +379,15 @@ All routes require an `Authorization: Bearer <idToken>` header, with the excepti
 | Method | Route | Description |
 |---|---|---|
 | `POST` | `/api/v1/gallery` | Uploads a new gallery event card |
-| `POST` | `/api/v1/special` | Creates or updates the "Today's Special" card |
+| `POST` | `/api/v1/special` | Creates or updates the "Today's Special" card (`/upcoming` works the same way) |
 | `POST` | `/api/v1/question` | Publishes a new quiz question and deactivates prior ones |
 | `GET` | `/api/v1/admin/stats` | Retrieves core platform metrics |
-| `GET` | `/api/v1/admin/users` | Retrieves the user list, sorted by streak points |
+| `GET` | `/api/v1/admin/users` | Retrieves one page of users, highest points first (`?page`, `?limit`, `?search`, `?role`, `?status`) |
 | `PATCH` | `/api/v1/admin/users/:id/role` | Updates a user's role, subject to hierarchy restrictions |
 | `PATCH` | `/api/v1/admin/users/:id/status` | Bans or unbans a user account, subject to hierarchy restrictions |
 | `GET` | `/api/v1/admin/questions/answers` | Retrieves submissions for the active quiz question |
 | `PATCH` | `/api/v1/admin/answers/:id/grade` | Grades a submitted answer and awards streak points |
-| `GET` | `/api/v1/admin/feedback` | Retrieves all logged feedback records |
+| `GET` | `/api/v1/admin/feedback` | Retrieves feedback newest first, one page at a time (`?limit`, `?before=<last id>`); returns `{ items, nextCursor }` |
 | `GET` | `/api/v1/analytics/stats` | Retrieves live analytics data; restricted to `Super_Admin` |
 | `POST` | `/api/v1/sessions` | Creates a new live session (sets previous ones to inactive) |
 | `POST` | `/api/v1/sessions/:id/start` | Starts a live session (updates status to `Started`) |
@@ -438,9 +442,9 @@ A production-readiness pass focused on database access patterns, backend memory 
 - `Visit` / `Vital`: indexes on `createdAt` and `{ metric: 1, createdAt: 1 }` to accelerate analytics aggregation.
 - `Question` / `Session`: indexes on `sessionId` and `isActive` to speed up Live Quiz Arena loading.
 
-**Backend efficiency.** The primary analytics stats query was rewritten to select only `visitorId` and `createdAt` with `.lean()`, avoiding full Mongoose document hydration and substantially reducing memory and CPU load during high-traffic scans.
+**Backend efficiency.** Analytics stats are computed entirely in MongoDB aggregations, so the server never loads raw visits into memory. Gallery, user, and feedback lists are paginated, and list responses no longer carry image data.
 
-**Client network efficiency.** Core Web Vitals (FCP, TTFB) reporting was changed to fire once per page load rather than on every client-side route transition, meaningfully reducing reporting traffic.
+**Client network efficiency.** Web Vitals are reported once per page load rather than on every client-side route transition. Images load from versioned URLs that browsers cache for a year, so repeat visits do not download them again.
 
 **Caching strategy.** Redis caches externally sourced news data with a 24-hour TTL and serves stale data on upstream failure rather than surfacing an error to the user.
 

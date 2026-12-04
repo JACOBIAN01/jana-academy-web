@@ -2,22 +2,20 @@ import { useEffect, useState } from "react";
 import NewsCard, { type NewsArticle } from "./NewsCard";
 import NewsCardSkeleton from "./NewsCardSkeleton";
 import { useMarqueeScroll } from "../../hooks/useMarqueeScroll";
+import { api } from "../../utils/api";
 
 export default function News() {
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
-  const API_URL = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
     let cancelled = false;
     async function loadNews() {
       try {
-        const res = await fetch(`${API_URL}/api/v1/news`);
-        if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-        const data = await res.json();
+        const data = await api<{ results?: unknown }>("/news", { auth: false });
         if (cancelled) return;
-        setNews(Array.isArray(data?.results) ? data.results : []);
+        setNews(Array.isArray(data?.results) ? (data.results as NewsArticle[]) : []);
         setStatus("ready");
       } catch (err) {
         console.error("Failed to load news:", err);
@@ -28,7 +26,7 @@ export default function News() {
     return () => {
       cancelled = true;
     };
-  }, [API_URL, attempt]);
+  }, [attempt]);
 
   const retry = () => {
     setStatus("loading");

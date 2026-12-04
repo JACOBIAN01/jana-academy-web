@@ -7,6 +7,7 @@ import AskSignIn from "../components/Auth/AskSignIn";
 import ProfileLoader from "../components/Profile/ProfileLoader";
 import Footer from "../components/Footer/Footer";
 import { useUI } from "../context/UIContext";
+import { api, errorMessage } from "../utils/api";
 
 // User Profile Page
 const Profile = () => {
@@ -61,36 +62,16 @@ const Profile = () => {
     e.preventDefault();
     setIsUpdating(true);
     try {
-      const token = await user.getIdToken();
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/users/profile`, {
+      const data = await api<{ user: NonNullable<typeof appUser> }>("/users/profile", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          phoneNumber,
-          bio,
-          city,
-          dateOfBirth,
-          occupation,
-          education,
-        }),
+        body: { phoneNumber, bio, city, dateOfBirth, occupation, education },
       });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => null);
-        throw new Error(errData?.message || "Failed to update profile");
-      }
-
-      const data = await res.json();
       setAppUser(data.user);
       setIsEditing(false);
       addToast("Profile updated successfully!", "success");
     } catch (err) {
       console.error(err);
-      const message = err instanceof Error ? err.message : "";
-      addToast(message || "Error updating profile. Please try again.", "error");
+      addToast(errorMessage(err, "Error updating profile. Please try again."), "error");
     } finally {
       setIsUpdating(false);
     }

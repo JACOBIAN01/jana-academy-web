@@ -19,20 +19,12 @@ const {
 } = require("../Controllers/session_controller");
 const {
   getGalleryItems,
+  getGalleryImage,
   createGalleryItem,
   updateGalleryItem,
   deleteGalleryItem,
 } = require("../Controllers/gallery_controller");
-const {
-  getSpecialItem,
-  updateSpecialItem,
-  deleteSpecialItem,
-} = require("../Controllers/special_controller");
-const {
-  getUpcomingEvent,
-  updateUpcomingEvent,
-  deleteUpcomingEvent,
-} = require("../Controllers/upcoming_controller");
+const banners = require("../Controllers/banner_controller");
 const {
   getActiveQuestion,
   createQuestion,
@@ -68,10 +60,10 @@ const {
 
 const router = express.Router();
 
-// Larger JSON limit for routes that carry base64 images. Applied after the
+// Larger JSON limit for routes that carry base64 images (at most
+// MAX_IMAGE_BYTES decoded, about a third more as base64). Applied after the
 // auth middlewares so unauthenticated callers cannot push large bodies.
-// Stays below MongoDB's 16 MB document limit.
-const imageJsonBody = express.json({ limit: "12mb" });
+const imageJsonBody = express.json({ limit: "6mb" });
 
 // Public analytics endpoints are unauthenticated, so cap them per client IP.
 const analyticsHitLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
@@ -99,6 +91,12 @@ router.get(
   getAnalyticsStats
 );
 
+// Images are loaded by <img> tags, which cannot send a token, so the image
+// URLs are public like any image on a website. Lists still need sign-in.
+router.get("/gallery/:id/image", getGalleryImage);
+router.get("/special/image", banners.special.getBannerImage);
+router.get("/upcoming/image", banners.upcoming.getBannerImage);
+
 // Gallery
 router.get("/gallery", verifyFirebaseToken, getGalleryItems);
 router.post(
@@ -123,35 +121,35 @@ router.delete(
 );
 
 // Special Day Banner
-router.get("/special", verifyFirebaseToken, getSpecialItem);
+router.get("/special", verifyFirebaseToken, banners.special.getBanner);
 router.post(
   "/special",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
   imageJsonBody,
-  updateSpecialItem
+  banners.special.updateBanner
 );
 router.delete(
   "/special",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
-  deleteSpecialItem
+  banners.special.deleteBanner
 );
 
 // Upcoming Event Banner
-router.get("/upcoming", verifyFirebaseToken, getUpcomingEvent);
+router.get("/upcoming", verifyFirebaseToken, banners.upcoming.getBanner);
 router.post(
   "/upcoming",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
   imageJsonBody,
-  updateUpcomingEvent
+  banners.upcoming.updateBanner
 );
 router.delete(
   "/upcoming",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin"),
-  deleteUpcomingEvent
+  banners.upcoming.deleteBanner
 );
 
 // Live Quiz Arena question (Home's "Test Your Knowledge"). Questions are only

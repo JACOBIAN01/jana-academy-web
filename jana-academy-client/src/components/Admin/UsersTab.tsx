@@ -1,5 +1,8 @@
-import { Search, Shield, Ban } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Search, Shield, Ban, ChevronLeft, ChevronRight } from "lucide-react";
 import Logo from "../../assets/logo.png";
+import { useUI } from "../../context/UIContext";
+import { api, errorMessage } from "../../utils/api";
 
 type UserItem = {
   _id: string;
@@ -11,43 +14,101 @@ type UserItem = {
   points?: number;
 };
 
-type UsersTabProps = {
+type UsersPage = {
   users: UserItem[];
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
-  roleFilter: string;
-  setRoleFilter: (role: string) => void;
-  statusFilter: string;
-  setStatusFilter: (status: string) => void;
-  appUserId: string | undefined;
-  currentUserRole: string | null;
-  onRoleChange: (userId: string, newRole: string) => void;
-  onStatusChange: (userId: string, newStatus: string) => void;
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 };
 
-export default function UsersTab({
-  users,
-  searchQuery,
-  setSearchQuery,
-  roleFilter,
-  setRoleFilter,
-  statusFilter,
-  setStatusFilter,
-  appUserId,
-  currentUserRole,
-  onRoleChange,
-  onStatusChange,
-}: UsersTabProps) {
-  
-  // Filter users based on query and dropdown states
-  const filteredUsers = users.filter((u) => {
-    const matchesSearch =
-      u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.email.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesRole = roleFilter === "all" || u.role === roleFilter;
-    const matchesStatus = statusFilter === "all" || u.status === statusFilter;
-    return matchesSearch && matchesRole && matchesStatus;
-  });
+type UsersTabProps = {
+  appUserId: string | undefined;
+  currentUserRole: string | null;
+  /** A role or status changed, so the dashboard totals may have too. */
+  onUsersChanged: () => void;
+};
+
+const SEARCH_DELAY_MS = 300;
+
+export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }: UsersTabProps) {
+  const { addToast } = useUI();
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [result, setResult] = useState<UsersPage | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Search on the server once typing pauses.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim());
+      setPage(1);
+    }, SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    let ignore = false;
+    const params = new URLSearchParams({
+      page: String(page),
+      role: roleFilter,
+      status: statusFilter,
+    });
+    if (search) params.set("search", search);
+
+    api<UsersPage>(`/admin/users?${params}`)
+      .then((data) => {
+        if (ignore) return;
+        setResult(data);
+        setLoadState("ready");
+        // The server moves to the last page when this one no longer exists.
+        if (data.page !== page) setPage(data.page);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        console.error("Failed to load users:", err);
+        setLoadState("error");
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [page, search, roleFilter, statusFilter, reloadKey]);
+
+  const reload = () => setReloadKey((key) => key + 1);
+
+  const retry = () => {
+    setLoadState("loading");
+    reload();
+  };
+
+  const updateUser = async (
+    userId: string,
+    field: "role" | "status",
+    value: string,
+    successMessage: string
+  ) => {
+    try {
+      await api(`/admin/users/${userId}/${field}`, { method: "PATCH", body: { [field]: value } });
+      addToast(successMessage, "success");
+      reload();
+      onUsersChanged();
+    } catch (err) {
+      addToast(errorMessage(err, `Failed to update user ${field}`), "error");
+    }
+  };
+
+  const onRoleChange = (userId: string, role: string) =>
+    updateUser(userId, "role", role, "User role updated successfully");
+  const onStatusChange = (userId: string, status: string) =>
+    updateUser(userId, "status", status, `User is now marked as ${status}`);
+
+  const users = result?.users ?? [];
+  const firstShown = result && result.total > 0 ? (result.page - 1) * result.pageSize + 1 : 0;
+  const lastShown = result ? firstShown + users.length - (users.length > 0 ? 1 : 0) : 0;
 
   return (
     <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs space-y-6 animate-fade-in text-left">
@@ -58,8 +119,8 @@ export default function UsersTab({
           <input
             type="text"
             placeholder="Search user name or email..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="w-full rounded-2xl border border-gray-200 pl-10 pr-4 py-2.5 text-sm focus:border-rose-500 focus:outline-none placeholder-gray-400"
           />
         </div>
@@ -67,7 +128,10 @@ export default function UsersTab({
         <div className="flex gap-3 w-full md:w-auto">
           <select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setPage(1);
+            }}
             className="w-1/2 md:w-auto rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none bg-white"
           >
             <option value="all">All Roles</option>
@@ -79,7 +143,10 @@ export default function UsersTab({
 
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
             className="w-1/2 md:w-auto rounded-xl border border-gray-200 px-3 py-2 text-sm focus:outline-none bg-white"
           >
             <option value="all">All Statuses</option>
@@ -102,7 +169,7 @@ export default function UsersTab({
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-50 text-sm">
-            {filteredUsers.map((u) => {
+            {users.map((u) => {
               const isSelf = u._id === appUserId;
               
               // Hierarchy rule: Admins cannot promote/demote or ban other Admins/Super_Admins
@@ -207,7 +274,30 @@ export default function UsersTab({
               );
             })}
 
-            {filteredUsers.length === 0 && (
+            {loadState === "loading" && (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-gray-400 animate-pulse">
+                  Loading users...
+                </td>
+              </tr>
+            )}
+
+            {loadState === "error" && (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-gray-500">
+                  We couldn't load the user directory.{" "}
+                  <button
+                    type="button"
+                    onClick={retry}
+                    className="font-semibold text-rose-600 hover:underline cursor-pointer"
+                  >
+                    Try again
+                  </button>
+                </td>
+              </tr>
+            )}
+
+            {loadState === "ready" && users.length === 0 && (
               <tr>
                 <td colSpan={5} className="py-8 text-center text-gray-500">
                   No users match the search queries.
@@ -217,6 +307,35 @@ export default function UsersTab({
           </tbody>
         </table>
       </div>
+
+      {result && result.total > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
+          <p>
+            Showing {firstShown}–{lastShown} of {result.total} users
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              disabled={result.page <= 1}
+              className="flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" /> Previous
+            </button>
+            <span className="px-2 font-medium">
+              Page {result.page} of {result.totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.min(result.totalPages, current + 1))}
+              disabled={result.page >= result.totalPages}
+              className="flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Next <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

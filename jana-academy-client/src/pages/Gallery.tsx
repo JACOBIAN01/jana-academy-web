@@ -1,101 +1,114 @@
-import { useEffect, useState } from "react";
-import { Plus, X, Image as ImageIcon, Calendar, UserRound, Edit2, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Plus, X, Calendar, UserRound, Edit2, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import AskSignIn from "../components/Auth/AskSignIn";
+import ImageUploadField, { type ImageChoice } from "../components/UI/ImageUploadField";
 import { useAuth } from "../Auth/AuthProvider";
-import { auth } from "../Auth/auth";
-import { compressImage } from "../utils/imageCompressor";
 import { useUI } from "../context/UIContext";
+import { api, errorMessage, serverUrl } from "../utils/api";
+import { imageFileToDataUrl } from "../utils/imageCompressor";
 
 type GalleryItem = {
   _id: string;
-  imageUrl: string;
+  imagePath: string;
   bio: string;
   uploadedBy: {
     name: string;
     photoURL?: string;
-  };
+  } | null;
   createdAt: string;
 };
+
+type GalleryPage = { items: GalleryItem[]; nextCursor: string | null };
+
+const PAGE_SIZE = 24;
+const NO_IMAGE: ImageChoice = { file: null, link: "" };
 
 export default function Gallery() {
   const { user, role, loading } = useAuth();
   const { addToast, confirm } = useUI();
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [bio, setBio] = useState("");
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imageUrlInput, setImageUrlInput] = useState("");
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [image, setImage] = useState<ImageChoice>(NO_IMAGE);
+  const [editingItem, setEditingItem] = useState<GalleryItem | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const API_URL = import.meta.env.VITE_API_URL;
-
-  useEffect(() => {
-    if (imageFile) {
-      const objectUrl = URL.createObjectURL(imageFile);
-      setPreviewUrl(objectUrl);
-      return () => {
-        URL.revokeObjectURL(objectUrl);
-      };
-    } else {
-      setPreviewUrl(imageUrlInput);
-      return undefined;
-    }
-  }, [imageFile, imageUrlInput]);
+  // Bumped whenever the list starts over, so older responses are dropped.
+  const listGeneration = useRef(0);
 
   const isAdmin = role === "Admin" || role === "Super_Admin";
 
-  const fetchGallery = async () => {
-    if (!user) return;
+  const loadFirstPage = useCallback(async () => {
+    const generation = ++listGeneration.current;
     try {
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/gallery`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-      setItems(await res.json());
+      const page = await api<GalleryPage>(`/gallery?limit=${PAGE_SIZE}`);
+      if (generation !== listGeneration.current) return;
+      setItems(page.items);
+      setNextCursor(page.nextCursor);
       setStatus("ready");
     } catch (err) {
+      if (generation !== listGeneration.current) return;
       console.error("Failed to load gallery:", err);
-      // A failed refresh keeps the photos already on screen.
-      setStatus((current) => (current === "ready" ? current : "error"));
+      setStatus("error");
+    }
+  }, []);
+
+  const loadMore = async () => {
+    if (!nextCursor || isLoadingMore) return;
+    const generation = listGeneration.current;
+    setIsLoadingMore(true);
+    try {
+      const page = await api<GalleryPage>(
+        `/gallery?limit=${PAGE_SIZE}&before=${encodeURIComponent(nextCursor)}`
+      );
+      if (generation !== listGeneration.current) return;
+      setItems((current) => {
+        const seen = new Set(current.map((item) => item._id));
+        return [...current, ...page.items.filter((item) => !seen.has(item._id))];
+      });
+      setNextCursor(page.nextCursor);
+    } catch (err) {
+      addToast(errorMessage(err, "Couldn't load more photos"), "error");
+    } finally {
+      setIsLoadingMore(false);
     }
   };
 
   const retryGallery = () => {
     setStatus("loading");
-    fetchGallery();
+    loadFirstPage();
   };
 
   // Firebase restores the session after the first render, so wait for it
   // instead of reading auth.currentUser once on mount.
   useEffect(() => {
     if (!loading && user) {
-      fetchGallery();
+      loadFirstPage();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, user, API_URL]);
+  }, [loading, user, loadFirstPage]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setImageFile(e.target.files[0]);
-      setImageUrlInput(""); // Clear the URL input when a file is selected
-    }
+  const openUploader = () => {
+    setBio("");
+    setImage(NO_IMAGE);
+    setEditingItem(null);
+    setIsModalOpen(true);
   };
 
   const handleEditClick = (item: GalleryItem) => {
     setBio(item.bio);
-    setImageUrlInput(item.imageUrl);
-    setImageFile(null);
-    setPreviewUrl(item.imageUrl);
-    setEditingItemId(item._id);
+    setImage(NO_IMAGE);
+    setEditingItem(item);
     setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingItem(null);
   };
 
   const handleDeleteClick = async (id: string) => {
@@ -108,92 +121,52 @@ export default function Gallery() {
       return;
     }
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) throw new Error("No authenticated user");
-      const token = await currentUser.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/gallery/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to delete gallery item");
-      }
-
-      await fetchGallery();
+      await api(`/gallery/${id}`, { method: "DELETE" });
+      setItems((current) => current.filter((item) => item._id !== id));
       addToast("Gallery item deleted successfully.", "success");
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to delete gallery item", "error");
+      addToast(errorMessage(err, "Failed to delete gallery item"), "error");
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!bio) {
+    if (!bio.trim()) {
       addToast("Bio / Caption is required", "warning");
+      return;
+    }
+    const link = image.link.trim();
+    if (!editingItem && !image.file && !link) {
+      addToast("Please upload a file or provide a direct image link", "warning");
       return;
     }
 
     setIsUploading(true);
     try {
-      const currentUser = auth.currentUser;
-      if (!currentUser) throw new Error("No authenticated user");
-      const token = await currentUser.getIdToken();
+      // Left out on an edit, the server keeps the current image.
+      const imageUrl = image.file ? await imageFileToDataUrl(image.file) : link || undefined;
 
-      let finalImageUrl = imageUrlInput;
-
-      // Convert local file to Base64 (compress first)
-      if (imageFile) {
-        const compressedFile = await compressImage(imageFile);
-        finalImageUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = (err) => reject(err);
-          reader.readAsDataURL(compressedFile);
+      if (editingItem) {
+        const { item } = await api<{ item: GalleryItem }>(`/gallery/${editingItem._id}`, {
+          method: "PUT",
+          body: { bio, imageUrl },
         });
+        setItems((current) => current.map((old) => (old._id === item._id ? item : old)));
+        addToast("Gallery item updated successfully!", "success");
+      } else {
+        const { item } = await api<{ item: GalleryItem }>("/gallery", {
+          method: "POST",
+          body: { bio, imageUrl },
+        });
+        setItems((current) => [item, ...current.filter((old) => old._id !== item._id)]);
+        addToast("Gallery item uploaded successfully!", "success");
       }
 
-      if (!finalImageUrl) {
-        addToast("Please upload a file or provide a direct image link", "warning");
-        setIsUploading(false);
-        return;
-      }
-
-      const isEdit = !!editingItemId;
-      const url = isEdit
-        ? `${API_URL}/api/v1/gallery/${editingItemId}`
-        : `${API_URL}/api/v1/gallery`;
-      const method = isEdit ? "PUT" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          imageUrl: finalImageUrl,
-          bio,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error(isEdit ? "Failed to update gallery card" : "Failed to upload gallery card");
-      }
-
-      await fetchGallery();
-      setIsModalOpen(false);
+      closeModal();
       setBio("");
-      setImageFile(null);
-      setImageUrlInput("");
-      setEditingItemId(null);
-      addToast(isEdit ? "Gallery item updated successfully!" : "Gallery item uploaded successfully!", "success");
+      setImage(NO_IMAGE);
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to submit gallery card", "error");
+      addToast(errorMessage(err, "Failed to save gallery card"), "error");
     } finally {
       setIsUploading(false);
     }
@@ -228,12 +201,7 @@ export default function Gallery() {
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              onClick={() => {
-                setBio("");
-                setImageFile(null);
-                setImageUrlInput("");
-                setIsModalOpen(true);
-              }}
+              onClick={openUploader}
               className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-3xl border-2 border-dashed border-rose-300 bg-white hover:bg-rose-50/20 shadow-xs hover:shadow-md transition text-rose-500 gap-3 cursor-pointer p-6"
             >
               <div className="bg-rose-100 p-4 rounded-full">
@@ -287,7 +255,7 @@ export default function Gallery() {
               className="w-full relative group/card overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xs hover:shadow-lg transition self-start"
             >
               <img
-                src={item.imageUrl}
+                src={serverUrl(item.imagePath)}
                 alt={item.bio}
                 className="w-full h-auto block"
                 loading="lazy"
@@ -331,7 +299,7 @@ export default function Gallery() {
                 {/* Footer Metadata at bottom inside transparent capsule */}
                 <div className="flex items-center justify-between bg-black/65 backdrop-blur-xs rounded-2xl p-3 text-[10px] text-white/90 font-bold uppercase tracking-wider shadow-md border border-white/5">
                   <div className="flex items-center gap-1.5">
-                    {item.uploadedBy.photoURL ? (
+                    {item.uploadedBy?.photoURL ? (
                       <img
                         src={item.uploadedBy.photoURL}
                         alt={item.uploadedBy.name}
@@ -341,7 +309,7 @@ export default function Gallery() {
                       <UserRound className="w-5 h-5 p-0.5 rounded-full bg-white/10 text-white border border-white/10" />
                     )}
                     <span className="truncate max-w-24">
-                      {item.uploadedBy.name}
+                      {item.uploadedBy?.name ?? "Jana Academy"}
                     </span>
                   </div>
 
@@ -359,6 +327,19 @@ export default function Gallery() {
             </motion.div>
           ))}
         </div>
+
+        {!isLoadingGallery && status === "ready" && nextCursor && (
+          <div className="flex justify-center mt-10">
+            <button
+              type="button"
+              onClick={loadMore}
+              disabled={isLoadingMore}
+              className="bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 font-semibold px-6 py-2.5 rounded-full transition shadow-xs disabled:opacity-60 cursor-pointer"
+            >
+              {isLoadingMore ? "Loading..." : "Load more photos"}
+            </button>
+          </div>
+        )}
       </main>
 
       {/* Upload Modal */}
@@ -374,13 +355,10 @@ export default function Gallery() {
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                 <h2 className="text-xl font-bold text-gray-900">
-                  {editingItemId ? "Edit Gallery Item" : "Upload Gallery Item"}
+                  {editingItem ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>
                 <button
-                  onClick={() => {
-                    setIsModalOpen(false);
-                    setEditingItemId(null);
-                  }}
+                  onClick={closeModal}
                   className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -400,6 +378,7 @@ export default function Gallery() {
                   <textarea
                     required
                     rows={3}
+                    maxLength={1000}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Provide a one-line description of the event..."
@@ -407,90 +386,22 @@ export default function Gallery() {
                   />
                 </div>
 
-                {/* File Upload */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Upload Local Photo
-                  </label>
-                  <div className="flex items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-6 hover:bg-rose-50/20 transition relative">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                    <div className="text-center space-y-1 text-gray-500 pointer-events-none">
-                      <ImageIcon className="w-8 h-8 mx-auto text-gray-400" />
-                      <p className="text-xs font-semibold">
-                        {imageFile ? imageFile.name : "Select or drag files here"}
-                      </p>
-                      <p className="text-[10px]">PNG, JPG up to 10MB</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="text-center text-xs text-gray-400 font-medium">
-                  - OR -
-                </div>
-
-                {/* Image URL fallback */}
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Direct Image URL link
-                  </label>
-                  <input
-                    type="text"
-                    value={imageUrlInput}
-                    onChange={(e) => {
-                      setImageUrlInput(e.target.value);
-                      if (e.target.value) setImageFile(null); // URL clears file
-                    }}
-                    placeholder="https://example.com/event-photo.jpg"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-rose-500 focus:outline-none"
-                  />
-                </div>
-
-                {/* Image Preview */}
-                {previewUrl && (
-                  <div className="space-y-2">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Selected Photo Preview
-                    </label>
-                    <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-stone-950 flex items-center justify-center">
-                      <img
-                        src={previewUrl}
-                        alt="Gallery Preview"
-                        className="w-full h-full object-contain"
-                      />
-                      {/* Clear Button */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImageFile(null);
-                          setImageUrlInput("");
-                        }}
-                        className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white p-2 rounded-full transition shadow-md cursor-pointer"
-                        title="Remove photo"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                      {/* Indicator badge */}
-                      <span className="absolute bottom-3 left-3 bg-black/60 text-white text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md">
-                        {imageFile ? "📷 Local File" : "🔗 Remote URL"}
-                      </span>
-                    </div>
-                  </div>
-                )}
+                <ImageUploadField
+                  value={image}
+                  onChange={setImage}
+                  currentSrc={editingItem ? serverUrl(editingItem.imagePath) : undefined}
+                  onInvalidFile={(message) => addToast(message, "error")}
+                  fileLabel="Upload Local Photo"
+                  linkLabel="Direct Image URL link"
+                  linkPlaceholder="https://example.com/event-photo.jpg"
+                />
 
                 {/* Actions */}
                 <div className="flex gap-3 pt-4">
                   <button
                     type="button"
-                    onClick={() => {
-                      setIsModalOpen(false);
-                      setEditingItemId(null);
-                    }}
-                    className="w-1/2 bg-gray-100 hover:bg-gray-250 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
+                    onClick={closeModal}
+                    className="w-1/2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -499,7 +410,7 @@ export default function Gallery() {
                     disabled={isUploading}
                     className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none cursor-pointer flex items-center justify-center"
                   >
-                    {isUploading ? "Uploading..." : (editingItemId ? "Update Image" : "Save Image")}
+                    {isUploading ? "Uploading..." : (editingItem ? "Update Image" : "Save Image")}
                   </button>
                 </div>
               </form>

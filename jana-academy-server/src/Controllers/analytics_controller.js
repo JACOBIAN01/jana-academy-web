@@ -4,10 +4,40 @@ const { readText } = require("../Utils/validate");
 
 const DEVICE_TYPES = ["Mobile", "Tablet", "Desktop"];
 const BROWSERS = ["Chrome", "Firefox", "Edge", "Safari", "Other"];
-const VITAL_METRICS = ["LCP", "FID", "INP", "CLS", "FCP", "TTFB"];
 const VITAL_RATINGS = ["Good", "Needs Improvement", "Poor"];
 // Upper bound for any vital value (ms or s); anything larger is bogus input.
 const MAX_VITAL_VALUE = 10 * 60 * 1000;
+// IANA zone names such as "Asia/Kolkata" or "America/Argentina/Buenos_Aires".
+const TIME_ZONE_PATTERN = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+){0,2}$/;
+
+const RANGES = {
+  "24h": 24 * 60 * 60 * 1000,
+  "7d": 7 * 24 * 60 * 60 * 1000,
+  "30d": 30 * 24 * 60 * 60 * 1000,
+};
+// A visitor's page views belong to one session until they go quiet this long.
+const SESSION_GAP_MS = 30 * 60 * 1000;
+const TOP_LIST_SIZE = 5;
+
+/**
+ * Core Web Vitals and their thresholds (https://web.dev/articles/vitals).
+ * Units match what the client sends: LCP and FCP in seconds, INP and TTFB in
+ * milliseconds, CLS unitless. Ratings use the 75th percentile, like Google's.
+ */
+const VITALS = [
+  { metric: "LCP", name: "Largest Contentful Paint", good: 2.5, poor: 4, core: true,
+    format: (v) => `${v.toFixed(2)}s`, description: "Loading performance. Target: ≤ 2.5s" },
+  { metric: "INP", name: "Interaction to Next Paint", good: 200, poor: 500, core: true,
+    format: (v) => `${Math.round(v)}ms`, description: "Responsiveness to taps and clicks. Target: ≤ 200ms" },
+  { metric: "CLS", name: "Cumulative Layout Shift", good: 0.1, poor: 0.25, core: true,
+    format: (v) => v.toFixed(3), description: "Visual stability. Target: ≤ 0.1" },
+  { metric: "FCP", name: "First Contentful Paint", good: 1.8, poor: 3, core: false,
+    format: (v) => `${v.toFixed(2)}s`, description: "First text or image on screen. Target: ≤ 1.8s" },
+  { metric: "TTFB", name: "Time to First Byte", good: 800, poor: 1800, core: false,
+    format: (v) => `${Math.round(v)}ms`, description: "Server response time. Target: ≤ 800ms" },
+];
+// FID was retired in favour of INP; old FID reports are still accepted but not shown.
+const VITAL_METRICS = [...VITALS.map((v) => v.metric), "FID"];
 
 // Record a new page visit hit from the frontend
 async function recordHit(req, res) {
@@ -15,8 +45,7 @@ async function recordHit(req, res) {
     const body = req.body || {};
     const visitorId = readText(body.visitorId, { field: "visitorId", max: 100, required: true });
     const path = readText(body.path, { field: "path", max: 200, required: true });
-    const country = readText(body.country, { field: "country", max: 60 });
-    const firstError = [visitorId, path, country].find((r) => r.error);
+    const firstError = [visitorId, path].find((r) => r.error);
     if (firstError) {
       return res.status(400).json({ message: firstError.error });
     }
@@ -26,6 +55,11 @@ async function recordHit(req, res) {
 
     // Referrer URLs can legitimately be long, so truncate instead of rejecting.
     const referrer = typeof body.referrer === "string" ? body.referrer.trim().slice(0, 500) : "";
+    // The browser's time zone: a rough, honest stand-in for location.
+    const timeZone =
+      typeof body.timeZone === "string" && body.timeZone.length <= 64 && TIME_ZONE_PATTERN.test(body.timeZone)
+        ? body.timeZone
+        : undefined;
 
     await Visit.create({
       visitorId: visitorId.value,
@@ -33,7 +67,7 @@ async function recordHit(req, res) {
       referrer: referrer || "Direct",
       deviceType: DEVICE_TYPES.includes(body.deviceType) ? body.deviceType : "Desktop",
       browser: BROWSERS.includes(body.browser) ? body.browser : "Other",
-      country: country.value || "India",
+      timeZone,
     });
 
     return res.status(201).json({ message: "Hit recorded successfully" });
@@ -66,195 +100,193 @@ async function recordVital(req, res) {
   }
 }
 
-// Query aggregate analytics metrics based on time range (24h, 7d, 30d)
+/**
+ * Views, visitors, sessions, bounces and time on site, computed in MongoDB.
+ * A session is a run of one visitor's page views with no gap longer than
+ * SESSION_GAP_MS; a bounce is a session with a single page view; a session's
+ * duration is the time from its first to its last page view.
+ * Needs MongoDB 5.0+ ($setWindowFields).
+ */
+async function summarizeTraffic(match) {
+  const byVisitor = { partitionBy: "$visitorId", sortBy: { createdAt: 1 } };
+  const [summary] = await Visit.aggregate([
+    { $match: match },
+    { $project: { visitorId: 1, createdAt: 1 } },
+    {
+      $setWindowFields: {
+        ...byVisitor,
+        output: { previousAt: { $shift: { output: "$createdAt", by: -1 } } },
+      },
+    },
+    {
+      $set: {
+        startsSession: {
+          $cond: [
+            {
+              $or: [
+                { $eq: ["$previousAt", null] },
+                { $gt: [{ $subtract: ["$createdAt", "$previousAt"] }, SESSION_GAP_MS] },
+              ],
+            },
+            1,
+            0,
+          ],
+        },
+      },
+    },
+    {
+      $setWindowFields: {
+        ...byVisitor,
+        output: {
+          session: { $sum: "$startsSession", window: { documents: ["unbounded", "current"] } },
+        },
+      },
+    },
+    {
+      $group: {
+        _id: { visitorId: "$visitorId", session: "$session" },
+        views: { $sum: 1 },
+        startedAt: { $min: "$createdAt" },
+        endedAt: { $max: "$createdAt" },
+      },
+    },
+    {
+      $group: {
+        _id: "$_id.visitorId",
+        views: { $sum: "$views" },
+        sessions: { $sum: 1 },
+        bounces: { $sum: { $cond: [{ $eq: ["$views", 1] }, 1, 0] } },
+        durationMs: { $sum: { $subtract: ["$endedAt", "$startedAt"] } },
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        views: { $sum: "$views" },
+        visitors: { $sum: 1 },
+        sessions: { $sum: "$sessions" },
+        bounces: { $sum: "$bounces" },
+        durationMs: { $sum: "$durationMs" },
+      },
+    },
+  ]).allowDiskUse(true);
+
+  return summary || { views: 0, visitors: 0, sessions: 0, bounces: 0, durationMs: 0 };
+}
+
+/** Top pages, referrers, time zones, browsers and devices, in one pass. */
+async function summarizeBreakdowns(match) {
+  const top = (field) => [
+    { $match: { [field]: { $nin: [null, ""] } } },
+    { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: TOP_LIST_SIZE },
+  ];
+  const [result] = await Visit.aggregate([
+    { $match: match },
+    {
+      $facet: {
+        pages: [
+          { $group: { _id: "$path", views: { $sum: 1 }, visitors: { $addToSet: "$visitorId" } } },
+          { $project: { _id: 0, path: "$_id", views: 1, unique: { $size: "$visitors" } } },
+          { $sort: { views: -1, path: 1 } },
+          { $limit: TOP_LIST_SIZE },
+        ],
+        referrers: top("referrer"),
+        timeZones: top("timeZone"),
+        browsers: top("browser"),
+        devices: top("deviceType"),
+      },
+    },
+  ]).allowDiskUse(true);
+  return result;
+}
+
+function ratingFor(vital, value) {
+  if (value <= vital.good) return "Good";
+  if (value <= vital.poor) return "Needs Improvement";
+  return "Poor";
+}
+
+/** 75th percentile of each vital in the range, or null when none were reported. */
+async function summarizeVitals(since) {
+  return Promise.all(
+    VITALS.map(async (vital) => {
+      const filter = { metric: vital.metric, createdAt: { $gte: since } };
+      const samples = await Vital.countDocuments(filter);
+      let p75 = null;
+      if (samples > 0) {
+        const [row] = await Vital.find(filter)
+          .select("value")
+          .sort({ value: 1 })
+          .skip(Math.ceil(samples * 0.75) - 1)
+          .limit(1)
+          .lean();
+        p75 = row ? row.value : null;
+      }
+      return {
+        metric: vital.metric,
+        name: vital.name,
+        description: vital.description,
+        core: vital.core,
+        samples,
+        value: p75 === null ? null : vital.format(p75),
+        rating: p75 === null ? null : ratingFor(vital, p75),
+      };
+    })
+  );
+}
+
+const percentOf = (count, total) => (total > 0 ? Math.round((count / total) * 1000) / 10 : 0);
+
+function formatDuration(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.round(totalSeconds % 60);
+  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}
+
+/**
+ * Site analytics for `?range=24h|7d|30d` (default 7d). Every figure comes
+ * from recorded data; metrics with nothing recorded are null, never a
+ * made-up placeholder.
+ */
 async function getAnalyticsStats(req, res) {
   try {
-    const { range } = req.query; // '24h', '7d', '30d'
-    let timeLimit = 7 * 24 * 60 * 60 * 1000; // default 7 days
+    const range = Object.hasOwn(RANGES, req.query.range) ? req.query.range : "7d";
+    const since = new Date(Date.now() - RANGES[range]);
+    const match = { createdAt: { $gte: since } };
 
-    if (range === "24h") {
-      timeLimit = 24 * 60 * 60 * 1000;
-    } else if (range === "30d") {
-      timeLimit = 30 * 24 * 60 * 60 * 1000;
-    }
-
-    const sinceDate = new Date(Date.now() - timeLimit);
-
-    // Fetch visits matching range (project only necessary fields, use lean)
-    const visits = await Visit.find(
-      { createdAt: { $gte: sinceDate } },
-      "visitorId createdAt"
-    ).lean();
-
-
-    // Total Page Views
-    const totalViews = visits.length;
-
-    // Unique Visitors List
-    const visitorGroups = {};
-    visits.forEach((v) => {
-      if (!visitorGroups[v.visitorId]) {
-        visitorGroups[v.visitorId] = [];
-      }
-      visitorGroups[v.visitorId].push(v);
-    });
-
-    const uniqueVisitors = Object.keys(visitorGroups).length;
-
-    // Bounce Rate Calculation:
-    // A visitor "bounces" if they only visited exactly 1 page within the time range
-    let bouncedCount = 0;
-    Object.values(visitorGroups).forEach((hits) => {
-      if (hits.length === 1) bouncedCount++;
-    });
-    const bounceRateVal = uniqueVisitors > 0 ? (bouncedCount / uniqueVisitors) * 100 : 0;
-    const bounceRate = `${bounceRateVal.toFixed(1)}%`;
-
-    // Average Session Duration:
-    // Difference between last hit and first hit for each visitor. If 1 hit, duration = 0.
-    let totalDurationSeconds = 0;
-    let visitorsWithDurationCount = 0;
-
-    Object.values(visitorGroups).forEach((hits) => {
-      if (hits.length > 1) {
-        // Sort hits by timestamp
-        const sorted = hits.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-        const duration = (sorted[sorted.length - 1].createdAt.getTime() - sorted[0].createdAt.getTime()) / 1000; // convert to seconds
-        totalDurationSeconds += duration;
-        visitorsWithDurationCount++;
-      }
-    });
-
-    const avgDurationSeconds = visitorsWithDurationCount > 0 ? totalDurationSeconds / visitorsWithDurationCount : 0;
-    const minutes = Math.floor(avgDurationSeconds / 60);
-    const seconds = Math.floor(avgDurationSeconds % 60);
-    const durationStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-
-    // Top Visited Paths (Aggregation)
-    const pathStats = await Visit.aggregate([
-      { $match: { createdAt: { $gte: sinceDate } } },
-      { $group: { _id: "$path", count: { $sum: 1 }, uniqueSet: { $addToSet: "$visitorId" } } },
-      { $project: { path: "$_id", views: "$count", unique: { $size: "$uniqueSet" }, _id: 0 } },
-      { $sort: { views: -1 } },
-      { $limit: 5 }
+    const [traffic, breakdowns, vitals] = await Promise.all([
+      summarizeTraffic(match),
+      summarizeBreakdowns(match),
+      summarizeVitals(since),
     ]);
 
-    // Top Traffic Referrers
-    const rawReferrers = await Visit.aggregate([
-      { $match: { createdAt: { $gte: sinceDate } } },
-      { $group: { _id: "$referrer", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 5 }
-    ]);
+    const { views, visitors, sessions, bounces, durationMs } = traffic;
+    const withPercent = (rows) =>
+      rows.map((row) => ({ name: row._id, count: row.count, percent: percentOf(row.count, views) }));
 
-    const referrers = rawReferrers.map((r) => {
-      const percentageVal = totalViews > 0 ? (r.count / totalViews) * 100 : 0;
-      return {
-        name: r._id,
-        count: r.count,
-        percent: `${percentageVal.toFixed(1)}%`
-      };
-    });
-
-    // Visitors Countries
-    const countries = await Visit.aggregate([
-      { $match: { createdAt: { $gte: sinceDate } } },
-      { $group: { _id: "$country", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 5 }
-    ]).then((res) =>
-      res.map((c) => {
-        let flag = "🇮🇳";
-        if (c._id === "United States") flag = "🇺🇸";
-        else if (c._id === "United Kingdom") flag = "🇬🇧";
-        else if (c._id === "Canada") flag = "🇨🇦";
-        else if (c._id === "Germany") flag = "🇩🇪";
-        return { name: c._id, count: c.count, flag };
-      })
-    );
-
-    // Browsers Breakdown
-    const browserStats = await Visit.aggregate([
-      { $match: { createdAt: { $gte: sinceDate } } },
-      { $group: { _id: "$browser", count: { $sum: 1 } } },
-      { $sort: { count: -1 } }
-    ]);
-    const browsers = browserStats.map((b) => {
-      const percent = totalViews > 0 ? Math.round((b.count / totalViews) * 100) : 0;
-      return { name: b._id, percent, count: b.count };
-    });
-
-    // Devices Type Breakdown
-    const deviceStats = await Visit.aggregate([
-      { $match: { createdAt: { $gte: sinceDate } } },
-      { $group: { _id: "$deviceType", count: { $sum: 1 } } },
-      { $sort: { count: -1 } }
-    ]);
-    const devices = deviceStats.map((d) => {
-      const percent = totalViews > 0 ? Math.round((d.count / totalViews) * 100) : 0;
-      return { name: d._id, percent, count: d.count };
-    });
-
-    // Web Vitals Averages
-    const vitalsList = ["LCP", "FID", "CLS", "FCP", "TTFB"];
-    const vitalsResult = [];
-
-    for (const metric of vitalsList) {
-      const stats = await Vital.aggregate([
-        { $match: { metric, createdAt: { $gte: sinceDate } } },
-        { $group: { _id: "$metric", avgVal: { $avg: "$value" } } }
-      ]);
-
-      let value = "N/A";
-      let rating = "Good";
-      let description = "";
-
-      if (stats.length > 0) {
-        const val = stats[0].avgVal;
-        if (metric === "LCP") {
-          value = `${val.toFixed(1)}s`;
-          rating = val <= 2.5 ? "Good" : val <= 4.0 ? "Needs Improvement" : "Poor";
-          description = "Measures loading performance. Target: ≤ 2.5s";
-        } else if (metric === "FID") {
-          value = `${Math.round(val)}ms`;
-          rating = val <= 100 ? "Good" : val <= 300 ? "Needs Improvement" : "Poor";
-          description = "Measures page interactivity. Target: ≤ 100ms";
-        } else if (metric === "CLS") {
-          value = val.toFixed(3);
-          rating = val <= 0.1 ? "Good" : val <= 0.25 ? "Needs Improvement" : "Poor";
-          description = "Measures visual stability. Target: ≤ 0.1";
-        } else if (metric === "FCP") {
-          value = `${val.toFixed(1)}s`;
-          rating = val <= 1.8 ? "Good" : val <= 3.0 ? "Needs Improvement" : "Poor";
-          description = "First text or image paint. Target: ≤ 1.8s";
-        } else if (metric === "TTFB") {
-          value = `${Math.round(val)}ms`;
-          rating = val <= 800 ? "Good" : val <= 1800 ? "Needs Improvement" : "Poor";
-          description = "Server response quickness. Target: ≤ 800ms";
-        }
-      } else {
-        // Default benchmarks if no vitals are reported yet
-        if (metric === "LCP") { value = "1.2s"; description = "Measures loading performance. Target: ≤ 2.5s"; }
-        else if (metric === "FID") { value = "18ms"; description = "Measures page interactivity. Target: ≤ 100ms"; }
-        else if (metric === "CLS") { value = "0.02"; description = "Measures visual stability. Target: ≤ 0.1"; }
-        else if (metric === "FCP") { value = "0.7s"; description = "First text or image paint. Target: ≤ 1.8s"; }
-        else if (metric === "TTFB") { value = "240ms"; description = "Server response quickness. Target: ≤ 800ms"; }
-      }
-
-      vitalsResult.push({ metric, name: getMetricName(metric), value, rating, description });
-    }
+    const core = vitals.filter((v) => v.core);
+    const assessment = core.some((v) => v.rating === null)
+      ? "no-data"
+      : core.every((v) => v.rating === "Good")
+        ? "passed"
+        : "failed";
 
     return res.status(200).json({
-      views: totalViews,
-      unique: uniqueVisitors,
-      bounce: bounceRate,
-      duration: durationStr,
-      pages: pathStats.length > 0 ? pathStats : getFallbackPages(),
-      referrers: referrers.length > 0 ? referrers : getFallbackReferrers(totalViews),
-      countries: countries.length > 0 ? countries : getFallbackCountries(),
-      browsers: browsers.length > 0 ? browsers : getFallbackBrowsers(totalViews),
-      devices: devices.length > 0 ? devices : getFallbackDevices(totalViews),
-      vitals: vitalsResult,
+      range,
+      views,
+      unique: visitors,
+      sessions,
+      bounceRate: sessions > 0 ? percentOf(bounces, sessions) : null,
+      avgSessionDuration: sessions > 0 ? formatDuration(durationMs / sessions / 1000) : null,
+      pages: breakdowns.pages,
+      referrers: withPercent(breakdowns.referrers),
+      timeZones: withPercent(breakdowns.timeZones),
+      browsers: withPercent(breakdowns.browsers),
+      devices: withPercent(breakdowns.devices),
+      vitals,
+      vitalsAssessment: assessment,
     });
   } catch (error) {
     console.error("Get Analytics Stats Error:", error);
@@ -262,51 +294,11 @@ async function getAnalyticsStats(req, res) {
   }
 }
 
-function getMetricName(m) {
-  if (m === "LCP") return "Largest Contentful Paint";
-  if (m === "FID") return "First Input Delay";
-  if (m === "CLS") return "Cumulative Layout Shift";
-  if (m === "FCP") return "First Contentful Paint";
-  if (m === "TTFB") return "Time to First Byte";
-  return "";
-}
-
-// Fallbacks if database is brand new so that the UI stays aligned beautifully
-function getFallbackPages() {
-  return [
-    { path: "/", views: 0, unique: 0 },
-    { path: "/gallery", views: 0, unique: 0 },
-    { path: "/about", views: 0, unique: 0 },
-    { path: "/profile", views: 0, unique: 0 },
-  ];
-}
-
-function getFallbackReferrers(views) {
-  return [
-    { name: "Direct", count: views, percent: "100.0%" }
-  ];
-}
-
-function getFallbackCountries() {
-  return [
-    { name: "India", count: 0, flag: "🇮🇳" }
-  ];
-}
-
-function getFallbackBrowsers(views) {
-  return [
-    { name: "Chrome", percent: 100, count: views }
-  ];
-}
-
-function getFallbackDevices(views) {
-  return [
-    { name: "Desktop", percent: 100, count: views }
-  ];
-}
-
 module.exports = {
   recordHit,
   recordVital,
   getAnalyticsStats,
+  // Exported for tests.
+  SESSION_GAP_MS,
+  VITALS,
 };

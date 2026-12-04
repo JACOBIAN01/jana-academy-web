@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { HelpCircle, Send, CheckCircle, AlertTriangle, Clock } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
-import { auth } from "../../Auth/auth";
 import { useUI } from "../../context/UIContext";
+import { api, errorMessage } from "../../utils/api";
 
 type QuestionItem = {
   _id: string;
@@ -24,34 +24,23 @@ export default function TestYourKnowledge() {
   const [userAnswer, setUserAnswer] = useState<AnswerItem>(null);
   const [answerText, setAnswerText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const API_URL = import.meta.env.VITE_API_URL;
 
   const canReleaseQuestions = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
 
   const fetchActiveQuestion = async () => {
-    try {
-      const user = auth.currentUser;
-      if (!user) return;
-      const token = await user.getIdToken();
-      const res = await fetch(`${API_URL}/api/v1/question/active`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setQuestion(data.question);
-        setUserAnswer(data.userAnswer);
-      }
-    } catch (err) {
-      console.error("Failed to load live question:", err);
-    }
+    const data = await api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active");
+    setQuestion(data.question);
+    setUserAnswer(data.userAnswer);
   };
 
   useEffect(() => {
-    fetchActiveQuestion();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [API_URL]);
+    api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active")
+      .then((data) => {
+        setQuestion(data.question);
+        setUserAnswer(data.userAnswer);
+      })
+      .catch((err) => console.error("Failed to load live question:", err));
+  }, []);
 
   const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,33 +48,17 @@ export default function TestYourKnowledge() {
 
     setIsSubmitting(true);
     try {
-      const user = auth.currentUser;
-      if (!user) throw new Error("No authenticated user");
-      const token = await user.getIdToken();
-
-      const res = await fetch(`${API_URL}/api/v1/question/answers`, {
+      await api("/question/answers", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          questionId: question?._id,
-          answerText: answerText.trim(),
-        }),
+        body: { questionId: question?._id, answerText: answerText.trim() },
       });
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.message || "Failed to submit answer");
-      }
-
-      await fetchActiveQuestion();
       setAnswerText("");
       addToast("Answer submitted successfully!", "success");
+      await fetchActiveQuestion().catch((err) =>
+        console.error("Failed to refresh live question:", err)
+      );
     } catch (err) {
-      const error = err as Error;
-      addToast(error.message || "Failed to submit answer", "error");
+      addToast(errorMessage(err, "Failed to submit answer"), "error");
     } finally {
       setIsSubmitting(false);
     }
