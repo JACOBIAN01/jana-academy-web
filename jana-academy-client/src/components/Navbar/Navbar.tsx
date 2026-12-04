@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import { useAuth } from "../../Auth/AuthProvider";
@@ -20,10 +20,25 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
   const location = useLocation();
   const { role, appUser, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const userName = user?.displayName || "User";
   const firstName = userName.split(" ")[0];
   const points = appUser?.points || 0;
   const isActive = (path: string) => location.pathname === path;
+
+  // Escape closes the phone menu (a pop-up open over the page gets it first),
+  // and focus goes back to the menu button if it was in the menu.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector('[aria-modal="true"]')) return;
+      setIsMenuOpen(false);
+      if (navRef.current?.contains(document.activeElement)) menuButtonRef.current?.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isMenuOpen]);
 
   // Skips past the menu. The page's <main> is focusable only for the jump, so
   // clicking inside it later doesn't move focus to the whole page.
@@ -93,6 +108,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
         Skip to main content
       </a>
       <motion.nav
+        ref={navRef}
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
@@ -172,6 +188,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
             {!user && !loading && !hideSignIn && <GoogleSignIn compact />}
 
             <motion.button
+              ref={menuButtonRef}
               type="button"
               whileTap={{ scale: 0.94 }}
               onClick={() => setIsMenuOpen((current) => !current)}
