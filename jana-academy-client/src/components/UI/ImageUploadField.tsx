@@ -74,18 +74,18 @@ export default function ImageUploadField({
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
           <div className="text-center space-y-1 text-gray-500 pointer-events-none">
-            <ImageIcon className="w-8 h-8 mx-auto text-gray-400" />
+            <ImageIcon className="w-8 h-8 mx-auto text-gray-500" />
             <p className="text-xs font-semibold">
               {file ? file.name : "Select or drag files here"}
             </p>
-            <p className="text-[10px]">
+            <p className="text-xs">
               JPG, PNG or WebP up to {MAX_SOURCE_IMAGE_MB}MB (compressed automatically)
             </p>
           </div>
         </div>
       </div>
 
-      <div className="text-center text-xs text-gray-400 font-medium">- OR -</div>
+      <div className="text-center text-xs text-gray-500 font-medium">- OR -</div>
 
       <div className="space-y-2">
         <label className="block text-sm font-semibold text-gray-700">{linkLabel}</label>
@@ -107,13 +107,13 @@ export default function ImageUploadField({
               <button
                 type="button"
                 onClick={() => onChange({ file: null, link: "" })}
-                className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white p-2 rounded-full transition shadow-md cursor-pointer"
+                className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white grid h-10 w-10 place-items-center rounded-full transition shadow-md cursor-pointer"
                 title={currentSrc ? "Keep the current image" : "Remove image"}
               >
                 <X className="w-4 h-4" />
               </button>
             )}
-            <span className="absolute bottom-3 left-3 bg-black/60 text-white text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md">
+            <span className="absolute bottom-3 left-3 bg-black/60 text-white text-xs uppercase font-bold tracking-wider px-2.5 py-1 rounded-md">
               {file ? "📷 Local File" : trimmedLink ? "🔗 Remote URL" : "Current image"}
             </span>
           </div>

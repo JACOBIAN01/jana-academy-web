@@ -119,7 +119,7 @@ export default function ResultsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-400 pb-3">
+              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
                 <th className="pb-3 pr-4">🥇 1st Place</th>
                 <th className="pb-3 pr-4">🥈 2nd Place</th>
@@ -138,13 +138,13 @@ export default function ResultsTab({
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleOpenEditYearly(res)}
-                        className="px-2 py-1 rounded bg-gray-50 border border-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => onDeleteYearlyResult(res._id)}
-                        className="px-2 py-1 rounded bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -182,7 +182,7 @@ export default function ResultsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-400 pb-3">
+              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
                 <th className="pb-3 pr-4">👑 Champion</th>
                 <th className="pb-3 pr-4">🥈 Runner-up</th>
@@ -199,13 +199,13 @@ export default function ResultsTab({
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleOpenEditJaqpl(res)}
-                        className="px-2 py-1 rounded bg-gray-50 border border-gray-205 text-gray-750 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => onDeleteJaqplResult(res._id)}
-                        className="px-2 py-1 rounded bg-rose-50 border border-rose-205 text-rose-750 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
                       >
                         Delete
                       </button>

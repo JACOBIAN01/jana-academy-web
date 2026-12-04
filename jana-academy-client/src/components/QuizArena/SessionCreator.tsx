@@ -49,7 +49,7 @@ export default function SessionCreator({
 
   return (
     <div className="bg-white border border-rose-100 rounded-3xl p-5 shadow-lg shadow-rose-50/50 flex flex-col gap-4">
-      <div className="flex items-center gap-2 border-b border-gray-150 pb-3">
+      <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
         <Activity className="w-5 h-5 text-rose-600" />
         <h2 className="text-base font-bold text-gray-900">Quiz Master Controls</h2>
       </div>
@@ -59,7 +59,7 @@ export default function SessionCreator({
           <div className="p-3 bg-rose-50/20 border border-rose-100/50 rounded-2xl">
             <span className="text-xs font-semibold text-gray-500 block">Active Session:</span>
             <span className="text-sm font-bold text-gray-900 mt-0.5 block">{activeSession.name}</span>
-            <span className="text-[10px] text-gray-400 font-bold uppercase mt-1.5 block">
+            <span className="text-xs text-gray-500 font-bold uppercase mt-1.5 block">
               Status: {activeSession.status}
             </span>
           </div>
@@ -91,7 +91,7 @@ export default function SessionCreator({
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1">
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+            <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
               New Session Name
             </label>
             <input

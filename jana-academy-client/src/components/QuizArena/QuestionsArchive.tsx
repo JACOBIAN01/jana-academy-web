@@ -30,21 +30,21 @@ export default function QuestionsArchive({
     <div className="space-y-6 w-full max-w-2xl mx-auto">
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:hidden">
-        <div className="bg-white border border-gray-150 rounded-2xl p-4 shadow-xs">
-          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Total Submissions</span>
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Total Submissions</span>
           <span className="text-2xl font-black text-gray-800 block mt-1">{totalSubmissions}</span>
         </div>
-        <div className="bg-white border border-gray-150 rounded-2xl p-4 shadow-xs">
-          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Correct</span>
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Correct</span>
           <span className="text-2xl font-black text-emerald-600 block mt-1">{correctCount}</span>
         </div>
-        <div className="bg-white border border-gray-150 rounded-2xl p-4 shadow-xs">
-          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Incorrect</span>
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Incorrect</span>
           <span className="text-2xl font-black text-rose-600 block mt-1">{incorrectCount}</span>
         </div>
-        <div className="bg-white border border-gray-150 rounded-2xl p-4 shadow-xs">
-          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Pending</span>
-          <span className="text-2xl font-black text-amber-500 block mt-1">{pendingCount}</span>
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Pending</span>
+          <span className="text-2xl font-black text-amber-600 block mt-1">{pendingCount}</span>
         </div>
       </div>
 
@@ -66,14 +66,14 @@ export default function QuestionsArchive({
       </div>
 
       <aside className="w-full bg-white border border-rose-100 rounded-3xl p-5 shadow-lg shadow-rose-50/50 flex flex-col gap-4">
-        <div className="flex items-center gap-2 border-b border-gray-150 pb-3">
+        <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
           <History className="w-5 h-5 text-rose-600" />
           <h2 className="text-base font-bold text-gray-900">Session Questions</h2>
         </div>
 
         <div className="flex flex-col gap-2 overflow-y-auto max-h-[350px] md:max-h-[500px] scrollbar-hide pr-1">
           {questions.length === 0 ? (
-            <div className="text-center py-6 text-xs text-gray-400 font-semibold">
+            <div className="text-center py-6 text-xs text-gray-500 font-semibold">
               No questions released yet.
             </div>
           ) : (
@@ -89,10 +89,10 @@ export default function QuestionsArchive({
                   className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-2.5 ${
                     isSelected
                       ? "bg-rose-50/60 border-rose-200 shadow-xs"
-                      : "bg-gray-50/40 hover:bg-gray-50 border-gray-150/45"
+                      : "bg-gray-50/40 hover:bg-gray-50 border-gray-200/45"
                   }`}
                 >
-                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
+                  <span className={`text-xs font-black px-2 py-0.5 rounded-md ${
                     isSelected ? "bg-rose-100 text-rose-700" : "bg-gray-200/70 text-gray-600"
                   }`}>
                     Q{displayIdx}
@@ -118,17 +118,17 @@ export default function QuestionsArchive({
                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${
                               q.isActive ? "bg-emerald-500 animate-pulse" : "bg-gray-300"
                             }`} />
-                            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">
+                            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">
                               {q.isActive ? "Active Round" : "Archived"}
                             </span>
                           </div>
 
                           {sessionAnswers.length > 0 && (
-                            <div className="flex items-center gap-2 text-[9px] font-bold text-gray-400">
+                            <div className="flex items-center gap-2 text-xs font-bold text-gray-500">
                               <span>📝 {total}</span>
                               <span className="text-emerald-600">🟢 {correct}</span>
                               <span className="text-rose-600">🔴 {incorrect}</span>
-                              <span className="text-amber-500">⏳ {pending}</span>
+                              <span className="text-amber-700">⏳ {pending}</span>
                             </div>
                           )}
                         </div>

@@ -44,7 +44,7 @@ const ASSESSMENT = {
 } as const;
 
 function NoData() {
-  return <p className="text-sm text-gray-400 font-medium">No data for this period yet.</p>;
+  return <p className="text-sm text-gray-500 font-medium">No data for this period yet.</p>;
 }
 
 function StatCard({
@@ -61,7 +61,7 @@ function StatCard({
   return (
     <div className="bg-white border border-rose-100 rounded-3xl p-5 shadow-xs flex flex-col justify-between h-36">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">{label}</span>
+        <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">{label}</span>
         {icon}
       </div>
       <div>
@@ -239,7 +239,7 @@ export default function AnalyticsTab() {
               {data.pages.map((p) => (
                 <div key={p.path} className="flex justify-between items-center text-sm">
                   <span className="font-mono text-gray-600 truncate max-w-[160px]">{p.path}</span>
-                  <div className="flex items-center gap-4 text-xs font-semibold text-gray-400">
+                  <div className="flex items-center gap-4 text-xs font-semibold text-gray-500">
                     <span className="text-gray-800">{p.views} views</span>
                     <span>{p.unique} unique</span>
                   </div>
@@ -315,7 +315,7 @@ export default function AnalyticsTab() {
               Core Web Vitals (75th percentile)
             </h4>
             <span
-              className={`text-[10px] uppercase font-bold tracking-[2px] border px-3 py-1 rounded-full ${assessment.className}`}
+              className={`text-xs uppercase font-bold tracking-[2px] border px-3 py-1 rounded-full ${assessment.className}`}
             >
               {assessment.label}
             </span>
@@ -332,21 +332,21 @@ export default function AnalyticsTab() {
                     <h5 className="font-extrabold text-rose-600 text-sm">
                       {vital.metric}
                       {vital.core && (
-                        <span className="ml-1.5 text-[9px] font-bold text-gray-400 uppercase">Core</span>
+                        <span className="ml-1.5 text-xs font-bold text-gray-500 uppercase">Core</span>
                       )}
                     </h5>
-                    <p className="text-[10px] text-gray-400 font-bold mt-0.5">{vital.name}</p>
+                    <p className="text-xs text-gray-500 font-bold mt-0.5">{vital.name}</p>
                   </div>
                   <div className="text-right">
                     <span className="text-lg font-black text-gray-900">{vital.value ?? "No data"}</span>
                     {vital.rating && (
-                      <span className={`block text-[9px] font-bold mt-0.5 ${RATING_STYLES[vital.rating]}`}>
+                      <span className={`block text-xs font-bold mt-0.5 ${RATING_STYLES[vital.rating]}`}>
                         {vital.rating}
                       </span>
                     )}
                   </div>
                 </div>
-                <p className="text-[10px] text-gray-500 leading-relaxed mt-3 border-t border-gray-50/50 pt-2 font-medium">
+                <p className="text-xs text-gray-500 leading-relaxed mt-3 border-t border-gray-50/50 pt-2 font-medium">
                   {vital.description}
                   {vital.samples > 0 && ` · ${vital.samples.toLocaleString()} reports`}
                 </p>

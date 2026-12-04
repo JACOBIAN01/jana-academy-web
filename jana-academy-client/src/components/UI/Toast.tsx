@@ -57,9 +57,10 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       <span className="flex-1 leading-snug">{toast.message}</span>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="ml-1 p-0.5 rounded-lg hover:bg-black/5 text-gray-400 hover:text-gray-700 transition cursor-pointer shrink-0"
+        aria-label="Dismiss"
+        className="-my-2 -mr-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-black/5 text-gray-500 hover:text-gray-700 transition cursor-pointer shrink-0"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="w-4 h-4" />
       </button>
     </div>
   );

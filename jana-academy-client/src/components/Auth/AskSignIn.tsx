@@ -18,7 +18,7 @@ export default function AskSignIn() {
           />
 
           {/* Brand */}
-          <h1 className="mt-8 text-6xl font-bold text-[#FF174F] tracking-wide">
+          <h1 className="mt-8 text-6xl font-bold text-rose-600 tracking-wide">
             Jana Academy
           </h1>
 

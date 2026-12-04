@@ -541,7 +541,7 @@ export default function QuizArena() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as "sessions" | "workspace" | "archive")}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer ${
+                className={`flex-1 flex items-center justify-center gap-1.5 min-h-11 py-2.5 px-3 text-xs font-bold uppercase tracking-wider rounded-xl transition cursor-pointer ${
                   activeTab === tab.id
                     ? "bg-rose-600 text-white shadow-md shadow-rose-200"
                     : "text-gray-500 hover:bg-rose-50/50 hover:text-rose-600"
@@ -608,7 +608,7 @@ export default function QuizArena() {
                 </div>
               ) : !selectedSession ? (
                 <div className="bg-white border border-rose-100 rounded-3xl p-8 text-center shadow-xl shadow-rose-50/50">
-                  <HelpCircle className="w-12 h-12 text-rose-350 mx-auto mb-4" />
+                  <HelpCircle className="w-12 h-12 text-rose-300 mx-auto mb-4" />
                   <h3 className="text-lg font-bold text-gray-900 mb-2">No Session is Active Now</h3>
                   <p className="text-sm text-gray-500 max-w-sm mx-auto font-medium">
                     Please check back later or select an active session from the "Sessions" tab.

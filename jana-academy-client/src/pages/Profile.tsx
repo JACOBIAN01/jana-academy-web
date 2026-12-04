@@ -109,7 +109,7 @@ const Profile = () => {
                     <h1 className="text-3xl font-bold leading-tight text-gray-950 sm:text-4xl">
                       {user.displayName || "Jana Academy User"}
                     </h1>
-                    <div className="mt-2 max-w-xl text-base leading-relaxed text-gray-650">
+                    <div className="mt-2 max-w-xl text-base leading-relaxed text-gray-600">
                       <span
                         className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${roleBadge.badge}`}
                       >
@@ -125,7 +125,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-150 rounded-xl transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                       Edit Profile
@@ -145,14 +145,14 @@ const Profile = () => {
                           }
                           setIsEditing(false);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-gray-750 bg-gray-100 hover:bg-gray-150 border border-gray-200 rounded-xl transition cursor-pointer"
+                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-xl transition cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={isUpdating}
-                        className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition cursor-pointer shadow-md shadow-rose-200 disabled:bg-rose-350 disabled:shadow-none"
+                        className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition cursor-pointer shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none"
                       >
                         {isUpdating ? "Saving..." : "Save Details"}
                       </button>
@@ -167,7 +167,7 @@ const Profile = () => {
 
                 {/* Card 1: Personal Information */}
                 <div className="rounded-2xl border border-gray-200/85 bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-3 text-rose-650 border-b border-gray-100 pb-4 mb-5">
+                  <div className="flex items-center gap-3 text-rose-600 border-b border-gray-100 pb-4 mb-5">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50 border border-rose-100/50">
                       <UserRound className="h-5 w-5" />
                     </span>
@@ -176,29 +176,29 @@ const Profile = () => {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Name
                       </label>
                       <input
                         type="text"
                         value={user.displayName || ""}
                         disabled
-                        className="w-full rounded-xl border border-gray-250/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Email Address
                       </label>
                       <input
                         type="email"
                         value={user.email || ""}
                         disabled
-                        className="w-full rounded-xl border border-gray-250/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Phone Number
                       </label>
                       <input
@@ -210,13 +210,13 @@ const Profile = () => {
                         disabled={!isEditing}
                         className={`w-full rounded-xl border px-3.5 py-2 text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-250/30 cursor-not-allowed opacity-80" 
+                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
                             : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
                         }`}
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Date of Birth
                       </label>
                       <input
@@ -226,7 +226,7 @@ const Profile = () => {
                         disabled={!isEditing}
                         className={`w-full rounded-xl border px-3.5 py-2 text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-250/30 cursor-not-allowed opacity-85" 
+                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-85" 
                             : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
                         }`}
                       />
@@ -236,7 +236,7 @@ const Profile = () => {
 
                 {/* Card 2: Professional Profile */}
                 <div className="rounded-2xl border border-gray-200/85 bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-3 text-rose-655 border-b border-gray-100 pb-4 mb-5">
+                  <div className="flex items-center gap-3 text-rose-600 border-b border-gray-100 pb-4 mb-5">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50 border border-rose-100/50">
                       <Briefcase className="h-5 w-5" />
                     </span>
@@ -246,7 +246,7 @@ const Profile = () => {
                   <div className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                           Occupation
                         </label>
                         <input
@@ -258,13 +258,13 @@ const Profile = () => {
                           disabled={!isEditing}
                           className={`w-full rounded-xl border px-3.5 py-2 text-sm text-gray-800 font-semibold transition-all ${
                             !isEditing 
-                              ? "bg-gray-50 border-gray-250/30 cursor-not-allowed opacity-80" 
+                              ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
                               : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
                           }`}
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                           Education
                         </label>
                         <input
@@ -276,14 +276,14 @@ const Profile = () => {
                           disabled={!isEditing}
                           className={`w-full rounded-xl border px-3.5 py-2 text-sm text-gray-800 font-semibold transition-all ${
                             !isEditing 
-                              ? "bg-gray-50 border-gray-250/30 cursor-not-allowed opacity-80" 
+                              ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
                               : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
                           }`}
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Short Bio
                       </label>
                       <textarea
@@ -295,7 +295,7 @@ const Profile = () => {
                         disabled={!isEditing}
                         className={`w-full rounded-xl border px-3.5 py-2 text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-250/30 cursor-not-allowed opacity-80" 
+                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
                             : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
                         }`}
                       />
@@ -305,7 +305,7 @@ const Profile = () => {
 
                 {/* Card 3: Account & Location */}
                 <div className="rounded-2xl border border-gray-200/85 bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-3 text-rose-655 border-b border-gray-100 pb-4 mb-5">
+                  <div className="flex items-center gap-3 text-rose-600 border-b border-gray-100 pb-4 mb-5">
                     <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50 border border-rose-100/50">
                       <Award className="h-5 w-5" />
                     </span>
@@ -314,18 +314,18 @@ const Profile = () => {
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Points / Contribution
                       </label>
                       <input
                         type="text"
                         value={appUser?.points !== undefined ? `${appUser.points} points` : "0 points"}
                         disabled
-                        className="w-full rounded-xl border border-gray-250/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         City / Location
                       </label>
                       <input
@@ -337,31 +337,31 @@ const Profile = () => {
                         disabled={!isEditing}
                         className={`w-full rounded-xl border px-3.5 py-2 text-sm text-gray-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-250/30 cursor-not-allowed opacity-85" 
+                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-85" 
                             : "bg-white border-rose-200 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
                         }`}
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Joined Academy
                       </label>
                       <input
                         type="text"
                         value={joinedDate}
                         disabled
-                        className="w-full rounded-xl border border-gray-250/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-400">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">
                         Last Login
                       </label>
                       <input
                         type="text"
                         value={lastLoginDate}
                         disabled
-                        className="w-full rounded-xl border border-gray-250/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                   </div>

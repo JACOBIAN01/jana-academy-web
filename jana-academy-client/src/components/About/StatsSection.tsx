@@ -49,10 +49,10 @@ function Counter({ value }: { value: string }) {
 
 export default function StatsSection() {
   const stats = [
-    { value: "2019", label: "Founded", icon: Calendar, color: "text-red-700 bg-red-50 border-red-100/50" },
-    { value: "600+", label: "Members", icon: Users, color: "text-red-700 bg-red-50 border-red-100/50" },
-    { value: "50+", label: "Events", icon: Trophy, color: "text-red-700 bg-red-50 border-red-100/50" },
-    { value: "2", label: "Publications", icon: BookOpen, color: "text-red-700 bg-red-50 border-red-100/50" },
+    { value: "2019", label: "Founded", icon: Calendar, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
+    { value: "600+", label: "Members", icon: Users, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
+    { value: "50+", label: "Events", icon: Trophy, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
+    { value: "2", label: "Publications", icon: BookOpen, color: "text-rose-700 bg-rose-50 border-rose-100/50" },
   ];
 
   return (
@@ -62,7 +62,7 @@ export default function StatsSection() {
         return (
           <div
             key={item.label}
-            className="bg-white/70 backdrop-blur-md rounded-2xl border border-stone-200/50 shadow-md shadow-stone-100/40 p-6 md:p-8 flex flex-col items-center justify-center text-center transition-all duration-300 hover:border-red-100/80 hover:shadow-xl hover:shadow-red-900/5 hover:-translate-y-1.5 hover:scale-[1.015]"
+            className="bg-white/70 backdrop-blur-md rounded-2xl border border-stone-200/50 shadow-md shadow-stone-100/40 p-6 md:p-8 flex flex-col items-center justify-center text-center transition-all duration-300 hover:border-rose-100/80 hover:shadow-xl hover:shadow-rose-900/5 hover:-translate-y-1.5 hover:scale-[1.015]"
           >
             <div className={`p-3 rounded-xl border ${item.color} mb-4 flex items-center justify-center`}>
               <Icon className="h-6 w-6 stroke-[2]" />

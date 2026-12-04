@@ -78,21 +78,23 @@ export default function Footer() {
           <div className="flex items-center gap-2.5 pt-2">
             <a
               href="https://facebook.com"
+              aria-label="Facebook"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white p-2 rounded-full transition shadow-xs"
+              className="grid h-11 w-11 place-items-center bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-full transition shadow-xs"
             >
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
               </svg>
             </a>
             <a
               href="https://youtube.com"
+              aria-label="YouTube"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white p-2 rounded-full transition shadow-xs"
+              className="grid h-11 w-11 place-items-center bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white rounded-full transition shadow-xs"
             >
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.11C19.518 3.545 12 3.545 12 3.545s-7.518 0-9.388.507a3.003 3.003 0 0 0-2.11 2.11C0 8.033 0 12 0 12s0 3.967.502 5.837a3.003 3.003 0 0 0 2.11 2.11c1.87.507 9.388.507 9.388.507s7.518 0 9.388-.507a3.003 3.003 0 0 0 2.11-2.11C24 15.967 24 12 24 12s0-3.967-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
               </svg>
             </a>
@@ -109,9 +111,9 @@ export default function Footer() {
                 to={to}
                 title={title}
                 aria-label={title}
-                className="p-2 rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
+                className="grid h-11 w-11 place-items-center rounded-xl bg-rose-50/50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-100/50 hover:border-rose-600 transition shadow-xs cursor-pointer"
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-5 h-5" />
               </Link>
             ))}
           </div>
@@ -121,7 +123,7 @@ export default function Footer() {
         <div className="space-y-3 bg-rose-50/20 p-4 rounded-2xl border border-rose-100/50">
           <div>
             <h3 className="text-base font-bold text-gray-900">Send Feedback</h3>
-            <p className="text-[10px] text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-500 mt-0.5">
               Submit your suggestions or reviews directly to the administrators.
             </p>
           </div>
@@ -140,14 +142,14 @@ export default function Footer() {
                 maxLength={2000}
                 onChange={(e) => setFeedbackText(e.target.value)}
                 placeholder="Write your feedback..."
-                className="w-full rounded-xl bg-white border border-rose-100/80 p-2.5 text-xs focus:border-rose-500 focus:outline-none text-gray-800 placeholder-gray-400"
+                className="w-full rounded-xl bg-white border border-rose-100/80 p-2.5 text-sm focus:border-rose-500 focus:outline-none text-gray-800 placeholder-gray-400"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-1.5 px-3 rounded-xl text-xs transition shadow-xs cursor-pointer disabled:bg-rose-300"
+                className="w-full inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold min-h-11 py-2.5 px-3 rounded-xl text-sm transition shadow-xs cursor-pointer disabled:bg-rose-300"
               >
-                <Send className="w-3 h-3" />
+                <Send className="w-4 h-4" />
                 {isSubmitting ? "Sending..." : "Submit Feedback"}
               </button>
             </form>
@@ -156,9 +158,9 @@ export default function Footer() {
       </div>
 
       {/* Copyright Bar */}
-      <div className="border-t border-rose-100/50 bg-rose-50/10 py-4 text-center text-xs font-semibold text-gray-400">
+      <div className="border-t border-rose-100/50 bg-rose-50/10 py-4 text-center text-xs font-semibold text-gray-500">
         <p>© {new Date().getFullYear()} Jana Academy. All Rights Reserved.</p>
-        <p className="mt-0.5 text-[9px] text-gray-400 uppercase tracking-widest">
+        <p className="mt-0.5 text-xs text-gray-500 uppercase tracking-wider">
           Empowering Education, Creativity & Culture since 2019
         </p>
       </div>

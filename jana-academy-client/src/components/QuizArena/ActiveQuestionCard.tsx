@@ -88,7 +88,7 @@ export default function ActiveQuestionCard({
         <div className="flex items-center gap-3">
           <PlayCircle className="w-8 h-8 text-rose-600 flex-shrink-0" />
           <div>
-            <span className="text-[10px] text-rose-500 font-extrabold uppercase tracking-wider bg-rose-50 border border-rose-100 px-2.5 py-0.5 rounded-full">
+            <span className="text-xs text-rose-700 font-extrabold uppercase tracking-wider bg-rose-50 border border-rose-100 px-2.5 py-0.5 rounded-full">
               {isPastSession ? `Past session · ${session.status}` : session.status}
             </span>
             <h2 className="text-xl font-black text-gray-900 mt-1">{session.name}</h2>
@@ -96,7 +96,7 @@ export default function ActiveQuestionCard({
         </div>
 
         {session.startTime && (
-          <div className="text-right text-[11px] text-gray-400 font-bold uppercase tracking-wider bg-gray-50 border border-gray-150/50 px-3 py-1.5 rounded-xl">
+          <div className="text-right text-xs text-gray-500 font-bold uppercase tracking-wider bg-gray-50 border border-gray-200/50 px-3 py-1.5 rounded-xl">
             Start Time: {formatIndianTime(session.startTime)} IST
           </div>
         )}
@@ -106,7 +106,7 @@ export default function ActiveQuestionCard({
       {question ? (
         <div className="space-y-6">
           <div className="bg-rose-50/30 border border-rose-50/70 rounded-2xl p-5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-3 text-[10px] text-rose-400 font-bold uppercase tracking-wider select-none">
+            <div className="absolute top-0 right-0 p-3 text-xs text-rose-700 font-bold uppercase tracking-wider select-none">
               Released at {formatIndianTime(question.releasedAt)} IST
             </div>
             <p className="text-gray-800 font-bold text-base leading-relaxed mt-2">
@@ -117,8 +117,8 @@ export default function ActiveQuestionCard({
           {/* User Submission Flow */}
           {userAnswer ? (
             <div className="space-y-4">
-              <div className="border border-gray-150 rounded-2xl p-4 bg-gray-50 text-sm relative">
-                <span className="text-[10px] text-gray-400 font-bold uppercase absolute top-3 right-3">
+              <div className="border border-gray-200 rounded-2xl p-4 bg-gray-50 text-sm relative">
+                <span className="text-xs text-gray-500 font-bold uppercase absolute top-3 right-3">
                   Submitted at {formatIndianTime(userAnswer.createdAt)} IST
                 </span>
                 <p className="text-gray-500 font-bold text-xs uppercase tracking-wider">Your Answer:</p>
@@ -180,7 +180,7 @@ export default function ActiveQuestionCard({
                 </form>
               ) : (
                 <div className="text-center py-6 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
-                  <p className="text-sm font-semibold text-gray-400">
+                  <p className="text-sm font-semibold text-gray-500">
                     {!question.isActive
                       ? "Submissions are closed for this archived question."
                       : session.status === "Ended"
@@ -194,7 +194,7 @@ export default function ActiveQuestionCard({
 
           {/* Quiz Master: Release Next Question Form */}
           {canRelease && (
-            <div className="border-t border-gray-150 pt-5 mt-4">
+            <div className="border-t border-gray-200 pt-5 mt-4">
               <form onSubmit={handleRelease} className="space-y-4 max-w-lg mx-auto text-left">
                 <div className="space-y-2">
                   <label className="block text-sm font-bold text-gray-700">
@@ -226,7 +226,7 @@ export default function ActiveQuestionCard({
         /* Empty Question Frame */
         <div className="text-center py-8">
           {isPastSession || session.status === "Ended" ? (
-            <div className="py-6 text-center text-sm font-semibold text-gray-400 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
+            <div className="py-6 text-center text-sm font-semibold text-gray-500 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
               No questions were released in this session.
             </div>
           ) : isQuizMasterOrAdmin ? (
@@ -256,7 +256,7 @@ export default function ActiveQuestionCard({
                 </button>
               </form>
             ) : (
-              <div className="py-6 text-center text-sm font-semibold text-gray-400 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
+              <div className="py-6 text-center text-sm font-semibold text-gray-500 border border-dashed border-gray-200 rounded-2xl bg-gray-50/50">
                 You must start the session using the control panel before releasing a question.
               </div>
             )
