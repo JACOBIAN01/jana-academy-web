@@ -11,14 +11,15 @@ export default function AskSignIn() {
         <Navbar user={user} hideSignIn />
 
         <main id="main" className="flex flex-col items-center justify-center px-6 py-16">
+          {/* The heading below names the academy, so the logo isn't read too. */}
           <img
             src={logo}
-            alt="Jana Academy"
+            alt=""
             className="w-48 h-48 rounded-full shadow-xl"
           />
 
-          {/* Brand */}
-          <h1 className="mt-8 text-6xl font-bold text-rose-600 tracking-wide">
+          {/* Brand: smaller on phones so it stays on one line. */}
+          <h1 className="mt-8 text-4xl sm:text-6xl font-bold text-rose-600 tracking-wide text-center">
             Jana Academy
           </h1>
 
