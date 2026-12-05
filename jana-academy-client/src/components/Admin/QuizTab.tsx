@@ -204,7 +204,7 @@ export default function QuizTab({
               value={awardedPoints}
               onChange={(e) => setAwardedPoints(Number(e.target.value))}
               placeholder="E.g. 10"
-              className="w-full text-center rounded-xl border border-field py-2.5 font-bold focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none bg-white"
+              className="w-full text-center rounded-xl border border-field py-2.5 font-bold focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
             />
 
             <div className="flex gap-2">

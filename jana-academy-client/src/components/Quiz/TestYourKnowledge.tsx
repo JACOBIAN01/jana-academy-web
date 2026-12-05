@@ -168,7 +168,7 @@ export default function TestYourKnowledge() {
                   maxLength={2000}
                   onChange={(e) => setAnswerText(e.target.value)}
                   placeholder="Write your answer description here..."
-                  className="w-full rounded-2xl border border-field p-4 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none text-base sm:text-sm text-gray-800"
+                  className="w-full rounded-2xl border border-field p-4 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden text-base sm:text-sm text-gray-800"
                 />
                 <button
                   type="submit"

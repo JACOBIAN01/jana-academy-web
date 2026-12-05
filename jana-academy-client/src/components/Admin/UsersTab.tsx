@@ -134,7 +134,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
             placeholder="Search user name or email..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full rounded-2xl border border-field pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none"
+            className="w-full rounded-2xl border border-field pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden"
           />
         </div>
 
@@ -146,7 +146,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               setRoleFilter(e.target.value);
               setPage(1);
             }}
-            className="w-1/2 md:w-auto rounded-xl border border-field px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white"
+            className="w-1/2 md:w-auto rounded-xl border border-field px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white"
           >
             <option value="all">All Roles</option>
             <option value="Super_Admin">Super Admins</option>
@@ -162,7 +162,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="w-1/2 md:w-auto rounded-xl border border-field px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white"
+            className="w-1/2 md:w-auto rounded-xl border border-field px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white"
           >
             <option value="all">All Statuses</option>
             <option value="Active">Active Only</option>
@@ -250,7 +250,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                           disabled={isSelf || isTargetHigher}
                           value={u.role}
                           onChange={(e) => onRoleChange(u._id, e.target.value)}
-                          className="rounded-lg border border-field px-2 py-1 text-base sm:text-xs font-bold text-gray-700 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="rounded-lg border border-field px-2 py-1 text-base sm:text-xs font-bold text-gray-700 focus:outline-hidden focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {/* The user's current role is always listed, so the select shows it. */}
                           {ROLES.filter((r) => canGrant(r) || r === u.role).map((r) => (

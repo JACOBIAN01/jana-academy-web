@@ -258,7 +258,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={config.textPlaceholder}
-                  className={`w-full rounded-2xl border border-field p-3.5 focus:outline-none text-base sm:text-sm text-gray-800 ${classes.textarea}`}
+                  className={`w-full rounded-2xl border border-field p-3.5 focus:outline-hidden text-base sm:text-sm text-gray-800 ${classes.textarea}`}
                 />
               </div>
 
