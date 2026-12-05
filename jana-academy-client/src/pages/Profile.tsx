@@ -61,8 +61,6 @@ const Profile = () => {
   }
 
   const roleBadge = ROLE_BADGES[role ?? "User"];
-  // No photo on the account: show the academy logo, as the menu bar does.
-  const photoUrl = user.photoURL || appUser?.photoURL;
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
     : "Not available";
@@ -103,7 +101,9 @@ const Profile = () => {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end mt-8">
                   {/* The name is the heading beside it. */}
                   <UserPhoto
-                    src={photoUrl}
+                    // The Google account photo, then the one saved with the
+                    // profile, then the academy logo.
+                    src={[user.photoURL, appUser?.photoURL]}
                     className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover shadow-xl shadow-gray-200 sm:h-32 sm:w-32"
                   />
 

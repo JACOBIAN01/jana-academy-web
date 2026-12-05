@@ -154,7 +154,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                 </span>
 
                 <UserPhoto
-                  src={user.photoURL}
+                  src={[user.photoURL, appUser?.photoURL]}
                   className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover flex-shrink-0"
                 />
                 <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-700 flex-shrink-0">
