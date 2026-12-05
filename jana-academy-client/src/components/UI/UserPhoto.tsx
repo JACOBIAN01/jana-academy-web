@@ -9,16 +9,21 @@ type Props = {
   fallback?: ReactNode;
 };
 
+// Photo addresses that failed to load, kept until the page reloads. Each page
+// draws its own menu bar, so without this a broken photo would be fetched
+// again, and show as an empty circle, on every page change.
+const failedPhotos = new Set<string>();
+
 /**
  * A person's photo. Google photo links can expire or be refused, so a photo
  * that fails to load is swapped for the fallback instead of a broken image.
  * Always decorative (alt=""): the person's name is shown or read beside it.
  */
 export default function UserPhoto({ src, className, fallback }: Props) {
-  // Remembers which address failed, so a new photo address gets a fresh try.
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  // Re-renders once a photo fails, to show the fallback.
+  const [, setFailures] = useState(0);
 
-  if (!src || src === failedSrc) {
+  if (!src || failedPhotos.has(src)) {
     return fallback ?? <img src={Logo} alt="" className={className} />;
   }
 
@@ -28,7 +33,10 @@ export default function UserPhoto({ src, className, fallback }: Props) {
       alt=""
       // Google's photo server can refuse requests that send the page address.
       referrerPolicy="no-referrer"
-      onError={() => setFailedSrc(src)}
+      onError={() => {
+        failedPhotos.add(src);
+        setFailures((n) => n + 1);
+      }}
       className={className}
     />
   );
