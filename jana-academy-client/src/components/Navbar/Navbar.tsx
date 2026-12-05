@@ -1,10 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import { useAuth } from "../../Auth/AuthProvider";
 import GoogleSignIn from "../Auth/GoogleSignIn";
+
+// Real links, so pages can be opened in a new tab and are announced as links.
+const MotionLink = motion.create(Link);
 
 type NavbarProps = {
   user?: {
@@ -16,7 +19,6 @@ type NavbarProps = {
 };
 
 export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
-  const navigate = useNavigate();
   const location = useLocation();
   const { role, appUser, loading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -51,50 +53,17 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
     main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
   }
 
-  function handleNavigate(path: string) {
-    navigate(path);
-    setIsMenuOpen(false);
-  }
-
-  function handleAboutNavigate() {
-    handleNavigate("/about");
-  }
-  function handleHomeNavigate() {
-    handleNavigate("/");
-  }
-  function handleProfileNavigate() {
-    handleNavigate("/profile");
-  }
+  const closeMenu = () => setIsMenuOpen(false);
 
   const navItems = [
-    { label: "Home", path: "/", icon: Home, onClick: handleHomeNavigate },
-    {
-      label: "About Us",
-      path: "/about",
-      icon: Info,
-      onClick: handleAboutNavigate,
-    },
-    {
-      label: "Gallery",
-      path: "/gallery",
-      icon: Image,
-      onClick: () => handleNavigate("/gallery"),
-    },
-    {
-      label: "Quiz Arena",
-      path: "/quiz-arena",
-      icon: HelpCircle,
-      onClick: () => handleNavigate("/quiz-arena"),
-    },
+    { label: "Home", path: "/", icon: Home },
+    { label: "About Us", path: "/about", icon: Info },
+    { label: "Gallery", path: "/gallery", icon: Image },
+    { label: "Quiz Arena", path: "/quiz-arena", icon: HelpCircle },
   ];
 
   if (role === "Admin" || role === "Super_Admin") {
-    navItems.push({
-      label: "Manage",
-      path: "/manage",
-      icon: Settings,
-      onClick: () => handleNavigate("/manage"),
-    });
+    navItems.push({ label: "Manage", path: "/manage", icon: Settings });
   }
 
   return (
@@ -115,32 +84,31 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
         className="sticky top-3 z-50 w-[96%] max-w-7xl mx-auto rounded-3xl md:rounded-full bg-white/95 shadow-lg shadow-rose-100/60 ring-1 ring-gray-100 backdrop-blur px-4 py-2.5 md:px-6"
       >
         <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleHomeNavigate}
+          <Link
+            to="/"
+            onClick={closeMenu}
             className="flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 flex-shrink-0"
-            aria-label="Go to home page"
+            aria-label="Jana Academy home"
           >
             <img
               className="h-10 w-10 rounded-full object-cover md:h-11 md:w-11"
               src={Logo}
-              alt="Jana Academy"
+              alt=""
             />
             <span className="hidden sm:inline text-base md:text-lg lg:text-xl font-black text-rose-600 tracking-tight">
               Jana Academy
             </span>
-          </button>
+          </Link>
 
           <div className="hidden items-center gap-1 lg:gap-1.5 md:flex">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
-                <motion.button
+                <MotionLink
                   key={item.path}
-                  type="button"
+                  to={item.path}
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={item.onClick}
                   aria-current={isActive(item.path) ? "page" : undefined}
                   className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs lg:px-4 lg:py-2.5 lg:text-sm font-bold tracking-tight whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
                       ? "bg-rose-50 text-rose-700"
@@ -149,39 +117,40 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                 >
                   <Icon className="h-4 w-4" />
                   {item.label}
-                </motion.button>
+                </MotionLink>
               );
             })}
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {user && (
-              <motion.button
-                type="button"
+              <MotionLink
+                to="/profile"
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.97 }}
-                onClick={handleProfileNavigate}
+                onClick={closeMenu}
                 className={`flex items-center gap-1.5 rounded-full p-1 pr-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-3 flex-shrink-0 ${isActive("/profile")
                     ? "bg-rose-50 text-rose-700"
                     : "hover:bg-pink-50 text-gray-700"
                   }`}
-                aria-label="Open profile page"
                 aria-current={isActive("/profile") ? "page" : undefined}
               >
+                {/* Read as "Profile: Welcome, Ana, 80 points". */}
+                <span className="sr-only">Profile: </span>
                 <span className="hidden lg:inline text-xs font-bold text-gray-600 tracking-tight whitespace-nowrap">
                   Welcome, {firstName}
                 </span>
 
                 <img
                   src={user.photoURL || Logo}
-                  alt={userName}
-                  title={userName}
+                  alt=""
                   className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover flex-shrink-0"
                 />
                 <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-700 flex-shrink-0">
-                  🔥 {points}
+                  <span aria-hidden="true">🔥</span> {points}
+                  <span className="sr-only"> points</span>
                 </span>
-              </motion.button>
+              </MotionLink>
             )}
 
             {/* Public pages need a way in; hidden while Firebase restores a session. */}
@@ -218,10 +187,10 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <button
+                    <Link
                       key={item.path}
-                      type="button"
-                      onClick={item.onClick}
+                      to={item.path}
+                      onClick={closeMenu}
                       aria-current={isActive(item.path) ? "page" : undefined}
                       className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
                           ? "bg-rose-50 text-rose-700"
@@ -230,14 +199,14 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                     >
                       <Icon className="h-5 w-5" />
                       {item.label}
-                    </button>
+                    </Link>
                   );
                 })}
 
                 {user && (
-                  <button
-                    type="button"
-                    onClick={handleProfileNavigate}
+                  <Link
+                    to="/profile"
+                    onClick={closeMenu}
                     aria-current={isActive("/profile") ? "page" : undefined}
                     className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive("/profile")
                         ? "bg-rose-50 text-rose-700"
@@ -246,7 +215,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                   >
                     <UserRound className="h-5 w-5" />
                     Profile
-                  </button>
+                  </Link>
                 )}
               </div>
             </motion.div>
