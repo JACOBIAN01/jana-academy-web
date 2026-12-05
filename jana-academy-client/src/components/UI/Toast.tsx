@@ -104,6 +104,15 @@ function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
   );
 }
 
+/** Input types that don't bring up a keyboard when focused. */
+const NON_TEXT_INPUTS = new Set(["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"]);
+
+/** Whether focusing the element opens the on-screen keyboard on a phone. */
+function isTextEntry(el: HTMLElement) {
+  if (el instanceof HTMLInputElement) return !NON_TEXT_INPUTS.has(el.type);
+  return el instanceof HTMLTextAreaElement || el.isContentEditable;
+}
+
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Where focus was before it moved into the messages.
@@ -124,7 +133,9 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
         const i = buttons.indexOf(e.currentTarget);
         next = buttons[i + 1] ?? buttons[i - 1];
       }
-      const back = returnFocusTo.current?.isConnected ? returnFocusTo.current : null;
+      let back = returnFocusTo.current?.isConnected ? returnFocusTo.current : null;
+      // Refocusing a text box after a tap would pop the phone keyboard back up.
+      if (!fromKeyboard && back && isTextEntry(back)) back = null;
       (next ?? back)?.focus({ preventScroll: !fromKeyboard });
     }
     onDismiss(id);
