@@ -51,8 +51,8 @@ export default function QuizArenaSidebar({
   const isAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
 
   return (
-    <aside className="w-full bg-white border border-laal-100 rounded-md flex flex-col gap-0 overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3.5">
+    <aside className="w-full bg-white border border-stone-200 rounded-md flex flex-col gap-0 overflow-hidden">
+      <div className="flex items-center gap-2 border-b border-stone-200 px-4 py-3.5">
         <div className="w-8 h-8 rounded-sm bg-laal-50 flex items-center justify-center">
           <Layers className="w-4 h-4 text-laal-600" />
         </div>
@@ -70,7 +70,7 @@ export default function QuizArenaSidebar({
             No quiz sessions yet.
           </div>
         ) : (
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-stone-200">
             {sessions.map((session) => {
               const isSelected = selectedSessionId === session._id;
               const status = statusConfig[session.status];
@@ -81,7 +81,7 @@ export default function QuizArenaSidebar({
                 <li
                   key={session._id}
                   className={`flex items-center border-l-2 transition-colors ${
-                    isSelected ? "border-l-laal-500 bg-laal-50/50" : "border-l-transparent hover:bg-stone-50/70"
+                    isSelected ? "border-l-laal-500 bg-laal-50" : "border-l-transparent hover:bg-stone-50/70"
                   }`}
                 >
                   <button
@@ -94,7 +94,7 @@ export default function QuizArenaSidebar({
                       {session.name}
                     </span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 font-semibold">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-sm font-semibold whitespace-nowrap ${status.className}`}>
                         {status.icon}
                         {status.label}
                       </span>

@@ -8,10 +8,12 @@
    Palette (Tailwind's stone ramp plus the two ramps defined below):
    Brand:   laal-600 sindoor buttons and borders (hover laal-700 alta);
             laal-700 for red text on laal-50
-   Honours: zari (gold) thread; zari-700 or darker for gold text
+   Honours: zari (gold) thread; zari-50 rows with zari-800 labels; zari-700
+            or darker for any gold text
    Text:    stone-900 headings, stone-600 body, stone-500 lowest for readable
             text (4.5:1 on white and on laal-50)
-   Success: emerald; warnings: amber; destructive: red-600
+   Success: emerald; warnings: amber (amber-700 under white text);
+            deleting asks first in a laal confirm dialog
    Fields:  border-field, stone-500 placeholders, laal-500 border + 1px ring
             on focus
    A class with a shade the ramp doesn't have, like stone-150, outputs no CSS. */

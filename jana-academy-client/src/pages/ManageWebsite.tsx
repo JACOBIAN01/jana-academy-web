@@ -218,12 +218,12 @@ export default function ManageWebsite() {
   if (!isAuthorized) {
     return (
       <main className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="bg-white rounded-md p-8 max-w-sm w-full text-center border border-laal-100 space-y-6">
-          <div className="w-16 h-16 bg-laal-50 rounded-md flex items-center justify-center text-laal-600 mx-auto">
+        <div className="bg-white rounded-md p-8 max-w-sm w-full text-center border border-stone-200 space-y-6">
+          <div className="w-16 h-16 bg-laal-50 rounded-full flex items-center justify-center text-laal-600 mx-auto">
             <Trophy className="w-8 h-8" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-stone-900">Access Restricted</h1>
+            <h1 className="text-2xl text-stone-900">Access Restricted</h1>
             <p className="text-sm text-stone-500 mt-2">
               This panel is only accessible to authenticated Administrators or Super Admins.
             </p>
@@ -245,15 +245,13 @@ export default function ManageWebsite() {
 
       <main id="main" className="max-w-7xl mx-auto px-4 mt-8">
         {/* Dashboard Header */}
-        <div className="flex flex-col md:flex-col md:items-center md:justify-between gap-4 mb-8">
-          <div className="text-left">
-            <h1 className="text-3xl font-extrabold text-stone-950 text-center">
-              Academy Management Dashboard
-            </h1>
-          </div>
-         
+        <div className="flex flex-col gap-6 mb-8">
+          <h1 className="text-4xl text-stone-900">
+            Academy Management Dashboard
+          </h1>
+
           {/* Navigation Tab buttons */}
-          <div className="flex items-center gap-1.5 bg-white border border-laal-100/60 p-1.5 rounded-md overflow-x-auto whitespace-nowrap">
+          <div className="flex items-stretch border-b border-stone-200 overflow-x-auto whitespace-nowrap">
             {[
               { id: "overview", label: "Overview", icon: Activity },
               { id: "users", label: "Users", icon: Users },
@@ -268,11 +266,13 @@ export default function ManageWebsite() {
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setActiveTab(tab.id as TabType)}
-                  className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-sm transition cursor-pointer ${
+                  aria-current={activeTab === tab.id ? "true" : undefined}
+                  className={`flex items-center gap-2 min-h-12 -mb-px border-b-[3px] px-4 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
                     activeTab === tab.id
-                      ? "bg-laal-50 text-laal-600"
-                      : "text-stone-700 hover:bg-stone-50 hover:text-laal-600"
+                      ? "border-laal-600 text-laal-700"
+                      : "border-transparent text-stone-600 hover:text-laal-700"
                   }`}
                 >
                   <Icon className="w-4 h-4" />

@@ -338,7 +338,7 @@ export default function Gallery() {
               className="bg-white rounded-md shadow-xl w-full max-w-lg overflow-hidden border border-stone-200 max-h-[90vh] flex flex-col outline-none"
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200">
                 <h2 id={`${fieldId}-title`} className="text-2xl text-stone-900">
                   {editingItem ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>

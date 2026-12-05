@@ -108,8 +108,8 @@ export default function ResultsTab({
   return (
     <div className="space-y-8 animate-fade-in text-left">
       {/* Yearly Results Grid/Management */}
-      <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6">
-        <div className="flex justify-between items-center border-b border-stone-50 pb-3">
+      <div className="bg-white border border-stone-200 rounded-md p-6 md:p-8 space-y-6">
+        <div className="flex justify-between items-center border-b border-stone-200 pb-3">
           <h3 className="text-lg font-bold text-stone-900">
             Yearly Quiz Session Final Results
           </h3>
@@ -124,7 +124,7 @@ export default function ResultsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
+              <tr className="border-b border-stone-200 text-sm font-semibold text-stone-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
                 <th className="pb-3 pr-4">🥇 1st Place</th>
                 <th className="pb-3 pr-4">🥈 2nd Place</th>
@@ -132,7 +132,7 @@ export default function ResultsTab({
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-50 text-sm">
+            <tbody className="divide-y divide-stone-200 text-sm">
               {yearlyResults.map((res) => (
                 <tr key={res._id} className="hover:bg-laal-50/10">
                   <td className="py-3 pr-4 font-bold text-stone-900">{res.year}</td>
@@ -171,8 +171,8 @@ export default function ResultsTab({
       </div>
 
       {/* JAQPL Results Grid/Management */}
-      <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6">
-        <div className="flex justify-between items-center border-b border-stone-50 pb-3">
+      <div className="bg-white border border-stone-200 rounded-md p-6 md:p-8 space-y-6">
+        <div className="flex justify-between items-center border-b border-stone-200 pb-3">
           <h3 className="text-lg font-bold text-stone-900">
             Jana Academy Quiz Premier League
           </h3>
@@ -187,14 +187,14 @@ export default function ResultsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
+              <tr className="border-b border-stone-200 text-sm font-semibold text-stone-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
                 <th className="pb-3 pr-4">👑 Champion</th>
                 <th className="pb-3 pr-4">🥈 Runner-up</th>
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-50 text-sm">
+            <tbody className="divide-y divide-stone-200 text-sm">
               {jaqplResults.map((res) => (
                 <tr key={res._id} className="hover:bg-laal-50/10">
                   <td className="py-3 pr-4 font-bold text-stone-900">{res.year}</td>

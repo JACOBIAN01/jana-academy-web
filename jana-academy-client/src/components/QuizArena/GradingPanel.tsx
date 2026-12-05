@@ -63,15 +63,15 @@ export default function GradingPanel({
       {/* Submissions Table */}
       <div className="bg-white border border-stone-200 rounded-md overflow-hidden">
         {/* Table header */}
-        <div className="grid grid-cols-[1fr_2fr_auto_auto] gap-0 border-b border-stone-100 bg-stone-50/60 px-4 py-2.5">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-stone-500">Student</span>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-stone-500">Answer</span>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-stone-500 text-center px-3">Time</span>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-stone-500 text-right">Grade</span>
+        <div className="grid grid-cols-[1fr_2fr_auto_auto] gap-0 border-b border-stone-200 bg-stone-50/60 px-4 py-2.5">
+          <span className="text-sm font-semibold text-stone-500">Student</span>
+          <span className="text-sm font-semibold text-stone-500">Answer</span>
+          <span className="text-sm font-semibold text-stone-500 text-center px-3">Time</span>
+          <span className="text-sm font-semibold text-stone-500 text-right">Grade</span>
         </div>
 
         {/* Scrollable rows */}
-        <div className="max-h-[420px] overflow-y-auto divide-y divide-stone-100">
+        <div className="max-h-[420px] overflow-y-auto divide-y divide-stone-200">
           {filteredSubmissions.length === 0 ? (
             <div className="text-center py-10 text-sm font-semibold text-stone-500">
               No submissions match the selected filter.
@@ -84,7 +84,7 @@ export default function GradingPanel({
                   sub.isCorrect === true
                     ? "bg-emerald-50/30"
                     : sub.isCorrect === false
-                    ? "bg-laal-50/30"
+                    ? "bg-laal-50"
                     : "hover:bg-stone-50/60"
                 }`}
               >

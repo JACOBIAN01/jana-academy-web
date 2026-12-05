@@ -70,8 +70,8 @@ export default function FeedbackTab() {
   };
 
   return (
-    <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6 animate-fade-in text-left">
-      <h3 className="text-lg font-bold text-stone-900 border-b border-stone-50 pb-3">
+    <div className="bg-white border border-stone-200 rounded-md p-6 md:p-8 space-y-6 animate-fade-in text-left">
+      <h3 className="text-lg font-bold text-stone-900 border-b border-stone-200 pb-3">
         Student Suggestion & Feedback Box
       </h3>
 
@@ -79,22 +79,22 @@ export default function FeedbackTab() {
         {feedbacks.map((f) => (
           <div
             key={f._id}
-            className="border border-laal-100/50 rounded-md p-5 hover:bg-laal-50/5 transition space-y-3"
+            className="border border-stone-200 rounded-md p-5 hover:bg-stone-50 transition space-y-3"
           >
             <p className="text-sm text-stone-700 italic leading-relaxed">
               "{f.feedbackText}"
             </p>
 
-            <div className="flex items-center gap-3 border-t border-stone-50 pt-3">
+            <div className="flex items-center gap-3 border-t border-stone-200 pt-3">
               <UserPhoto
                 src={f.userId?.photoURL}
-                className="w-8 h-8 rounded-full border border-laal-50 object-cover"
+                className="w-8 h-8 rounded-full border border-stone-200 object-cover"
               />
               <div>
                 <p className="text-xs font-bold text-stone-900">
                   {f.userId?.name || "Deleted User"}
                 </p>
-                <p className="text-xs text-stone-500 uppercase font-semibold tracking-wider mt-0.5">
+                <p className="text-sm text-stone-500 font-semibold mt-0.5">
                   {new Date(f.createdAt).toLocaleDateString()}
                 </p>
               </div>

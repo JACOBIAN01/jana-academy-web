@@ -520,7 +520,7 @@ export default function QuizArena() {
   // Without a list there is nothing to show, so say it failed instead of "no session".
   const sessionsFailed = sessionsError && sessions.length === 0;
   const sessionsLoadError = (
-    <div className="bg-white border border-laal-100 rounded-md p-8 text-center">
+    <div className="bg-white border border-stone-200 rounded-md p-8 text-center">
       <h3 className="text-lg font-bold text-stone-900 mb-2">Couldn't load quiz sessions</h3>
       <p className="text-sm text-stone-500 max-w-sm mx-auto font-medium mb-4">
         Check your connection and try again.
@@ -536,21 +536,22 @@ export default function QuizArena() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white print:bg-white print:from-white print:to-white">
-      {/* Navbar hidden when exporting to PDF */}
-      <div className="print:hidden sticky top-3 z-50">
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Navbar hidden when exporting to PDF. The wrapper is what sticks:
+          the bar inside can only stick within its parent. */}
+      <div className="print:hidden sticky top-0 z-50">
         <Navbar user={user} />
       </div>
 
       <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-4 py-8 flex flex-col gap-6 print:py-0 print:px-0">
 
         {/* Universal Tab Selector Bar (Desktop & Mobile) */}
-        <div className="flex justify-center bg-white/70 p-1.5 rounded-md ring-1 ring-stone-100/50 border border-laal-100/60 print:hidden">
-          <div className="flex items-center gap-1.5 w-full max-w-2xl">
+        <div className="border-b border-stone-200 print:hidden">
+          <div className="flex items-stretch">
             {[
-              { id: "sessions", label: "Sessions", icon: <Layers className="w-3.5 h-3.5" /> },
-              { id: "workspace", label: "Live Workspace", icon: <Zap className="w-3.5 h-3.5" /> },
-              { id: "archive", label: "Questions Archive", icon: <Archive className="w-3.5 h-3.5" /> },
+              { id: "sessions", label: "Sessions", icon: <Layers className="w-4 h-4" /> },
+              { id: "workspace", label: "Live Workspace", icon: <Zap className="w-4 h-4" /> },
+              { id: "archive", label: "Questions Archive", icon: <Archive className="w-4 h-4" /> },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -558,10 +559,10 @@ export default function QuizArena() {
                 onClick={() => setActiveTab(tab.id as "sessions" | "workspace" | "archive")}
                 aria-current={activeTab === tab.id ? "true" : undefined}
                 // Icon above the label on phones, so all three fit at 320px.
-                className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-h-11 py-2 px-2 sm:py-2.5 sm:px-3 text-xs font-bold uppercase tracking-wider rounded-sm transition cursor-pointer ${
+                className={`flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-12 -mb-px border-b-[3px] py-2 px-2 sm:px-5 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
                   activeTab === tab.id
-                    ? "bg-laal-600 text-white "
-                    : "text-stone-500 hover:bg-laal-50/50 hover:text-laal-600"
+                    ? "border-laal-600 text-laal-700"
+                    : "border-transparent text-stone-600 hover:text-laal-700"
                 }`}
               >
                 {tab.icon}
@@ -613,7 +614,7 @@ export default function QuizArena() {
               </h2>
               {/* IST Clock Badge — top-right corner of workspace */}
               <div className="flex justify-end">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-laal-600 text-white rounded-sm font-bold text-xs tracking-wide">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-laal-600 text-white rounded-sm font-bold text-xs ">
                   <Clock className="w-3.5 h-3.5 animate-pulse-brief text-laal-200" />
                   <span>🇮🇳 {currentIST} IST</span>
                 </div>
@@ -621,13 +622,13 @@ export default function QuizArena() {
               {sessionsFailed ? (
                 sessionsLoadError
               ) : !sessionsLoaded || (loading && !selectedSession) ? (
-                <div className="relative overflow-hidden rounded-md bg-white border border-laal-100 p-8 text-center animate-pulse">
-                  <div className="h-6 w-1/3 bg-laal-100/70 rounded-md mx-auto mb-4" />
-                  <div className="h-4 w-1/2 bg-laal-50/50 rounded-md mx-auto mb-6" />
-                  <div className="w-full aspect-video rounded-md bg-laal-50/40" />
+                <div className="relative overflow-hidden rounded-md bg-white border border-stone-200 p-8 text-center animate-pulse">
+                  <div className="h-6 w-1/3 bg-laal-50 rounded-md mx-auto mb-4" />
+                  <div className="h-4 w-1/2 bg-laal-50 rounded-md mx-auto mb-6" />
+                  <div className="w-full aspect-video rounded-md bg-laal-50" />
                 </div>
               ) : !selectedSession ? (
-                <div className="bg-white border border-laal-100 rounded-md p-8 text-center">
+                <div className="bg-white border border-stone-200 rounded-md p-8 text-center">
                   <HelpCircle className="w-12 h-12 text-laal-300 mx-auto mb-4" />
                   <h3 className="text-lg font-bold text-stone-900 mb-2">No Session is Active Now</h3>
                   <p className="text-sm text-stone-500 max-w-sm mx-auto font-medium">
@@ -635,10 +636,10 @@ export default function QuizArena() {
                   </p>
                 </div>
               ) : loading ? (
-                <div className="relative overflow-hidden rounded-md bg-white border border-laal-100 p-8 text-center animate-pulse">
-                  <div className="h-6 w-1/3 bg-laal-100/70 rounded-md mx-auto mb-4" />
-                  <div className="h-4 w-1/2 bg-laal-50/50 rounded-md mx-auto mb-6" />
-                  <div className="w-full aspect-video rounded-md bg-laal-50/40" />
+                <div className="relative overflow-hidden rounded-md bg-white border border-stone-200 p-8 text-center animate-pulse">
+                  <div className="h-6 w-1/3 bg-laal-50 rounded-md mx-auto mb-4" />
+                  <div className="h-4 w-1/2 bg-laal-50 rounded-md mx-auto mb-6" />
+                  <div className="w-full aspect-video rounded-md bg-laal-50" />
                 </div>
               ) : (
                 <>

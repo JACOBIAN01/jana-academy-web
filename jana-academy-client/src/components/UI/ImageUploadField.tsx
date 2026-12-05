@@ -58,7 +58,7 @@ export default function ImageUploadField({
       <div className="space-y-2">
         <label htmlFor={`${fieldId}-file`} className="block text-sm font-semibold text-stone-700">{fileLabel}</label>
         <div
-          className="flex items-center justify-center border-2 border-dashed border-field rounded-md p-6 transition relative hover:bg-laal-50/40 focus-within:border-laal-500 focus-within:ring-1 focus-within:ring-laal-500 focus-within:outline-hidden"
+          className="flex items-center justify-center border-2 border-dashed border-field rounded-md p-6 transition relative hover:bg-laal-50 focus-within:border-laal-500 focus-within:ring-1 focus-within:ring-laal-500 focus-within:outline-hidden"
         >
           <input
             id={`${fieldId}-file`}

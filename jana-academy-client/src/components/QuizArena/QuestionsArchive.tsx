@@ -31,20 +31,20 @@ export default function QuestionsArchive({
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:hidden">
         <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Total Submissions</span>
-          <span className="text-2xl font-black text-stone-800 block mt-1">{totalSubmissions}</span>
+          <span className="text-sm text-stone-500 font-semibold block">Total Submissions</span>
+          <span className="text-2xl font-bold text-stone-800 block mt-1">{totalSubmissions}</span>
         </div>
         <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Correct</span>
-          <span className="text-2xl font-black text-emerald-600 block mt-1">{correctCount}</span>
+          <span className="text-sm text-stone-500 font-semibold block">Correct</span>
+          <span className="text-2xl font-bold text-emerald-600 block mt-1">{correctCount}</span>
         </div>
         <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Incorrect</span>
-          <span className="text-2xl font-black text-laal-600 block mt-1">{incorrectCount}</span>
+          <span className="text-sm text-stone-500 font-semibold block">Incorrect</span>
+          <span className="text-2xl font-bold text-laal-600 block mt-1">{incorrectCount}</span>
         </div>
         <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Pending</span>
-          <span className="text-2xl font-black text-amber-600 block mt-1">{pendingCount}</span>
+          <span className="text-sm text-stone-500 font-semibold block">Pending</span>
+          <span className="text-2xl font-bold text-amber-600 block mt-1">{pendingCount}</span>
         </div>
       </div>
 
@@ -54,7 +54,7 @@ export default function QuestionsArchive({
           <button
             key={t}
             onClick={() => setFilter(t)}
-            className={`px-4 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+            className={`px-4 py-1.5 rounded-sm text-sm font-semibold capitalize transition cursor-pointer ${
               filter === t
                 ? "bg-white text-stone-900 "
                 : "text-stone-500 hover:text-stone-800"
@@ -65,7 +65,7 @@ export default function QuestionsArchive({
         ))}
       </div>
 
-      <aside className="w-full bg-white border border-laal-100 rounded-md p-5 flex flex-col gap-4">
+      <aside className="w-full bg-white border border-stone-200 rounded-md p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
           <History className="w-5 h-5 text-laal-600" />
           <h2 className="text-base font-bold text-stone-900">Session Questions</h2>
@@ -88,11 +88,11 @@ export default function QuestionsArchive({
                   onClick={() => onSelectQuestion(q._id)}
                   className={`w-full text-left p-3 rounded-md border transition-all cursor-pointer flex items-start gap-2.5 ${
                     isSelected
-                      ? "bg-laal-50/60 border-laal-200 "
-                      : "bg-stone-50/40 hover:bg-stone-50 border-stone-200/45"
+                      ? "bg-laal-50 border-laal-200 "
+                      : "bg-stone-50/40 hover:bg-stone-50 border-stone-200"
                   }`}
                 >
-                  <span className={`text-xs font-black px-2 py-0.5 rounded-md ${
+                  <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${
                     isSelected ? "bg-laal-100 text-laal-700" : "bg-stone-200/70 text-stone-600"
                   }`}>
                     Q{displayIdx}
@@ -118,7 +118,7 @@ export default function QuestionsArchive({
                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${
                               q.isActive ? "bg-emerald-500 animate-pulse-brief" : "bg-stone-300"
                             }`} />
-                            <span className="text-xs font-bold text-stone-500 uppercase tracking-wide">
+                            <span className="text-sm font-semibold text-stone-500 ">
                               {q.isActive ? "Active Round" : "Archived"}
                             </span>
                           </div>

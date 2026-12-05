@@ -49,7 +49,7 @@ export default function SessionCreator({
   if (!isQuizMasterOrAdmin) return null;
 
   return (
-    <div className="bg-white border border-laal-100 rounded-md p-5 flex flex-col gap-4">
+    <div className="bg-white border border-stone-200 rounded-md p-5 flex flex-col gap-4">
       <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
         <Activity className="w-5 h-5 text-laal-600" />
         <h2 className="text-base font-bold text-stone-900">Quiz Master Controls</h2>
@@ -57,11 +57,11 @@ export default function SessionCreator({
 
       {activeSession && activeSession.status !== "Ended" ? (
         <div className="space-y-3.5">
-          <div className="p-3 bg-laal-50/20 border border-laal-100/50 rounded-md">
+          <div className="p-3 bg-laal-50 border border-laal-200 rounded-sm">
             <span className="text-xs font-semibold text-stone-500 block">Active Session:</span>
             <span className="text-sm font-bold text-stone-900 mt-0.5 block">{activeSession.name}</span>
-            <span className="text-xs text-stone-500 font-bold uppercase mt-1.5 block">
-              Status: {activeSession.status}
+            <span className="text-sm text-stone-600 font-semibold mt-1.5 block">
+              Status: <span className="capitalize">{activeSession.status}</span>
             </span>
           </div>
 
@@ -81,7 +81,7 @@ export default function SessionCreator({
               <button
                 onClick={() => runAction("end", activeSession._id)}
                 disabled={pendingAction !== null}
-                className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-md transition cursor-pointer disabled:bg-red-300 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 bg-stone-800 hover:bg-stone-900 text-white font-bold py-3 rounded-sm transition cursor-pointer disabled:bg-stone-400 disabled:cursor-not-allowed"
               >
                 <Square className="w-4 h-4 fill-white" />
                 {pendingAction === "end" ? "Ending..." : "End Session"}
@@ -92,7 +92,7 @@ export default function SessionCreator({
       ) : (
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="space-y-1">
-            <label htmlFor={`${fieldId}-name`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+            <label htmlFor={`${fieldId}-name`} className="block text-sm font-semibold text-stone-500">
               New Session Name
             </label>
             <input

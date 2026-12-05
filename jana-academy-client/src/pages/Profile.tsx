@@ -9,13 +9,14 @@ import Footer from "../components/Footer/Footer";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage } from "../utils/api";
 import UserPhoto from "../components/UI/UserPhoto";
+import Paar from "../components/UI/Paar";
 
 // Role badge on the profile header: label, badge colours, dot colour.
 const ROLE_BADGES = {
-  Super_Admin: { label: "Super Admin", badge: "bg-violet-50 text-violet-700 border-violet-200", dot: "bg-violet-500" },
-  Admin: { label: "Admin", badge: "bg-sky-50 text-sky-700 border-sky-200", dot: "bg-sky-500" },
-  Quiz_Master: { label: "Quiz Master", badge: "bg-amber-50 text-amber-700 border-amber-200", dot: "bg-amber-500" },
-  User: { label: "User", badge: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "bg-emerald-500" },
+  Super_Admin: { label: "Super Admin", badge: "bg-zari-50 text-zari-800 border-zari-300", dot: "bg-zari-500" },
+  Admin: { label: "Admin", badge: "bg-laal-50 text-laal-700 border-laal-200", dot: "bg-laal-600" },
+  Quiz_Master: { label: "Quiz Master", badge: "bg-stone-100 text-stone-800 border-stone-300", dot: "bg-stone-700" },
+  User: { label: "User", badge: "bg-white text-stone-700 border-stone-300", dot: "bg-stone-400" },
 } as const;
 
 // User Profile Page
@@ -88,13 +89,15 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white pt-1">
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar user={user} />
 
       <main id="main" className="flex-1 w-[94%] max-w-4xl mx-auto mt-6 md:mt-10 pb-10">
         <form onSubmit={handleUpdateProfile} className="space-y-6 text-left">
-          <section className="overflow-hidden rounded-md border border-white/80 bg-white ring-1 ring-laal-100/70">
-            <div className="h-28 bg-linear-to-r from-laal-600 via-laal-400 to-amber-300 md:h-36" />
+          <section className="overflow-hidden rounded-md border border-stone-200 bg-white">
+            {/* A broad red border with its fine stripes and gold thread below. */}
+            <div className="h-24 bg-laal-600 md:h-32" />
+            <Paar />
 
             <div className="px-5 pb-6 sm:px-8 sm:pb-8">
               <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 md:flex-row md:items-end md:justify-between">
@@ -108,7 +111,7 @@ const Profile = () => {
                   />
 
                   <div className="sm:mb-2">
-                    <h1 className="text-3xl font-bold leading-tight text-stone-950 sm:text-4xl">
+                    <h1 className="text-3xl leading-tight text-stone-900 sm:text-4xl">
                       {user.displayName || "Jana Academy User"}
                     </h1>
                     <div className="mt-2 max-w-xl text-base leading-relaxed text-stone-600">
@@ -127,7 +130,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-laal-700 bg-laal-50 hover:bg-laal-100 border border-laal-200 rounded-sm transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-laal-700 bg-white hover:bg-laal-50 border border-laal-600 rounded-sm transition cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                       Edit Profile
@@ -147,7 +150,7 @@ const Profile = () => {
                           }
                           setIsEditing(false);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-stone-700 border border-stone-300 hover:bg-stone-50 border border-stone-200 rounded-sm transition cursor-pointer"
+                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-stone-700 border border-stone-300 hover:bg-stone-50 rounded-sm transition cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -168,17 +171,15 @@ const Profile = () => {
               <div className="mt-10 flex flex-col gap-6">
 
                 {/* Card 1: Personal Information */}
-                <div className="rounded-md border border-stone-200/85 bg-white p-6">
-                  <div className="flex items-center gap-3 text-laal-600 border-b border-stone-100 pb-4 mb-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-laal-50 border border-laal-100/50">
-                      <UserRound className="h-5 w-5" />
-                    </span>
-                    <h2 className="text-lg font-bold text-stone-900">Personal Information</h2>
+                <div className="rounded-md border border-stone-200 bg-white p-6">
+                  <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3 mb-5">
+                    <UserRound aria-hidden="true" className="h-5 w-5 text-laal-600" />
+                    <h2 className="text-2xl text-stone-900">Personal Information</h2>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-name`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-name`} className="block text-sm font-semibold text-stone-700">
                         Name
                       </label>
                       <input
@@ -190,7 +191,7 @@ const Profile = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-email`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-email`} className="block text-sm font-semibold text-stone-700">
                         Email Address
                       </label>
                       <input
@@ -202,7 +203,7 @@ const Profile = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-phone`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-phone`} className="block text-sm font-semibold text-stone-700">
                         Phone Number
                       </label>
                       <input
@@ -222,7 +223,7 @@ const Profile = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-birthday`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-birthday`} className="block text-sm font-semibold text-stone-700">
                         Date of Birth
                       </label>
                       <input
@@ -243,18 +244,16 @@ const Profile = () => {
                 </div>
 
                 {/* Card 2: Professional Profile */}
-                <div className="rounded-md border border-stone-200/85 bg-white p-6">
-                  <div className="flex items-center gap-3 text-laal-600 border-b border-stone-100 pb-4 mb-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-laal-50 border border-laal-100/50">
-                      <Briefcase className="h-5 w-5" />
-                    </span>
-                    <h2 className="text-lg font-bold text-stone-900">Professional Profile</h2>
+                <div className="rounded-md border border-stone-200 bg-white p-6">
+                  <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3 mb-5">
+                    <Briefcase aria-hidden="true" className="h-5 w-5 text-laal-600" />
+                    <h2 className="text-2xl text-stone-900">Professional Profile</h2>
                   </div>
 
                   <div className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label htmlFor={`${fieldId}-occupation`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                        <label htmlFor={`${fieldId}-occupation`} className="block text-sm font-semibold text-stone-700">
                           Occupation
                         </label>
                         <input
@@ -274,7 +273,7 @@ const Profile = () => {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor={`${fieldId}-education`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                        <label htmlFor={`${fieldId}-education`} className="block text-sm font-semibold text-stone-700">
                           Education
                         </label>
                         <input
@@ -294,7 +293,7 @@ const Profile = () => {
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-bio`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-bio`} className="block text-sm font-semibold text-stone-700">
                         Short Bio
                       </label>
                       <textarea
@@ -316,17 +315,15 @@ const Profile = () => {
                 </div>
 
                 {/* Card 3: Account & Location */}
-                <div className="rounded-md border border-stone-200/85 bg-white p-6">
-                  <div className="flex items-center gap-3 text-laal-600 border-b border-stone-100 pb-4 mb-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-laal-50 border border-laal-100/50">
-                      <Award className="h-5 w-5" />
-                    </span>
-                    <h2 className="text-lg font-bold text-stone-900">Account & Location</h2>
+                <div className="rounded-md border border-stone-200 bg-white p-6">
+                  <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3 mb-5">
+                    <Award aria-hidden="true" className="h-5 w-5 text-laal-600" />
+                    <h2 className="text-2xl text-stone-900">Account & Location</h2>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-points`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-points`} className="block text-sm font-semibold text-stone-700">
                         Points / Contribution
                       </label>
                       <input
@@ -338,7 +335,7 @@ const Profile = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-city`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-city`} className="block text-sm font-semibold text-stone-700">
                         City / Location
                       </label>
                       <input
@@ -358,7 +355,7 @@ const Profile = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-joined`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-joined`} className="block text-sm font-semibold text-stone-700">
                         Joined Academy
                       </label>
                       <input
@@ -370,7 +367,7 @@ const Profile = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-last-login`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      <label htmlFor={`${fieldId}-last-login`} className="block text-sm font-semibold text-stone-700">
                         Last Login
                       </label>
                       <input

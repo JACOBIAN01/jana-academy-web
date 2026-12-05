@@ -213,7 +213,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
             aria-labelledby={`${fieldId}-title`}
             className="bg-white rounded-md shadow-xl w-full max-w-lg overflow-hidden border border-stone-200 max-h-[90vh] flex flex-col outline-none"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-stone-200">
               <h2 id={`${fieldId}-title`} className="text-2xl text-stone-900">Update {config.tag}</h2>
               <button
                 onClick={() => setIsModalOpen(false)}

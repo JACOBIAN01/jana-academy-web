@@ -66,7 +66,7 @@ export default function ActiveQuestionCard({
 
   if (!session) {
     return (
-      <div className="bg-white border border-laal-100 rounded-md p-8 text-center">
+      <div className="bg-white border border-stone-200 rounded-md p-8 text-center">
         <HelpCircle className="w-12 h-12 text-laal-300 mx-auto mb-4" />
         <h3 className="text-lg font-bold text-stone-900 mb-2">No Active Quiz Session</h3>
         <p className="text-sm text-stone-500 max-w-sm mx-auto font-medium">
@@ -83,21 +83,21 @@ export default function ActiveQuestionCard({
   const isPastSession = !session.isActive;
 
   return (
-    <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 flex flex-col gap-6">
+    <div className="bg-white border border-stone-200 rounded-md p-6 md:p-8 flex flex-col gap-6">
       {/* Session Title Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-stone-100 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-stone-200 pb-5">
         <div className="flex items-center gap-3">
           <PlayCircle className="w-8 h-8 text-laal-600 flex-shrink-0" />
           <div>
-            <span className="text-xs text-laal-700 font-extrabold uppercase tracking-wider bg-laal-50 border border-laal-100 px-2.5 py-0.5 rounded-sm">
+            <span className="inline-block text-sm text-laal-700 font-semibold first-letter:uppercase bg-laal-50 border border-laal-200 px-2.5 py-0.5 rounded-sm">
               {isPastSession ? `Past session · ${session.status}` : session.status}
             </span>
-            <h2 className="text-xl font-black text-stone-900 mt-1">{session.name}</h2>
+            <h2 className="text-xl font-bold text-stone-900 mt-1">{session.name}</h2>
           </div>
         </div>
 
         {session.startTime && (
-          <div className="text-right text-xs text-stone-500 font-bold uppercase tracking-wider bg-stone-50 border border-stone-200/50 px-3 py-1.5 rounded-sm">
+          <div className="text-right text-sm text-stone-500 font-semibold bg-stone-50 border border-stone-200 px-3 py-1.5 rounded-sm">
             Start Time: {formatIndianTime(session.startTime)} IST
           </div>
         )}
@@ -106,11 +106,11 @@ export default function ActiveQuestionCard({
       {/* Main Core Question Area */}
       {question ? (
         <div className="space-y-6">
-          <div className="bg-laal-50/30 border border-laal-50/70 rounded-md p-5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-3 text-xs text-laal-700 font-bold uppercase tracking-wider select-none">
+          <div className="rounded-sm border-l-4 border-laal-600 bg-laal-50 p-5">
+            <p className="text-sm text-laal-700 font-semibold">
               Released at {formatIndianTime(question.releasedAt)} IST
-            </div>
-            <p className="text-stone-800 font-bold text-base leading-relaxed mt-2">
+            </p>
+            <p className="mt-2 font-display text-xl leading-relaxed text-stone-900">
               {question.questionText}
             </p>
           </div>
@@ -118,11 +118,13 @@ export default function ActiveQuestionCard({
           {/* User Submission Flow */}
           {userAnswer ? (
             <div className="space-y-4">
-              <div className="border border-stone-200 rounded-md p-4 bg-stone-50 text-sm relative">
-                <span className="text-xs text-stone-500 font-bold uppercase absolute top-3 right-3">
-                  Submitted at {formatIndianTime(userAnswer.createdAt)} IST
-                </span>
-                <p className="text-stone-500 font-bold text-xs uppercase tracking-wider">Your Answer:</p>
+              <div className="border border-stone-200 rounded-sm p-4 bg-stone-50 text-sm">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <p className="text-stone-600 font-semibold">Your Answer:</p>
+                  <p className="text-stone-600">
+                    Submitted at {formatIndianTime(userAnswer.createdAt)} IST
+                  </p>
+                </div>
                 <p className="text-stone-800 font-semibold mt-1 leading-relaxed">
                   {userAnswer.answerText}
                 </p>
@@ -130,7 +132,7 @@ export default function ActiveQuestionCard({
 
               {/* Status Board */}
               {userAnswer.isCorrect === null && (
-                <div className="flex items-center gap-3 bg-amber-50 border border-amber-100 text-amber-800 rounded-md p-4 text-sm font-semibold">
+                <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-sm p-4 text-sm font-semibold">
                   <Clock className="w-5 h-5 flex-shrink-0 animate-pulse-brief" />
                   <p>
                     Evaluation Pending: Quiz Master is reviewing your response. Keep checking your points!
@@ -139,7 +141,7 @@ export default function ActiveQuestionCard({
               )}
 
               {userAnswer.isCorrect === true && (
-                <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-md p-4 text-sm font-semibold">
+                <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-sm p-4 text-sm font-semibold">
                   <CheckCircle className="w-5 h-5 flex-shrink-0" />
                   <p>
                     Correct Response! You earned <span className="underline">{userAnswer.pointsAwarded} Streak Points</span>.
@@ -148,7 +150,7 @@ export default function ActiveQuestionCard({
               )}
 
               {userAnswer.isCorrect === false && (
-                <div className="flex items-center gap-3 bg-laal-50 border border-laal-100 text-laal-800 rounded-md p-4 text-sm font-semibold">
+                <div className="flex items-center gap-3 bg-laal-50 border border-laal-200 text-laal-800 rounded-sm p-4 text-sm font-semibold">
                   <AlertTriangle className="w-5 h-5 flex-shrink-0" />
                   <p>
                     Incorrect response. Stay motivated and try again in the next round!

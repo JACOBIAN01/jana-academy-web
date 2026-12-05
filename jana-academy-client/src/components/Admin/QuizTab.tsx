@@ -68,7 +68,7 @@ export default function QuizTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in text-left">
       {/* Where questions come from */}
-      <div className="lg:col-span-1 bg-white border border-laal-100 rounded-md p-6 space-y-4 h-fit">
+      <div className="lg:col-span-1 bg-white border border-stone-200 rounded-md p-6 space-y-4 h-fit">
         <h3 className="text-lg font-bold text-stone-900">
           Releasing Questions
         </h3>
@@ -86,29 +86,29 @@ export default function QuizTab({
       </div>
 
       {/* Answers Directory Column */}
-      <div className="lg:col-span-2 bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6">
-        <h3 className="text-lg font-bold text-stone-900 border-b border-stone-50 pb-3">
+      <div className="lg:col-span-2 bg-white border border-stone-200 rounded-md p-6 md:p-8 space-y-6">
+        <h3 className="text-lg font-bold text-stone-900 border-b border-stone-200 pb-3">
           Riddle Answers for Grading
         </h3>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
+              <tr className="border-b border-stone-200 text-sm font-semibold text-stone-500 pb-3">
                 <th className="pb-3 pr-4">User</th>
                 <th className="pb-3 pr-4">Answer Text</th>
                 <th className="pb-3 pr-4">Status</th>
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-50 text-sm">
+            <tbody className="divide-y divide-stone-200 text-sm">
               {answers.map((ans) => (
                 <tr key={ans._id} className="hover:bg-laal-50/10">
                   <td className="py-4 pr-4">
                     <div className="flex items-center gap-2.5">
                       <UserPhoto
                         src={ans.userId?.photoURL}
-                        className="w-8 h-8 rounded-full object-cover border border-laal-100"
+                        className="w-8 h-8 rounded-full object-cover border border-stone-200"
                       />
                       <div>
                         <p className="font-bold text-stone-900">

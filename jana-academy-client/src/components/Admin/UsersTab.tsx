@@ -123,7 +123,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
   const lastShown = result ? firstShown + users.length - (users.length > 0 ? 1 : 0) : 0;
 
   return (
-    <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6 animate-fade-in text-left">
+    <div className="bg-white border border-stone-200 rounded-md p-6 md:p-8 space-y-6 animate-fade-in text-left">
       {/* Filters panel */}
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-80">
@@ -175,7 +175,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
+            <tr className="border-b border-stone-200 text-sm font-semibold text-stone-500 pb-3">
               <th className="pb-3 pr-4">User</th>
               <th className="pb-3 pr-4">Role</th>
               <th className="pb-3 pr-4">Status</th>
@@ -183,7 +183,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               <th className="pb-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-50 text-sm">
+          <tbody className="divide-y divide-stone-200 text-sm">
             {users.map((u) => {
               const isSelf = u._id === appUserId;
               
@@ -198,7 +198,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                     <div className="flex items-center gap-3">
                       <UserPhoto
                         src={u.photoURL}
-                        className="w-10 h-10 rounded-full object-cover border border-laal-100"
+                        className="w-10 h-10 rounded-full object-cover border border-stone-200"
                       />
                       <div>
                         <p className="font-bold text-stone-900">
@@ -214,12 +214,12 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                     <span
                       className={`inline-block px-2.5 py-0.5 rounded-sm text-xs font-bold ${
                         u.role === "Super_Admin"
-                          ? "bg-purple-100 text-purple-700"
+                          ? "bg-zari-50 text-zari-800 border border-zari-300"
                           : u.role === "Admin"
-                          ? "bg-emerald-100 text-emerald-700"
+                          ? "bg-laal-50 text-laal-700 border border-laal-200"
                           : u.role === "Quiz_Master"
-                          ? "bg-laal-100 text-laal-700 border border-laal-200"
-                          : "bg-stone-100 text-stone-700"
+                          ? "bg-stone-100 text-stone-800 border border-stone-300"
+                          : "bg-white text-stone-700 border border-stone-300"
                       }`}
                     >
                       {u.role}
@@ -229,8 +229,8 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                     <span
                       className={`inline-block px-2.5 py-0.5 rounded-sm text-xs font-bold ${
                         u.status === "Active"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
-                          : "bg-laal-50 text-laal-700 border border-laal-100"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-stone-900 text-white border border-stone-900"
                       }`}
                     >
                       {u.status}
@@ -272,7 +272,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                         className={`inline-flex min-h-10 items-center px-3 rounded-sm border text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
                           u.status === "Banned"
                             ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100/50"
-                            : "bg-laal-50 border-laal-200 text-laal-700 hover:bg-laal-100/50"
+                            : "bg-laal-50 border-laal-200 text-laal-700 hover:bg-laal-50"
                         }`}
                       >
                         <Ban className="w-3.5 h-3.5 inline mr-1" />

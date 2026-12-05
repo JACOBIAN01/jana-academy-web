@@ -1,4 +1,5 @@
 import { motion, type Variants } from "framer-motion";
+import Paar from "../UI/Paar";
 
 const pulse: Variants = {
   initial: {
@@ -17,11 +18,12 @@ const pulse: Variants = {
 export default function ProfileLoader() {
   return (
     <div className="min-h-screen bg-white">
-      {/* Cover */}
-      <div className="h-36 bg-linear-to-r from-laal-500 via-laal-400 to-amber-300" />
+      {/* Cover: the same red border as the profile header */}
+      <div className="h-24 bg-laal-600 md:h-32" />
+      <Paar />
 
       <div className="max-w-5xl mx-auto px-5 -mt-16">
-        <div className="rounded-md bg-white p-8 border border-laal-100">
+        <div className="rounded-md bg-white p-8 border border-stone-200">
           {/* Profile */}
           <div className="flex flex-col md:flex-row md:items-end md:justify-between">
             <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5">
@@ -29,7 +31,7 @@ export default function ProfileLoader() {
                 variants={pulse}
                 initial="initial"
                 animate="animate"
-                className="h-32 w-32 rounded-full bg-linear-to-r from-laal-100 via-laal-200 to-laal-100"
+                className="h-32 w-32 rounded-full border-4 border-white bg-stone-200"
               />
 
               <div className="space-y-4">
@@ -44,7 +46,7 @@ export default function ProfileLoader() {
                   variants={pulse}
                   initial="initial"
                   animate="animate"
-                  className="h-5 w-28 rounded-sm bg-laal-100"
+                  className="h-5 w-28 rounded-sm bg-stone-100"
                 />
               </div>
             </div>
@@ -63,7 +65,7 @@ export default function ProfileLoader() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="rounded-md border p-6 space-y-6 border-stone-100"
+                className="rounded-md border p-6 space-y-6 border-stone-200"
               >
                 <motion.div
                   variants={pulse}
@@ -85,7 +87,7 @@ export default function ProfileLoader() {
                       variants={pulse}
                       initial="initial"
                       animate="animate"
-                      className="h-6 w-full rounded bg-laal-100"
+                      className="h-6 w-full rounded bg-stone-100"
                     />
                   </div>
                 ))}
@@ -94,31 +96,6 @@ export default function ProfileLoader() {
           </div>
         </div>
       </div>
-
-      {/* Floating Glow */}
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.2, 0.4, 0.2],
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 5,
-        }}
-        className="fixed -top-40 -right-40 h-96 w-96 rounded-full bg-laal-300 blur-[120px]"
-      />
-
-      <motion.div
-        animate={{
-          scale: [1.2, 1, 1.2],
-          opacity: [0.15, 0.3, 0.15],
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 6,
-        }}
-        className="fixed -bottom-40 -left-40 h-96 w-96 rounded-full bg-laal-300 blur-[120px]"
-      />
     </div>
   );
 }

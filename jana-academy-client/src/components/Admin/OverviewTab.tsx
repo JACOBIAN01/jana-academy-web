@@ -36,13 +36,13 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
     {
       label: "Banned Accounts",
       value: stats.totalBanned,
-      colorClass: "bg-red-50 text-red-600",
+      colorClass: "bg-stone-100 text-stone-800",
       icon: Users, // Using regular users list with status flag
     },
     {
       label: "Feedback Reports",
       value: stats.totalFeedback,
-      colorClass: "bg-amber-50 text-amber-600",
+      colorClass: "bg-amber-50 text-amber-700",
       icon: MessageSquare,
     },
   ];
@@ -56,16 +56,16 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
           return (
             <div
               key={idx}
-              className="bg-white border border-laal-100 rounded-md p-5 flex items-center gap-4 transition-all duration-300 hover:border-laal-200/50"
+              className="bg-white border border-stone-200 rounded-md p-5 flex items-center gap-4"
             >
-              <div className={`${item.colorClass} p-4 rounded-md`}>
+              <div className={`${item.colorClass} p-3 rounded-sm`}>
                 <Icon className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">
+                <p className="text-sm text-stone-600 font-semibold">
                   {item.label}
                 </p>
-                <h3 className="text-2xl font-bold text-stone-900 mt-1">
+                <h3 className="text-3xl text-stone-900 mt-1">
                   {item.value}
                 </h3>
               </div>
@@ -75,7 +75,7 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
       </div>
 
       {/* Info Card */}
-      <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-4">
+      <div className="bg-white border border-stone-200 rounded-md p-6 md:p-8 space-y-4">
         <h3 className="text-lg font-bold text-stone-900 flex items-center gap-2">
           <HelpCircle className="w-5 h-5 text-laal-600" />
           Welcome to the Administrative Center
