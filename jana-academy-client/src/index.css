@@ -1,18 +1,57 @@
 @import "tailwindcss";
 
-/* Palette (Tailwind's built-in colors only: shades are 50, 100, 200 ... 900, 950;
-   a class with any other number, like gray-150, outputs no CSS at all).
-   Brand:       rose-600 buttons (hover rose-700); rose-700 for small text on rose-50
-   Tints:       rose-50 / rose-100 backgrounds, rose-100 / rose-200 borders
-   Text:        gray-900 headings, gray-600 body, gray-500 lowest for readable text
-   Destructive: red-600 (ending sessions, deleting)
-   Fields:      border-field, gray-500 placeholders, rose-500 border + 1px ring on focus */
+/* Laal Paar: the white cotton sari with a woven red border worn at Puja, and
+   the striped red JA of the academy's logo. White page, red for actions and
+   borders, gold only for honours, warm dark text. The woven border band
+   (.paar, below) is the one bold element; everything around it stays quiet.
+
+   Palette (Tailwind's stone ramp plus the two ramps defined below):
+   Brand:   laal-600 sindoor buttons and borders (hover laal-700 alta);
+            laal-700 for red text on laal-50
+   Honours: zari (gold) thread; zari-700 or darker for gold text
+   Text:    stone-900 headings, stone-600 body, stone-500 lowest for readable
+            text (4.5:1 on white and on laal-50)
+   Success: emerald; warnings: amber; destructive: red-600
+   Fields:  border-field, stone-500 placeholders, laal-500 border + 1px ring
+            on focus
+   A class with a shade the ramp doesn't have, like stone-150, outputs no CSS. */
 
 @theme {
-  /* Form field borders. Tailwind's gray-400 is only 2.6:1 against white; this
-     is the lightest gray with 3:1 (WCAG 1.4.11) on white (3.5), gray-50 (3.35)
-     and rose-50 (3.18). Use it as border-field. */
-  --color-field: oklch(63% 0.025 262);
+  /* Body text in Hind Siliguri, headings in Tiro Bangla (see @layer base).
+     Both cover Bengali and Latin, so Bengali text needs no other font. */
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Tiro Bangla", "Hind Siliguri", ui-serif, Georgia, serif;
+
+  /* Sindoor red. 600 is 6.9:1 on white, so it works for text and for white
+     text on red buttons. 50 is kept faint so stone-500 text stays 4.5:1 on it. */
+  --color-laal-50: #fff7f7;
+  --color-laal-100: #fbe3e4;
+  --color-laal-200: #f6c5c8;
+  --color-laal-300: #ee9ba1;
+  --color-laal-400: #e0636c;
+  --color-laal-500: #cc2f3b;
+  --color-laal-600: #b3121f;
+  --color-laal-700: #8a0a16;
+  --color-laal-800: #6b0912;
+  --color-laal-900: #4f080e;
+  --color-laal-950: #2d0306;
+
+  /* Zari, the gold thread at the sari's edge. 400 and lighter are for thread
+     and fills only; 600 (5.4:1) and darker can carry text. */
+  --color-zari-50: #fbf7ec;
+  --color-zari-100: #f5ebcf;
+  --color-zari-200: #ebd59f;
+  --color-zari-300: #ddba67;
+  --color-zari-400: #c9962b;
+  --color-zari-500: #a97c1f;
+  --color-zari-600: #8a6419;
+  --color-zari-700: #6c4e15;
+  --color-zari-800: #503a11;
+  --color-zari-900: #35260b;
+
+  /* Form field borders: the lightest warm gray with 3:1 (WCAG 1.4.11) on
+     white, stone-50 and laal-50. Use it as border-field. */
+  --color-field: oklch(63% 0.02 40);
 
   /* Decorative pings and pulses run a few times and stop, so nothing moves on
      its own for more than 5 seconds (WCAG 2.2.2). Loading placeholders keep
@@ -25,7 +64,17 @@
   /* Placeholder text at 4.8:1 on white (WCAG 1.4.3). Tailwind's default is half
      the text color, and Safari uses its own lighter gray. */
   ::placeholder {
-    color: var(--color-gray-500);
+    color: var(--color-stone-500);
+  }
+
+  /* Headings in Tiro Bangla, which has one weight: font-synthesis stops the
+     browser faking a bold, so a font-bold class on a heading changes nothing. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-synthesis-weight: none;
   }
 
   /* The menu bar sticks to the top of the screen (about 4.5rem tall with its
@@ -39,6 +88,29 @@
      whole page would only get in the way. */
   main[tabindex="-1"]:focus {
     outline: none;
+  }
+}
+
+/* The woven border band: a wide sindoor stripe at the fabric's outer edge,
+   a thin one, then a gold thread on the inside, like the edge of a laal paar
+   sari (and the stripes of the JA logo). Put it on an empty, aria-hidden
+   element (the Paar component). As drawn it edges the top of a block;
+   paar-bottom turns it over for a block's bottom edge. */
+@layer components {
+  .paar {
+    height: 12px;
+    background:
+      linear-gradient(
+        to bottom,
+        var(--color-laal-600) 0 5px,
+        transparent 5px 7px,
+        var(--color-laal-600) 7px 9px,
+        transparent 9px 11px,
+        var(--color-zari-400) 11px 12px
+      );
+  }
+  .paar-bottom {
+    transform: scaleY(-1);
   }
 }
 
