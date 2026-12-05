@@ -12,7 +12,7 @@ import ActiveQuestionCard, { type QuestionItem, type AnswerItem } from "../compo
 import GradingPanel, { type SubmissionItem } from "../components/QuizArena/GradingPanel";
 import SessionPrintReport from "../components/QuizArena/SessionPrintReport";
 import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
-import { Clock, Layers, Zap, Archive, HelpCircle } from "lucide-react";
+import { Clock, Layers, Zap, Archive, HelpCircle, Inbox, BellRing, PartyPopper } from "lucide-react";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage } from "../utils/api";
 
@@ -229,9 +229,9 @@ export default function QuizArena() {
       const count = newSubmissionsRef.current;
       newSubmissionsRef.current = 0;
       if (count === 1) {
-        addToast("📩 A student has submitted their response!", "info");
+        addToast("A student has submitted their response!", "info", Inbox);
       } else if (count > 1) {
-        addToast(`📩 ${count} new responses received!`, "info");
+        addToast(`${count} new responses received!`, "info", Inbox);
       }
 
       const id = selectedSessionIdRef.current;
@@ -280,7 +280,7 @@ export default function QuizArena() {
         }
         break;
       case "question-released":
-        addToast("🔔 A new question has been released!", "info");
+        addToast("A new question has been released!", "info", BellRing);
         if (isSelected) applyReleasedQuestion(event.question);
         break;
       case "answer-submitted":
@@ -295,10 +295,10 @@ export default function QuizArena() {
         setUserAnswer((prev) =>
           prev && prev._id === answerId ? { ...prev, isCorrect, pointsAwarded } : prev
         );
-        // Keep the Navbar's 🔥 streak total in step with the grade.
+        // Keep the Navbar's streak total (the flame) in step with the grade.
         if (typeof points === "number") setPoints(points);
         if (isCorrect) {
-          addToast(`🎉 Your answer was correct! +${pointsAwarded} points`, "success");
+          addToast(`Your answer was correct! +${pointsAwarded} points`, "success", PartyPopper);
         } else {
           addToast("Your answer was marked incorrect.", "info");
         }
@@ -616,7 +616,7 @@ export default function QuizArena() {
               <div className="flex justify-end">
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-laal-600 text-white rounded-sm font-bold text-xs ">
                   <Clock className="w-3.5 h-3.5 animate-pulse-brief text-laal-200" />
-                  <span>🇮🇳 {currentIST} IST</span>
+                  <span>{currentIST} IST</span>
                 </div>
               </div>
               {sessionsFailed ? (

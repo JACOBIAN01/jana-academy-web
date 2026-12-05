@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle, Info, XCircle, X } from "lucide-react";
+import { AlertTriangle, CheckCircle, Info, XCircle, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 // ─── Toast Types ────────────────────────────────────────────────────────────
@@ -9,6 +9,8 @@ export interface Toast {
   id: string;
   message: string;
   type: ToastType;
+  /** Shown in place of the type's own icon, to say what happened. */
+  icon?: LucideIcon;
 }
 
 // ─── Toast Container ─────────────────────────────────────────────────────────
@@ -23,29 +25,33 @@ const SHOW_MS = 4500;
 
 const toastStyles: Record<
   ToastType,
-  { bg: string; icon: React.ReactNode; border: string; spoken?: string }
+  { bg: string; icon: LucideIcon; iconColor: string; border: string; spoken?: string }
 > = {
   success: {
     bg: "bg-emerald-50",
     border: "border-emerald-200",
-    icon: <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />,
+    icon: CheckCircle,
+    iconColor: "text-emerald-600",
   },
   error: {
     bg: "bg-laal-50",
     border: "border-laal-200",
-    icon: <XCircle className="w-4 h-4 text-laal-600 shrink-0" />,
+    icon: XCircle,
+    iconColor: "text-laal-600",
     spoken: "Error:",
   },
   warning: {
     bg: "bg-amber-50",
     border: "border-amber-200",
-    icon: <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />,
+    icon: AlertTriangle,
+    iconColor: "text-amber-600",
     spoken: "Warning:",
   },
   info: {
     bg: "bg-stone-50",
     border: "border-stone-300",
-    icon: <Info className="w-4 h-4 text-stone-600 shrink-0" />,
+    icon: Info,
+    iconColor: "text-stone-600",
   },
 };
 
@@ -59,6 +65,7 @@ type ToastItemProps = {
 
 function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
   const style = toastStyles[toast.type];
+  const Icon = toast.icon ?? style.icon;
   // Held open while the mouse is over it or focus is inside, so it doesn't
   // vanish while being read or while its close button is focused.
   const [hovered, setHovered] = useState(false);
@@ -86,7 +93,7 @@ function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
       }}
       className={`flex items-start gap-3 px-4 py-3 rounded-md border shadow-lg text-sm font-semibold text-stone-800 max-w-sm w-full animate-slide-in ${style.bg} ${style.border}`}
     >
-      {style.icon}
+      <Icon aria-hidden="true" className={`w-4 h-4 mt-0.5 shrink-0 ${style.iconColor}`} />
       <span className="flex-1 leading-snug">
         {/* The icon shows the kind of message; this says it. */}
         {style.spoken && <span className="sr-only">{style.spoken} </span>}

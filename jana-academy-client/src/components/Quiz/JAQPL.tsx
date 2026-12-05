@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../utils/api";
+import { Crown, Trophy } from "lucide-react";
+import PlaceMedal from "../UI/PlaceMedal";
 
 type JaqplItem = {
   _id: string;
@@ -45,8 +47,9 @@ export default function JAQPL() {
     <section className="max-w-7xl mx-auto px-4 py-8">
       {/* Heading */}
       <div className="mb-6">
-        <h2 className="text-3xl md:text-4xl text-stone-900">
-          🏆 Jana Academy Quiz Premier League
+        <h2 className="flex items-center gap-3 text-3xl md:text-4xl text-stone-900">
+          <Trophy aria-hidden="true" className="h-8 w-8 shrink-0 text-zari-500" />
+          Jana Academy Quiz Premier League
         </h2>
         <p className="mt-1 text-sm text-stone-600">
           Celebrating our champions through the years
@@ -60,8 +63,9 @@ export default function JAQPL() {
             className="overflow-hidden rounded-md border border-stone-200 border-t-4 border-t-laal-600 bg-white"
           >
             {/* Header */}
-            <h3 className="px-5 pt-4 pb-3 text-2xl text-stone-900">
-              🏆 JAQPL {item.year}
+            <h3 className="flex items-center gap-2 px-5 pt-4 pb-3 text-2xl text-stone-900">
+              <Trophy aria-hidden="true" className="h-5 w-5 shrink-0 text-zari-500" />
+              JAQPL {item.year}
             </h3>
 
             {/* Champion */}
@@ -69,8 +73,9 @@ export default function JAQPL() {
               <p className="text-sm font-semibold text-zari-800">
                 Champion
               </p>
-              <p className="mt-1 text-xl font-bold text-stone-900">
-                👑 {item.champion}
+              <p className="mt-1 flex items-center gap-2 text-xl font-bold text-stone-900">
+                <Crown aria-hidden="true" className="h-5 w-5 shrink-0 text-zari-500" />
+                {item.champion}
               </p>
             </div>
 
@@ -79,8 +84,9 @@ export default function JAQPL() {
               <p className="text-sm font-semibold text-stone-600">
                 Runner-up
               </p>
-              <p className="mt-1 text-lg font-semibold text-stone-800">
-                🥈 {item.runner_up}
+              <p className="mt-1 flex items-center gap-2 text-lg font-semibold text-stone-800">
+                <PlaceMedal place={2} className="h-5 w-5" />
+                {item.runner_up}
               </p>
             </div>
           </li>

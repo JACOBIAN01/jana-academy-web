@@ -2,6 +2,7 @@ import { formatDuration, formatIndianTime } from "../../utils/timeFormatter";
 import type { SessionItem } from "./QuizArenaSidebar";
 import type { QuestionItem } from "./ActiveQuestionCard";
 import type { SubmissionItem } from "./GradingPanel";
+import { Check, X, Hourglass } from "lucide-react";
 
 interface SessionPrintReportProps {
   session: SessionItem;
@@ -156,7 +157,22 @@ export default function SessionPrintReport({
                         ? "text-laal-600"
                         : "text-amber-700"
                     }`}>
-                      {ans.isCorrect === true ? `✅ (${ans.pointsAwarded}p)` : ans.isCorrect === false ? "❌" : "⏳"}
+                      {ans.isCorrect === true ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                          <span className="sr-only">Correct, </span>({ans.pointsAwarded}p)
+                        </span>
+                      ) : ans.isCorrect === false ? (
+                        <span className="inline-flex items-center">
+                          <X aria-hidden="true" className="h-3.5 w-3.5" />
+                          <span className="sr-only">Incorrect</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center">
+                          <Hourglass aria-hidden="true" className="h-3.5 w-3.5" />
+                          <span className="sr-only">Pending</span>
+                        </span>
+                      )}
                       {typeof ans.timeTaken === "number" && (
                         <span className="block text-xs font-medium text-stone-500">{formatDuration(ans.timeTaken)}</span>
                       )}

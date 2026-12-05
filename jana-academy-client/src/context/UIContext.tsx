@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useCallback, useRef } from "react";
+import type { LucideIcon } from "lucide-react";
 import { ToastContainer, type Toast, type ToastType } from "../components/UI/Toast";
 import ConfirmModal from "../components/UI/ConfirmModal";
 
@@ -12,7 +13,8 @@ export interface ConfirmOptions {
 }
 
 interface UIContextType {
-  addToast: (message: string, type?: ToastType) => void;
+  /** `icon` replaces the type's own icon, to say what happened. */
+  addToast: (message: string, type?: ToastType, icon?: LucideIcon) => void;
   confirm: (options: ConfirmOptions) => Promise<boolean>;
 }
 
@@ -22,9 +24,9 @@ export const UIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   // Toast State
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const addToast = useCallback((message: string, type: ToastType = "info") => {
+  const addToast = useCallback((message: string, type: ToastType = "info", icon?: LucideIcon) => {
     const id = `${Date.now()}-${Math.random()}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type, icon }]);
   }, []);
 
   const dismissToast = useCallback((id: string) => {

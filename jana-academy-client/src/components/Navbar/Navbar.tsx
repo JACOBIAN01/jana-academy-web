@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
+import { Flame, Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "../../assets/logo.png";
@@ -163,7 +163,8 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                   />
                 </span>
                 <span className="flex items-center gap-1 rounded-sm bg-zari-50 px-1.5 py-0.5 text-xs font-bold text-zari-800 flex-shrink-0">
-                  <span aria-hidden="true">🔥</span> {points}
+                  <Flame aria-hidden="true" className="h-3.5 w-3.5 text-laal-600" />
+                  {points}
                   <span className="sr-only"> points</span>
                 </span>
               </Link>

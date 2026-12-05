@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo } from "react";
-import { Image as ImageIcon, X } from "lucide-react";
+import { Image as ImageIcon, X, FileImage, Link2 } from "lucide-react";
 import { checkImageFile, MAX_SOURCE_IMAGE_MB } from "../../utils/imageCompressor";
 
 export type ImageChoice = { file: File | null; link: string };
@@ -108,8 +108,20 @@ export default function ImageUploadField({
                 <X className="w-4 h-4" />
               </button>
             )}
-            <span className="absolute bottom-3 left-3 bg-black/70 text-white text-xs font-semibold px-2.5 py-1 rounded-sm">
-              {file ? "📷 Local File" : trimmedLink ? "🔗 Remote URL" : "Current image"}
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-black/70 text-white text-xs font-semibold px-2.5 py-1 rounded-sm">
+              {file ? (
+                <>
+                  <FileImage aria-hidden="true" className="h-3.5 w-3.5" />
+                  Local File
+                </>
+              ) : trimmedLink ? (
+                <>
+                  <Link2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  Remote URL
+                </>
+              ) : (
+                "Current image"
+              )}
             </span>
           </div>
         </div>

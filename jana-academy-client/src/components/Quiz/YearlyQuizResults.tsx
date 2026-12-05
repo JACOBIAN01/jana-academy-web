@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../utils/api";
+import PlaceMedal from "../UI/PlaceMedal";
 
 type ResultItem = {
   _id: string;
@@ -65,8 +66,9 @@ export default function YearlyQuizResults() {
 
             {/* 1st */}
             <div className="bg-zari-50 px-4 py-3 border-y border-zari-200">
-              <p className="text-sm font-semibold text-zari-800">
-                🥇 1st Place
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-zari-800">
+                <PlaceMedal place={1} />
+                1st Place
               </p>
               <p className="mt-1 text-base font-bold text-stone-900">
                 {item.first}
@@ -75,8 +77,9 @@ export default function YearlyQuizResults() {
 
             {/* 2nd */}
             <div className="px-4 py-3 border-b border-stone-200">
-              <p className="text-sm font-semibold text-stone-600">
-                🥈 2nd Place
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-stone-600">
+                <PlaceMedal place={2} />
+                2nd Place
               </p>
               <p className="mt-1 text-base font-semibold text-stone-800">
                 {item.second}
@@ -85,8 +88,9 @@ export default function YearlyQuizResults() {
 
             {/* 3rd */}
             <div className="px-4 py-3">
-              <p className="text-sm font-semibold text-stone-600">
-                🥉 3rd Place
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-stone-600">
+                <PlaceMedal place={3} />
+                3rd Place
               </p>
               <p className="mt-1 text-base font-semibold text-stone-800">
                 {item.third}

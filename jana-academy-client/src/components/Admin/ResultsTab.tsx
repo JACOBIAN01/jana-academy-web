@@ -1,5 +1,7 @@
 import React, { useId, useState } from "react";
 import { useDialog } from "../UI/useDialog";
+import { Crown } from "lucide-react";
+import PlaceMedal from "../UI/PlaceMedal";
 
 type YearlyResultItem = {
   _id: string;
@@ -126,9 +128,9 @@ export default function ResultsTab({
             <thead>
               <tr className="border-b border-stone-200 text-sm font-semibold text-stone-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
-                <th className="pb-3 pr-4">🥇 1st Place</th>
-                <th className="pb-3 pr-4">🥈 2nd Place</th>
-                <th className="pb-3 pr-4">🥉 3rd Place</th>
+                <th className="pb-3 pr-4"><span className="inline-flex items-center gap-1.5"><PlaceMedal place={1} />1st Place</span></th>
+                <th className="pb-3 pr-4"><span className="inline-flex items-center gap-1.5"><PlaceMedal place={2} />2nd Place</span></th>
+                <th className="pb-3 pr-4"><span className="inline-flex items-center gap-1.5"><PlaceMedal place={3} />3rd Place</span></th>
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -189,8 +191,8 @@ export default function ResultsTab({
             <thead>
               <tr className="border-b border-stone-200 text-sm font-semibold text-stone-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
-                <th className="pb-3 pr-4">👑 Champion</th>
-                <th className="pb-3 pr-4">🥈 Runner-up</th>
+                <th className="pb-3 pr-4"><span className="inline-flex items-center gap-1.5"><Crown aria-hidden="true" className="h-4 w-4 shrink-0 text-zari-500" />Champion</span></th>
+                <th className="pb-3 pr-4"><span className="inline-flex items-center gap-1.5"><PlaceMedal place={2} />Runner-up</span></th>
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -258,7 +260,7 @@ export default function ResultsTab({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-first`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥇</span> 1st Place</label>
+                <label htmlFor={`${fieldId}-yearly-first`} className="flex items-center gap-1.5 text-xs font-bold text-stone-500"><PlaceMedal place={1} />1st Place</label>
                 <input
                   id={`${fieldId}-yearly-first`}
                   type="text"
@@ -270,7 +272,7 @@ export default function ResultsTab({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-second`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥈</span> 2nd Place</label>
+                <label htmlFor={`${fieldId}-yearly-second`} className="flex items-center gap-1.5 text-xs font-bold text-stone-500"><PlaceMedal place={2} />2nd Place</label>
                 <input
                   id={`${fieldId}-yearly-second`}
                   type="text"
@@ -282,7 +284,7 @@ export default function ResultsTab({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-third`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥉</span> 3rd Place</label>
+                <label htmlFor={`${fieldId}-yearly-third`} className="flex items-center gap-1.5 text-xs font-bold text-stone-500"><PlaceMedal place={3} />3rd Place</label>
                 <input
                   id={`${fieldId}-yearly-third`}
                   type="text"
@@ -341,7 +343,7 @@ export default function ResultsTab({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-jaqpl-champion`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">👑</span> Champion</label>
+                <label htmlFor={`${fieldId}-jaqpl-champion`} className="flex items-center gap-1.5 text-xs font-bold text-stone-500"><Crown aria-hidden="true" className="h-4 w-4 shrink-0 text-zari-500" />Champion</label>
                 <input
                   id={`${fieldId}-jaqpl-champion`}
                   type="text"
@@ -353,7 +355,7 @@ export default function ResultsTab({
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-jaqpl-runner-up`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥈</span> Runner-up</label>
+                <label htmlFor={`${fieldId}-jaqpl-runner-up`} className="flex items-center gap-1.5 text-xs font-bold text-stone-500"><PlaceMedal place={2} />Runner-up</label>
                 <input
                   id={`${fieldId}-jaqpl-runner-up`}
                   type="text"

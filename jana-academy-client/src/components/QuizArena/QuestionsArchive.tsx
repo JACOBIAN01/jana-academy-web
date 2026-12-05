@@ -1,4 +1,4 @@
-import { History } from "lucide-react";
+import { History, MessageSquareText, CircleCheck, CircleX, Hourglass } from "lucide-react";
 import type { QuestionItem } from "./ActiveQuestionCard";
 import type { SubmissionItem } from "./GradingPanel";
 
@@ -125,10 +125,22 @@ export default function QuestionsArchive({
 
                           {sessionAnswers.length > 0 && (
                             <div className="flex items-center gap-2 text-xs font-bold text-stone-500">
-                              <span>📝 {total}</span>
-                              <span className="text-emerald-600">🟢 {correct}</span>
-                              <span className="text-laal-600">🔴 {incorrect}</span>
-                              <span className="text-amber-700">⏳ {pending}</span>
+                              <span className="inline-flex items-center gap-1">
+                                <MessageSquareText aria-hidden="true" className="h-3.5 w-3.5" />
+                                {total}<span className="sr-only"> submissions,</span>
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-emerald-700">
+                                <CircleCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                                {correct}<span className="sr-only"> correct,</span>
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-laal-600">
+                                <CircleX aria-hidden="true" className="h-3.5 w-3.5" />
+                                {incorrect}<span className="sr-only"> incorrect,</span>
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-amber-700">
+                                <Hourglass aria-hidden="true" className="h-3.5 w-3.5" />
+                                {pending}<span className="sr-only"> pending</span>
+                              </span>
                             </div>
                           )}
                         </div>
