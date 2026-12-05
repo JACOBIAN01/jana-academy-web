@@ -201,7 +201,7 @@ export default function Gallery() {
             <button
               type="button"
               onClick={openUploader}
-              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-md border-2 border-dashed border-laal-300 bg-white hover:border-laal-600 hover:bg-laal-50 transition text-laal-700 gap-3 cursor-pointer p-6"
+              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-md border-2 border-dashed border-laal-400 bg-white hover:border-laal-600 hover:bg-laal-50 transition text-laal-700 gap-3 cursor-pointer p-6"
             >
               <div className="bg-laal-50 p-4 rounded-full">
                 <Plus className="w-8 h-8" />

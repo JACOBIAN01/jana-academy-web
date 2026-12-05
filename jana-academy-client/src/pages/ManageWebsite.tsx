@@ -246,7 +246,7 @@ export default function ManageWebsite() {
       <main id="main" className="max-w-7xl mx-auto px-4 mt-8">
         {/* Dashboard Header */}
         <div className="flex flex-col gap-6 mb-8">
-          <h1 className="text-4xl text-stone-900">
+          <h1 className="text-3xl sm:text-4xl text-stone-900">
             Academy Management Dashboard
           </h1>
 

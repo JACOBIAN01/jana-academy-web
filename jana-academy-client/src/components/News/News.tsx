@@ -4,8 +4,10 @@ import NewsCard, { type NewsArticle } from "./NewsCard";
 import NewsCardSkeleton from "./NewsCardSkeleton";
 import { api } from "../../utils/api";
 
+// relative: the cards' screen-reader-only link text is positioned, and it
+// must be clipped by this row, or phones can scroll the whole page sideways.
 const ROW_CLASSES =
-  "flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 py-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]";
+  "relative flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 py-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]";
 
 export default function News() {
   const [news, setNews] = useState<NewsArticle[]>([]);

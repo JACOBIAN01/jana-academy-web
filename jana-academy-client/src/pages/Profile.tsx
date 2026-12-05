@@ -174,7 +174,7 @@ const Profile = () => {
                 <div className="rounded-md border border-stone-200 bg-white p-6">
                   <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3 mb-5">
                     <UserRound aria-hidden="true" className="h-5 w-5 text-laal-600" />
-                    <h2 className="text-2xl text-stone-900">Personal Information</h2>
+                    <h2 className="text-xl sm:text-2xl text-stone-900">Personal Information</h2>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -247,7 +247,7 @@ const Profile = () => {
                 <div className="rounded-md border border-stone-200 bg-white p-6">
                   <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3 mb-5">
                     <Briefcase aria-hidden="true" className="h-5 w-5 text-laal-600" />
-                    <h2 className="text-2xl text-stone-900">Professional Profile</h2>
+                    <h2 className="text-xl sm:text-2xl text-stone-900">Professional Profile</h2>
                   </div>
 
                   <div className="space-y-4">
@@ -318,7 +318,7 @@ const Profile = () => {
                 <div className="rounded-md border border-stone-200 bg-white p-6">
                   <div className="flex items-center gap-2.5 border-b border-stone-200 pb-3 mb-5">
                     <Award aria-hidden="true" className="h-5 w-5 text-laal-600" />
-                    <h2 className="text-2xl text-stone-900">Account & Location</h2>
+                    <h2 className="text-xl sm:text-2xl text-stone-900">Account & Location</h2>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">

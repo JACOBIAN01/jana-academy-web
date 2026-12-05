@@ -5,7 +5,7 @@ export default function HeroSection() {
   return (
     <section className="grid md:grid-cols-2 gap-10 md:gap-14 items-center">
       <div>
-        <h1 className="text-5xl lg:text-6xl text-stone-900">Jana Academy</h1>
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl text-stone-900">Jana Academy</h1>
 
         <p className="mt-4 font-display italic text-xl lg:text-2xl text-laal-700 leading-snug">
           Empowering Education, Creativity & Culture Since 2019

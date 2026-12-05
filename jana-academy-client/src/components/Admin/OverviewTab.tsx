@@ -56,7 +56,7 @@ export default function OverviewTab({ stats }: OverviewTabProps) {
           return (
             <div
               key={idx}
-              className="bg-white border border-stone-200 rounded-md p-5 flex items-center gap-4"
+              className="bg-white border border-stone-200 rounded-md p-4 sm:p-5 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4"
             >
               <div className={`${item.colorClass} p-3 rounded-sm`}>
                 <Icon className="w-6 h-6" />
