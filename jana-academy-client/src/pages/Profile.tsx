@@ -8,7 +8,7 @@ import ProfileLoader from "../components/Profile/ProfileLoader";
 import Footer from "../components/Footer/Footer";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage } from "../utils/api";
-import Logo from "../assets/logo.png";
+import UserPhoto from "../components/UI/UserPhoto";
 
 // Role badge on the profile header: label, badge colours, dot colour.
 const ROLE_BADGES = {
@@ -62,7 +62,7 @@ const Profile = () => {
 
   const roleBadge = ROLE_BADGES[role ?? "User"];
   // No photo on the account: show the academy logo, as the menu bar does.
-  const photoUrl = user.photoURL || appUser?.photoURL || Logo;
+  const photoUrl = user.photoURL || appUser?.photoURL;
   const joinedDate = user.metadata?.creationTime
     ? new Date(user.metadata.creationTime).toLocaleDateString()
     : "Not available";
@@ -101,10 +101,9 @@ const Profile = () => {
             <div className="px-5 pb-6 sm:px-8 sm:pb-8">
               <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 md:flex-row md:items-end md:justify-between">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end mt-8">
-                  <img
+                  {/* The name is the heading beside it. */}
+                  <UserPhoto
                     src={photoUrl}
-                    referrerPolicy="no-referrer"
-                    alt={user.displayName || "User profile"}
                     className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover shadow-xl shadow-gray-200 sm:h-32 sm:w-32"
                   />
 

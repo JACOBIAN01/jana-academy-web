@@ -9,6 +9,7 @@ import { useAuth } from "../Auth/AuthProvider";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage, serverUrl } from "../utils/api";
 import { imageFileToDataUrl } from "../utils/imageCompressor";
+import UserPhoto from "../components/UI/UserPhoto";
 
 type GalleryItem = {
   _id: string;
@@ -291,15 +292,11 @@ export default function Gallery() {
 
                 <div className="flex items-center justify-between gap-3 text-xs font-medium text-gray-500">
                   <span className="flex items-center gap-1.5 min-w-0">
-                    {item.uploadedBy?.photoURL ? (
-                      <img
-                        src={item.uploadedBy.photoURL}
-                        alt=""
-                        className="w-5 h-5 shrink-0 rounded-full object-cover border border-gray-200"
-                      />
-                    ) : (
-                      <UserRound className="w-5 h-5 shrink-0 p-0.5 rounded-full bg-gray-100 text-gray-500" />
-                    )}
+                    <UserPhoto
+                      src={item.uploadedBy?.photoURL}
+                      className="w-5 h-5 shrink-0 rounded-full object-cover border border-gray-200"
+                      fallback={<UserRound className="w-5 h-5 shrink-0 p-0.5 rounded-full bg-gray-100 text-gray-500" />}
+                    />
                     <span className="truncate">{item.uploadedBy?.name ?? "Jana Academy"}</span>
                   </span>
 

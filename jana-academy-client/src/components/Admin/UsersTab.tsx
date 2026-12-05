@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Search, Shield, Ban, ChevronLeft, ChevronRight } from "lucide-react";
-import Logo from "../../assets/logo.png";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage } from "../../utils/api";
+import UserPhoto from "../UI/UserPhoto";
 
 type UserItem = {
   _id: string;
@@ -196,9 +196,8 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                 <tr key={u._id} className="hover:bg-rose-50/10">
                   <td className="py-4 pr-4">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={u.photoURL || Logo}
-                        alt={u.name}
+                      <UserPhoto
+                        src={u.photoURL}
                         className="w-10 h-10 rounded-full object-cover border border-rose-100"
                       />
                       <div>

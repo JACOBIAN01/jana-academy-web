@@ -6,6 +6,7 @@ import Logo from "../../assets/logo.png";
 import { useAuth } from "../../Auth/AuthProvider";
 import GoogleSignIn from "../Auth/GoogleSignIn";
 import { pagePath } from "../../utils/pagePath";
+import UserPhoto from "../UI/UserPhoto";
 
 // Real links, so pages can be opened in a new tab and are announced as links.
 const MotionLink = motion.create(Link);
@@ -142,9 +143,8 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                   Welcome, {firstName}
                 </span>
 
-                <img
-                  src={user.photoURL || Logo}
-                  alt=""
+                <UserPhoto
+                  src={user.photoURL}
                   className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover flex-shrink-0"
                 />
                 <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-700 flex-shrink-0">

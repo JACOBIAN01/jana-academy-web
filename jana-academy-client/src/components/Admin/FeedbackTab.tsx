@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import Logo from "../../assets/logo.png";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage } from "../../utils/api";
+import UserPhoto from "../UI/UserPhoto";
 
 type FeedbackItem = {
   _id: string;
@@ -86,9 +86,8 @@ export default function FeedbackTab() {
             </p>
 
             <div className="flex items-center gap-3 border-t border-gray-50 pt-3">
-              <img
-                src={f.userId?.photoURL || Logo}
-                alt={f.userId?.name}
+              <UserPhoto
+                src={f.userId?.photoURL}
                 className="w-8 h-8 rounded-full border border-rose-50 object-cover"
               />
               <div>

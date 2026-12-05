@@ -1,9 +1,9 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle, XCircle, Trophy, Zap } from "lucide-react";
-import Logo from "../../assets/logo.png";
 import { useUI } from "../../context/UIContext";
 import { useDialog } from "../UI/useDialog";
+import UserPhoto from "../UI/UserPhoto";
 
 type AnswerItem = {
   _id: string;
@@ -106,9 +106,8 @@ export default function QuizTab({
                 <tr key={ans._id} className="hover:bg-rose-50/10">
                   <td className="py-4 pr-4">
                     <div className="flex items-center gap-2.5">
-                      <img
-                        src={ans.userId?.photoURL || Logo}
-                        alt={ans.userId?.name}
+                      <UserPhoto
+                        src={ans.userId?.photoURL}
                         className="w-8 h-8 rounded-full object-cover border border-rose-100"
                       />
                       <div>
