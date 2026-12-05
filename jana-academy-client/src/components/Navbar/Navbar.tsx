@@ -136,6 +136,8 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                     : "hover:bg-pink-50 text-gray-700"
                   }`}
                 aria-current={isActive("/profile") ? "page" : undefined}
+                // The full name on hover; on narrow screens only the photo shows.
+                title={userName}
               >
                 {/* Read as "Profile: Welcome, Ana, 80 points". */}
                 <span className="sr-only">Profile: </span>
