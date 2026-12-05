@@ -49,7 +49,15 @@ const toastStyles: Record<
   },
 };
 
-function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {
+type ToastItemProps = {
+  toast: Toast;
+  /** Closes it when its time is up. */
+  onDismiss: (id: string) => void;
+  /** Closes it from its close button. */
+  onClose: (id: string, e: React.MouseEvent<HTMLButtonElement>) => void;
+};
+
+function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
   const style = toastStyles[toast.type];
   // Held open while the mouse is over it or focus is inside, so it doesn't
   // vanish while being read or while its close button is focused.
@@ -86,7 +94,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       </span>
       <button
         type="button"
-        onClick={() => onDismiss(toast.id)}
+        onClick={(e) => onClose(toast.id, e)}
         aria-label="Dismiss notification"
         className="-my-2 -mr-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-black/5 text-gray-500 hover:text-gray-700 transition cursor-pointer shrink-0"
       >
@@ -97,17 +105,40 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
 }
 
 export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  // Where focus was before it moved into the messages.
+  const returnFocusTo = useRef<HTMLElement | null>(null);
+
+  // Closed from the keyboard, focus moves to the next message's close button,
+  // or back to where it was, instead of dropping to the top of the page.
+  // A mouse click (detail > 0) leaves focus alone, so the page never jumps.
+  const handleClose = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (e.detail === 0) {
+      const buttons = [...(containerRef.current?.querySelectorAll("button") ?? [])];
+      const i = buttons.indexOf(e.currentTarget);
+      const back = returnFocusTo.current?.isConnected ? returnFocusTo.current : null;
+      (buttons[i + 1] ?? buttons[i - 1] ?? back)?.focus();
+    }
+    onDismiss(id);
+  };
+
   // Always on the page, even when empty: screen readers only announce what
   // is added to a live region that was already there.
   return (
     <div
+      ref={containerRef}
+      onFocus={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          returnFocusTo.current = e.relatedTarget instanceof HTMLElement ? e.relatedTarget : null;
+        }
+      }}
       aria-live="polite"
       // left-4 on phones keeps long messages off the left edge of the screen.
       className="fixed top-4 right-4 left-4 sm:left-auto z-[9999] flex flex-col gap-2 pointer-events-none"
     >
       {toasts.map((t) => (
         <div key={t.id} className="pointer-events-auto">
-          <ToastItem toast={t} onDismiss={onDismiss} />
+          <ToastItem toast={t} onDismiss={onDismiss} onClose={handleClose} />
         </div>
       ))}
     </div>
