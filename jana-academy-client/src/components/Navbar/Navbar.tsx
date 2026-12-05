@@ -80,6 +80,14 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
       </a>
       <motion.nav
         ref={navRef}
+        // Tabbing out of the open phone menu closes it, so the menu can't
+        // cover whatever gets focus next. Focus leaving the window (no
+        // relatedTarget, e.g. the Google sign-in pop-up) leaves it open.
+        onBlur={(e) => {
+          if (isMenuOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+            setIsMenuOpen(false);
+          }
+        }}
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
