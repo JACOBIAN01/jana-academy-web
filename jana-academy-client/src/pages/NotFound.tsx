@@ -9,6 +9,10 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
+      {/* Every address gets a normal page from the server, so this keeps
+          mistyped links out of search results. React moves it into <head>
+          and takes it out again when another page shows. */}
+      <meta name="robots" content="noindex" />
       <Navbar user={user} />
       <main id="main" className="flex-1 flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center border border-rose-100 shadow-xl space-y-5">
