@@ -28,6 +28,13 @@
     color: var(--color-gray-500);
   }
 
+  /* The menu bar sticks to the top of the screen (about 4.5rem tall with its
+     gap). When the browser scrolls to whatever gets focus, it keeps it below
+     the bar instead of under it (WCAG 2.4.11). */
+  html {
+    scroll-padding-top: 6rem;
+  }
+
   /* The skip link focuses the page's main area for a moment; a ring around the
      whole page would only get in the way. */
   main[tabindex="-1"]:focus {
