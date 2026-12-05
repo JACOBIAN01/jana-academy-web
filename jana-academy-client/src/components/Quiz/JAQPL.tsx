@@ -61,7 +61,7 @@ export default function JAQPL() {
       </div>
 
       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {newestFirst.map((item) => (
+        {newestFirst.map((item, i) => (
           <li
             key={item._id}
             className="overflow-hidden rounded-md border border-stone-200 border-t-4 border-t-laal-600 bg-white"
@@ -84,7 +84,7 @@ export default function JAQPL() {
                   <span className="min-w-0 break-words">{item.champion}</span>
                 </p>
               </div>
-              <ChampionSeal label="চ্যাম্পিয়ন" year={item.year} />
+              <ChampionSeal label="চ্যাম্পিয়ন" year={item.year} delay={(i % 3) * 0.08} />
             </div>
 
             {/* Runner-up */}

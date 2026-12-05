@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle, Info, XCircle, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 
 // ─── Toast Types ────────────────────────────────────────────────────────────
 
@@ -72,6 +73,10 @@ function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
   const [focused, setFocused] = useState(false);
   const paused = hovered || focused;
   const remainingMs = useRef(SHOW_MS);
+  // False while it slides out. It is then inert, so it can't be clicked or
+  // focused, and drops data-toast, so closing another message never sends
+  // focus to it.
+  const isPresent = useIsPresent();
 
   useEffect(() => {
     if (paused) return;
@@ -85,13 +90,15 @@ function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
 
   return (
     <div
+      data-toast={isPresent ? "" : undefined}
+      inert={!isPresent}
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
-      className={`flex items-start gap-3 px-4 py-3 rounded-md border shadow-lg text-sm font-semibold text-stone-800 max-w-sm w-full animate-slide-in ${style.bg} ${style.border}`}
+      className={`flex items-start gap-3 px-4 py-3 rounded-md border shadow-lg text-sm font-semibold text-stone-800 max-w-sm w-full ${style.bg} ${style.border}`}
     >
       <Icon aria-hidden="true" className={`w-4 h-4 mt-0.5 shrink-0 ${style.iconColor}`} />
       <span className="flex-1 leading-snug">
@@ -136,7 +143,8 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
     if (fromKeyboard || e.currentTarget === document.activeElement) {
       let next: HTMLButtonElement | undefined;
       if (fromKeyboard) {
-        const buttons = [...(containerRef.current?.querySelectorAll("button") ?? [])];
+        // Skips messages already on their way out.
+        const buttons = [...(containerRef.current?.querySelectorAll<HTMLButtonElement>("[data-toast] button") ?? [])];
         const i = buttons.indexOf(e.currentTarget);
         next = buttons[i + 1] ?? buttons[i - 1];
       }
@@ -162,11 +170,23 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
       // left-4 on phones keeps long messages off the left edge of the screen.
       className="fixed top-4 right-4 left-4 sm:left-auto z-[9999] flex flex-col gap-2 pointer-events-none"
     >
-      {toasts.map((t) => (
-        <div key={t.id} className="pointer-events-auto">
-          <ToastItem toast={t} onDismiss={onDismiss} onClose={handleClose} />
-        </div>
-      ))}
+      {/* Messages slide in from the right and slide back out; the ones left
+          close the gap. */}
+      <AnimatePresence mode="popLayout">
+        {toasts.map((t) => (
+          <motion.div
+            key={t.id}
+            layout
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 24 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+            className="pointer-events-auto"
+          >
+            <ToastItem toast={t} onDismiss={onDismiss} onClose={handleClose} />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }

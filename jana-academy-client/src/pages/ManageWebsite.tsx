@@ -14,6 +14,7 @@ import {
   Trophy,
   Activity,
 } from "lucide-react";
+import { motion } from "framer-motion";
 
 // Import modular tab sub-components
 import OverviewTab from "../components/Admin/OverviewTab";
@@ -269,14 +270,20 @@ export default function ManageWebsite() {
                   type="button"
                   onClick={() => setActiveTab(tab.id as TabType)}
                   aria-current={activeTab === tab.id ? "true" : undefined}
-                  className={`flex items-center gap-2 min-h-12 -mb-px border-b-[3px] px-4 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
-                    activeTab === tab.id
-                      ? "border-laal-600 text-laal-700"
-                      : "border-transparent text-stone-600 hover:text-laal-700"
+                  className={`relative flex items-center gap-2 min-h-12 -mb-px border-b-[3px] border-transparent px-4 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
+                    activeTab === tab.id ? "text-laal-700" : "text-stone-600 hover:text-laal-700"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                   {tab.label}
+                  {/* The red underline slides over to the tab that was picked. */}
+                  {activeTab === tab.id && (
+                    <motion.span
+                      layoutId="manage-tab-underline"
+                      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+                      className="absolute inset-x-0 -bottom-[3px] h-[3px] bg-laal-600"
+                    />
+                  )}
                 </button>
               );
             })}

@@ -60,7 +60,7 @@ export default function YearlyQuizResults() {
       </div>
 
       <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {newestFirst.map((item) => (
+        {newestFirst.map((item, i) => (
           <li
             key={item._id}
             className="overflow-hidden rounded-md border border-stone-200 border-t-4 border-t-laal-600 bg-white"
@@ -79,7 +79,7 @@ export default function YearlyQuizResults() {
                   {item.first}
                 </p>
               </div>
-              <ChampionSeal label="প্রথম" year={item.year} className="h-16 w-16" />
+              <ChampionSeal label="প্রথম" year={item.year} delay={(i % 4) * 0.08} className="h-16 w-16" />
             </div>
 
             {/* 2nd */}

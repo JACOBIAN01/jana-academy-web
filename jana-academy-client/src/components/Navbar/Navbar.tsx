@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Flame, Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
+import { Home, Info, Menu, UserRound, X, Image, Settings, HelpCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "../../assets/logo.png";
@@ -8,6 +8,7 @@ import GoogleSignIn from "../Auth/GoogleSignIn";
 import { pagePath } from "../../utils/pagePath";
 import UserPhoto from "../UI/UserPhoto";
 import Paar from "../UI/Paar";
+import PointsCount from "../UI/PointsCount";
 
 // Links in the bar fill its height, so their underline (the paar's gold
 // thread and red stripe, drawn in on hover and kept under the current page's
@@ -38,7 +39,6 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const userName = user?.displayName || "User";
   const firstName = userName.split(" ")[0];
-  const points = appUser?.points || 0;
   const isActive = (path: string) => pagePath(location.pathname) === path;
 
   // Escape closes the phone menu (a pop-up open over the page gets it first),
@@ -163,8 +163,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                   />
                 </span>
                 <span className="flex items-center gap-1 rounded-sm bg-zari-50 px-1.5 py-0.5 text-xs font-bold text-zari-800 flex-shrink-0">
-                  <Flame aria-hidden="true" className="h-3.5 w-3.5 text-laal-600" />
-                  {points}
+                  <PointsCount value={appUser?.points} />
                   <span className="sr-only"> points</span>
                 </span>
               </Link>

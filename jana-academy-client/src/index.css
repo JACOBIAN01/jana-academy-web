@@ -235,12 +235,16 @@
   from { opacity: 0; transform: scale(0.93); }
   to   { opacity: 1; transform: scale(1); }
 }
-@keyframes slide-in {
-  from { opacity: 0; transform: translateX(16px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
 .animate-scale-in { animation: scale-in 0.18s ease-out both; }
-.animate-slide-in { animation: slide-in 0.22s ease-out both; }
+
+/* Each page's main area fades in as the page opens, so moving between pages
+   doesn't flash. The menu bar, outside it, stays put. */
+@keyframes page-in {
+  from { opacity: 0; }
+}
+main#main {
+  animation: page-in 0.2s ease-out;
+}
 
 /* People who turn on "Reduce motion" in their OS get the end state at once:
    no pulsing, pinging, sliding or hover lifts. Loading signs (spinners and

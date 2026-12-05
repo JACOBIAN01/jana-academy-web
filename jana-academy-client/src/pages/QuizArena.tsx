@@ -13,6 +13,7 @@ import GradingPanel, { type SubmissionItem } from "../components/QuizArena/Gradi
 import SessionPrintReport from "../components/QuizArena/SessionPrintReport";
 import QuestionsArchive from "../components/QuizArena/QuestionsArchive";
 import { Clock, Layers, Zap, Archive, HelpCircle, Inbox, BellRing, PartyPopper } from "lucide-react";
+import { motion } from "framer-motion";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage } from "../utils/api";
 
@@ -559,15 +560,21 @@ export default function QuizArena() {
                 onClick={() => setActiveTab(tab.id as "sessions" | "workspace" | "archive")}
                 aria-current={activeTab === tab.id ? "true" : undefined}
                 // Icon above the label on phones, so all three fit at 320px.
-                className={`flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-12 -mb-px border-b-[3px] py-2 px-2 sm:px-5 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
-                  activeTab === tab.id
-                    ? "border-laal-600 text-laal-700"
-                    : "border-transparent text-stone-600 hover:text-laal-700"
+                className={`relative flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-12 -mb-px border-b-[3px] border-transparent py-2 px-2 sm:px-5 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
+                  activeTab === tab.id ? "text-laal-700" : "text-stone-600 hover:text-laal-700"
                 }`}
               >
                 {tab.icon}
                 <span className="hidden sm:inline">{tab.label}</span>
                 <span className="sm:hidden">{tab.label.split(" ")[0]}</span>
+                {/* The red underline slides over to the tab that was picked. */}
+                {activeTab === tab.id && (
+                  <motion.span
+                    layoutId="arena-tab-underline"
+                    transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+                    className="absolute inset-x-0 -bottom-[3px] h-[3px] bg-laal-600"
+                  />
+                )}
               </button>
             ))}
           </div>
