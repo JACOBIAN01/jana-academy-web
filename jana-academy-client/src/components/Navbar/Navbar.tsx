@@ -144,8 +144,6 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                     : "hover:bg-pink-50 text-gray-700"
                   }`}
                 aria-current={isActive("/profile") ? "page" : undefined}
-                // The full name on hover; on narrow screens only the photo shows.
-                title={userName}
               >
                 {/* Read as "Profile: Welcome, Ana, 80 points". */}
                 <span className="sr-only">Profile: </span>
@@ -153,10 +151,18 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                   Welcome, {firstName}
                 </span>
 
-                <UserPhoto
-                  src={[user.photoURL, appUser?.photoURL]}
-                  className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover flex-shrink-0"
-                />
+                {/* The full name on hover, for mouse users. Hidden from screen
+                    readers, so they don't hear the name as an extra description. */}
+                <span
+                  aria-hidden="true"
+                  title={user.displayName || undefined}
+                  className="flex flex-shrink-0"
+                >
+                  <UserPhoto
+                    src={[user.photoURL, appUser?.photoURL]}
+                    className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover"
+                  />
+                </span>
                 <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-700 flex-shrink-0">
                   <span aria-hidden="true">🔥</span> {points}
                   <span className="sr-only"> points</span>
