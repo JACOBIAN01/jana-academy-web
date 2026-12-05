@@ -17,8 +17,8 @@ export default function GoogleSignIn({ compact = false }: { compact?: boolean })
       onClick={handleGoogleSignIn}
       className={
         compact
-          ? "inline-flex min-h-11 items-center gap-2 px-4 bg-white border border-gray-300 rounded-full shadow-sm hover:bg-gray-50 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
-          : "flex items-center gap-3 px-5 py-3 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition cursor-pointer"
+          ? "inline-flex min-h-11 items-center gap-2 px-4 bg-white border border-stone-300 rounded-sm hover:bg-stone-50 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500"
+          : "flex items-center gap-3 px-5 py-3 bg-white border border-stone-300 rounded-sm hover:bg-stone-50 transition cursor-pointer"
       }
     >
       <svg
@@ -45,7 +45,7 @@ export default function GoogleSignIn({ compact = false }: { compact?: boolean })
         />
       </svg>
 
-      <span className={compact ? "text-sm font-semibold text-gray-700 whitespace-nowrap" : "text-gray-700 font-medium"}>
+      <span className={compact ? "text-sm font-semibold text-stone-700 whitespace-nowrap" : "text-stone-700 font-medium"}>
         {compact ? "Sign in" : "Sign in with Google"}
       </span>
     </button>

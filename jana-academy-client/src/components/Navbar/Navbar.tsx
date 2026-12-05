@@ -7,9 +7,19 @@ import { useAuth } from "../../Auth/AuthProvider";
 import GoogleSignIn from "../Auth/GoogleSignIn";
 import { pagePath } from "../../utils/pagePath";
 import UserPhoto from "../UI/UserPhoto";
+import Paar from "../UI/Paar";
 
-// Real links, so pages can be opened in a new tab and are announced as links.
-const MotionLink = motion.create(Link);
+// Links in the bar fill its height, so the current page's red underline sits
+// on the woven band below.
+const BAR_LINK =
+  "relative flex items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500";
+const CURRENT_BAR = "after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:bg-laal-600";
+
+// The phone menu marks the current page with a red bar on its left edge.
+const MENU_LINK =
+  "flex min-h-12 items-center gap-3 rounded-sm border-l-[3px] px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500";
+const MENU_CURRENT = "border-laal-600 bg-laal-50 text-laal-700";
+const MENU_OTHER = "border-transparent text-stone-700 hover:bg-stone-50 hover:text-laal-700";
 
 type NavbarProps = {
   user?: {
@@ -74,11 +84,11 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
       <a
         href="#main"
         onClick={skipToMain}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-rose-700 focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-rose-500"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-white focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-laal-700 focus:outline-2 focus:outline-offset-2 focus:outline-laal-500"
       >
         Skip to main content
       </a>
-      <motion.nav
+      <nav
         ref={navRef}
         // Tabbing out of the open phone menu closes it, so the menu can't
         // cover whatever gets focus next. Focus leaving the window (no
@@ -88,16 +98,13 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
             setIsMenuOpen(false);
           }
         }}
-        initial={{ opacity: 0, y: -14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-        className="sticky top-3 z-50 w-[96%] max-w-7xl mx-auto rounded-3xl md:rounded-full bg-white/95 shadow-lg shadow-rose-100/60 ring-1 ring-gray-100 backdrop-blur px-4 py-2.5 md:px-6"
+        className="sticky top-0 z-50 bg-white"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 md:px-6">
           <Link
             to="/"
             onClick={closeMenu}
-            className="flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose-500 flex-shrink-0"
+            className="flex items-center gap-2.5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-laal-500 flex-shrink-0"
             aria-label="Jana Academy home"
           >
             <img
@@ -105,49 +112,41 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
               src={Logo}
               alt=""
             />
-            <span className="hidden sm:inline text-base md:text-lg lg:text-xl font-black text-rose-600 tracking-tight">
+            <span className="hidden sm:inline font-display text-xl lg:text-2xl text-laal-700 whitespace-nowrap">
               Jana Academy
             </span>
           </Link>
 
-          <div className="hidden items-center gap-1 lg:gap-1.5 md:flex">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <MotionLink
-                  key={item.path}
-                  to={item.path}
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  aria-current={isActive(item.path) ? "page" : undefined}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-xs lg:px-4 lg:py-2.5 lg:text-sm font-bold tracking-tight whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
-                      ? "bg-rose-50 text-rose-700"
-                      : "text-gray-700 hover:bg-gray-50/70 hover:text-rose-600"
-                    }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </MotionLink>
-              );
-            })}
+          <div className="hidden h-full items-stretch md:flex">
+            {navItems.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                aria-current={isActive(item.path) ? "page" : undefined}
+                className={`${BAR_LINK} px-2.5 lg:px-4 text-sm font-semibold ${isActive(item.path)
+                  ? `text-laal-700 ${CURRENT_BAR}`
+                  : "text-stone-700 hover:text-laal-700"
+                  }`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex h-full items-stretch gap-1.5 flex-shrink-0">
             {user && (
-              <MotionLink
+              <Link
                 to="/profile"
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.97 }}
                 onClick={closeMenu}
-                className={`flex items-center gap-1.5 rounded-full p-1 pr-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:pr-3 flex-shrink-0 ${isActive("/profile")
-                    ? "bg-rose-50 text-rose-700"
-                    : "hover:bg-pink-50 text-gray-700"
+                className={`${BAR_LINK} gap-2 px-1 md:px-2 ${isActive("/profile")
+                  ? `text-laal-700 ${CURRENT_BAR}`
+                  : "text-stone-700 hover:text-laal-700"
                   }`}
                 aria-current={isActive("/profile") ? "page" : undefined}
               >
                 {/* Read as "Profile: Welcome, Ana, 80 points". */}
                 <span className="sr-only">Profile: </span>
-                <span className="hidden lg:inline text-xs font-bold text-gray-600 tracking-tight whitespace-nowrap">
+                <span className="hidden lg:inline text-sm font-semibold whitespace-nowrap">
                   Welcome, {firstName}
                 </span>
 
@@ -160,34 +159,39 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                 >
                   <UserPhoto
                     src={[user.photoURL, appUser?.photoURL]}
-                    className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-pink-200 object-cover"
+                    className="h-8 w-8 md:h-9 md:w-9 rounded-full border border-stone-200 object-cover"
                   />
                 </span>
-                <span className="flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-xs font-black text-orange-700 flex-shrink-0">
+                <span className="flex items-center gap-1 rounded-sm bg-zari-50 px-1.5 py-0.5 text-xs font-bold text-zari-800 flex-shrink-0">
                   <span aria-hidden="true">🔥</span> {points}
                   <span className="sr-only"> points</span>
                 </span>
-              </MotionLink>
+              </Link>
             )}
 
             {/* Public pages need a way in; hidden while Firebase restores a session. */}
-            {!user && !loading && !hideSignIn && <GoogleSignIn compact />}
+            {!user && !loading && !hideSignIn && (
+              <div className="flex items-center">
+                <GoogleSignIn compact />
+              </div>
+            )}
 
-            <motion.button
-              ref={menuButtonRef}
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setIsMenuOpen((current) => !current)}
-              className="grid h-11 w-11 place-items-center rounded-full bg-gray-50 text-gray-700 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 md:hidden"
-              aria-label="Toggle navigation menu"
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
-            </motion.button>
+            <div className="flex items-center md:hidden">
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={() => setIsMenuOpen((current) => !current)}
+                className="grid h-11 w-11 place-items-center rounded-sm text-stone-700 transition hover:bg-laal-50 hover:text-laal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500"
+                aria-label="Toggle navigation menu"
+                aria-expanded={isMenuOpen}
+              >
+                {isMenuOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -200,7 +204,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
               transition={{ duration: 0.22, ease: "easeOut" }}
               className="overflow-hidden md:hidden"
             >
-              <div className="mt-4 grid gap-2 border-t border-gray-100 pt-4">
+              <div className="grid gap-1 border-t border-stone-200 px-4 py-3">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -209,10 +213,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                       to={item.path}
                       onClick={closeMenu}
                       aria-current={isActive(item.path) ? "page" : undefined}
-                      className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive(item.path)
-                          ? "bg-rose-50 text-rose-700"
-                          : "text-gray-700 hover:bg-gray-50"
-                        }`}
+                      className={`${MENU_LINK} ${isActive(item.path) ? MENU_CURRENT : MENU_OTHER}`}
                     >
                       <Icon className="h-5 w-5" />
                       {item.label}
@@ -225,10 +226,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                     to="/profile"
                     onClick={closeMenu}
                     aria-current={isActive("/profile") ? "page" : undefined}
-                    className={`flex min-h-12 items-center gap-3 rounded-2xl px-4 text-left font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 ${isActive("/profile")
-                        ? "bg-rose-50 text-rose-700"
-                        : "text-gray-700 hover:bg-gray-50"
-                      }`}
+                    className={`${MENU_LINK} ${isActive("/profile") ? MENU_CURRENT : MENU_OTHER}`}
                   >
                     <UserRound className="h-5 w-5" />
                     Profile
@@ -238,7 +236,8 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.nav>
+        <Paar edge="bottom" />
+      </nav>
     </>
   );
 }

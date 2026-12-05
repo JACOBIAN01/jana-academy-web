@@ -61,7 +61,7 @@ export default function News() {
   };
 
   const arrowClasses =
-    "absolute top-1/2 -translate-y-1/2 z-10 hidden md:grid h-11 w-11 place-items-center rounded-full bg-white/95 text-gray-700 border border-gray-200 shadow-md transition hover:text-rose-700 hover:border-rose-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:opacity-0 disabled:pointer-events-none cursor-pointer";
+    "absolute top-1/2 -translate-y-1/2 z-10 hidden md:grid h-11 w-11 place-items-center rounded-full bg-white/95 text-stone-700 border border-stone-200 transition hover:text-laal-700 hover:border-laal-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500 disabled:opacity-0 disabled:pointer-events-none cursor-pointer";
 
   return (
     <section className="max-w-7xl mx-auto mt-6 md:mt-8" aria-labelledby="news-heading">
@@ -69,18 +69,18 @@ export default function News() {
         Latest news
       </h2>
       {status === "error" ? (
-        <div className="py-6 px-4 text-center text-sm text-gray-500 font-medium">
+        <div className="py-6 px-4 text-center text-sm text-stone-500 font-medium">
           Couldn't load the latest news.{" "}
           <button
             type="button"
             onClick={retry}
-            className="text-rose-600 font-semibold hover:underline cursor-pointer"
+            className="text-laal-600 font-semibold hover:underline cursor-pointer"
           >
             Try again
           </button>
         </div>
       ) : status === "ready" && news.length === 0 ? (
-        <div className="py-6 px-4 text-center text-sm text-gray-500 font-medium">
+        <div className="py-6 px-4 text-center text-sm text-stone-500 font-medium">
           No news to show right now.
         </div>
       ) : status === "loading" ? (
@@ -110,7 +110,7 @@ export default function News() {
             tabIndex={0}
             role="region"
             aria-label="Latest news, scrolls sideways"
-            className={`${ROW_CLASSES} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 rounded-xl`}
+            className={`${ROW_CLASSES} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500 rounded-sm`}
           >
             {news.map((article, i) => (
               <NewsCard key={`${article.link}-${i}`} article={article} />

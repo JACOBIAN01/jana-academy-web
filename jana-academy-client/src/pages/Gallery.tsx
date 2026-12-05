@@ -29,7 +29,7 @@ const NO_IMAGE: ImageChoice = { file: null, link: "" };
 
 /** Edit and delete buttons on a photo: dark enough to read over any picture. */
 const PHOTO_ACTION_CLASS =
-  "grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white shadow-md backdrop-blur-xs hover:bg-black/80 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white backdrop-blur-xs hover:bg-black/80 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 export default function Gallery() {
   const fieldId = useId(); // ties each label to its field
@@ -180,16 +180,16 @@ export default function Gallery() {
   const isLoadingGallery = status === "loading";
 
   return (
-    <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar user={user} />
 
       <main id="main" className="flex-1 max-w-7xl mx-auto px-4 mt-8 md:mt-12 w-full pb-10">
         {/* Page Title */}
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-extrabold text-gray-950 tracking-wide">
+          <h1 className="text-4xl font-extrabold text-stone-950 tracking-wide">
             Jana Academy Gallery
           </h1>
-          <p className="text-sm text-gray-500 mt-2 font-medium">
+          <p className="text-sm text-stone-500 mt-2 font-medium">
             Capturing the memorable events, achievements, and programs of Jana Academy
           </p>
         </div>
@@ -202,13 +202,13 @@ export default function Gallery() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={openUploader}
-              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-3xl border-2 border-dashed border-rose-300 bg-white hover:bg-rose-50/20 shadow-xs hover:shadow-md transition text-rose-500 gap-3 cursor-pointer p-6"
+              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-md border-2 border-dashed border-laal-300 bg-white hover:bg-laal-50/20 transition text-laal-500 gap-3 cursor-pointer p-6"
             >
-              <div className="bg-rose-100 p-4 rounded-full">
+              <div className="bg-laal-100 p-4 rounded-full">
                 <Plus className="w-8 h-8" />
               </div>
               <span className="font-bold text-lg">Add Photo</span>
-              <span className="text-xs text-gray-500 text-center font-medium max-w-[180px] leading-relaxed">
+              <span className="text-xs text-stone-500 text-center font-medium max-w-[180px] leading-relaxed">
                 Upload event captures with descriptions
               </span>
             </motion.button>
@@ -219,18 +219,18 @@ export default function Gallery() {
             Array.from({ length: 4 }, (_, i) => (
               <div
                 key={`skeleton-${i}`}
-                className="w-full min-h-[260px] rounded-3xl bg-rose-50/70 border border-rose-100 animate-pulse"
+                className="w-full min-h-[260px] rounded-md bg-laal-50/70 border border-laal-100 animate-pulse"
               />
             ))}
 
           {/* Could not load */}
           {!isLoadingGallery && status === "error" && (
-            <div className="col-span-full text-center py-12 bg-white border border-rose-100 rounded-3xl">
-              <p className="text-gray-600 font-medium">We couldn't load the gallery.</p>
+            <div className="col-span-full text-center py-12 bg-white border border-laal-100 rounded-md">
+              <p className="text-stone-600 font-medium">We couldn't load the gallery.</p>
               <button
                 type="button"
                 onClick={retryGallery}
-                className="mt-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition shadow-md cursor-pointer"
+                className="mt-4 bg-laal-600 hover:bg-laal-700 text-white font-semibold px-5 py-2.5 rounded-sm transition cursor-pointer"
               >
                 Try Again
               </button>
@@ -239,7 +239,7 @@ export default function Gallery() {
 
           {/* Nothing uploaded yet */}
           {!isLoadingGallery && status === "ready" && items.length === 0 && (
-            <div className="col-span-full text-center py-12 text-gray-500 font-medium">
+            <div className="col-span-full text-center py-12 text-stone-500 font-medium">
               No photos yet. Check back after the next event!
             </div>
           )}
@@ -252,7 +252,7 @@ export default function Gallery() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
               whileHover={{ y: -4 }}
-              className="w-full overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xs hover:shadow-lg transition self-start"
+              className="w-full overflow-hidden rounded-md border border-stone-200/80 bg-white transition self-start"
             >
               <div className="relative">
                 <img
@@ -290,12 +290,12 @@ export default function Gallery() {
               <figcaption className="p-4 space-y-3">
                 <GalleryCaption text={item.bio} />
 
-                <div className="flex items-center justify-between gap-3 text-xs font-medium text-gray-500">
+                <div className="flex items-center justify-between gap-3 text-xs font-medium text-stone-500">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <UserPhoto
                       src={item.uploadedBy?.photoURL}
-                      className="w-5 h-5 shrink-0 rounded-full object-cover border border-gray-200"
-                      fallback={<UserRound className="w-5 h-5 shrink-0 p-0.5 rounded-full bg-gray-100 text-gray-500" />}
+                      className="w-5 h-5 shrink-0 rounded-full object-cover border border-stone-200"
+                      fallback={<UserRound className="w-5 h-5 shrink-0 p-0.5 rounded-full bg-stone-100 text-stone-500" />}
                     />
                     <span className="truncate">{item.uploadedBy?.name ?? "Jana Academy"}</span>
                   </span>
@@ -321,7 +321,7 @@ export default function Gallery() {
               type="button"
               onClick={loadMore}
               disabled={isLoadingMore}
-              className="bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 font-semibold px-6 py-2.5 rounded-full transition shadow-xs disabled:opacity-60 cursor-pointer"
+              className="bg-white border border-laal-200 hover:bg-laal-50 text-laal-600 font-semibold px-6 py-2.5 rounded-sm transition disabled:opacity-60 cursor-pointer"
             >
               {isLoadingMore ? "Loading..." : "Load more photos"}
             </button>
@@ -340,17 +340,17 @@ export default function Gallery() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-rose-100 max-h-[90vh] flex flex-col outline-none"
+              className="bg-white rounded-md shadow-xl w-full max-w-lg overflow-hidden border border-stone-200 max-h-[90vh] flex flex-col outline-none"
             >
               {/* Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h2 id={`${fieldId}-title`} className="text-xl font-bold text-gray-900">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
+                <h2 id={`${fieldId}-title`} className="text-xl font-bold text-stone-900">
                   {editingItem ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>
                 <button
                   onClick={closeModal}
                   aria-label="Close"
-                  className="grid h-10 w-10 place-items-center text-gray-500 hover:text-gray-800 rounded-full hover:bg-gray-100 transition cursor-pointer"
+                  className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-full hover:bg-stone-100 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -363,7 +363,7 @@ export default function Gallery() {
               >
                 {/* Caption / Description */}
                 <div className="space-y-2">
-                  <label htmlFor={`${fieldId}-caption`} className="block text-sm font-semibold text-gray-700">
+                  <label htmlFor={`${fieldId}-caption`} className="block text-sm font-semibold text-stone-700">
                     Caption / Description
                   </label>
                   <textarea
@@ -374,7 +374,7 @@ export default function Gallery() {
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Provide a one-line description of the event..."
-                    className="w-full rounded-2xl border border-field p-3.5 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden text-base sm:text-sm text-gray-800"
+                    className="w-full rounded-md border border-field p-3.5 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800"
                   />
                 </div>
 
@@ -393,14 +393,14 @@ export default function Gallery() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="w-1/2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-2xl transition cursor-pointer"
+                    className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold py-3 rounded-md transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isUploading}
-                    className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 rounded-2xl transition shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none cursor-pointer flex items-center justify-center"
+                    className="w-1/2 bg-laal-600 hover:bg-laal-700 text-white font-semibold py-3 rounded-md transition disabled:bg-laal-300 cursor-pointer flex items-center justify-center"
                   >
                     {isUploading ? "Uploading..." : (editingItem ? "Update Image" : "Save Image")}
                   </button>
@@ -440,7 +440,7 @@ function GalleryCaption({ text }: { text: string }) {
     <div>
       <p
         ref={textRef}
-        className={`text-sm text-gray-800 leading-relaxed ${isExpanded ? "" : "line-clamp-3"}`}
+        className={`text-sm text-stone-800 leading-relaxed ${isExpanded ? "" : "line-clamp-3"}`}
       >
         {text}
       </p>
@@ -449,7 +449,7 @@ function GalleryCaption({ text }: { text: string }) {
           type="button"
           onClick={() => setIsExpanded((open) => !open)}
           aria-expanded={isExpanded}
-          className="inline-flex min-h-10 items-center text-sm font-semibold text-rose-700 hover:text-rose-800 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+          className="inline-flex min-h-10 items-center text-sm font-semibold text-laal-700 hover:text-laal-800 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500"
         >
           {isExpanded ? "Show less" : "Read more"}
         </button>

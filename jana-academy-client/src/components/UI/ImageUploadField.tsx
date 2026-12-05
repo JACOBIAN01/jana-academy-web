@@ -5,13 +5,13 @@ import { checkImageFile, MAX_SOURCE_IMAGE_MB } from "../../utils/imageCompressor
 export type ImageChoice = { file: File | null; link: string };
 
 const ACCENTS = {
-  rose: {
-    dropzone: "hover:bg-rose-50/20 focus-within:border-rose-500 focus-within:ring-1 focus-within:ring-rose-500 focus-within:outline-hidden",
-    input: "focus:border-rose-500 focus:ring-1 focus:ring-rose-500",
+  laal: {
+    dropzone: "hover:bg-laal-50/20 focus-within:border-laal-500 focus-within:ring-1 focus-within:ring-laal-500 focus-within:outline-hidden",
+    input: "focus:border-laal-500 focus:ring-1 focus:ring-laal-500",
   },
-  indigo: {
-    dropzone: "hover:bg-indigo-50/20 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 focus-within:outline-hidden",
-    input: "focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500",
+  zari: {
+    dropzone: "hover:bg-zari-50/20 focus-within:border-zari-500 focus-within:ring-1 focus-within:ring-zari-500 focus-within:outline-hidden",
+    input: "focus:border-zari-500 focus:ring-1 focus:ring-zari-500",
   },
 } as const;
 
@@ -37,7 +37,7 @@ export default function ImageUploadField({
   fileLabel,
   linkLabel,
   linkPlaceholder,
-  accent = "rose",
+  accent = "laal",
 }: Props) {
   const fieldId = useId(); // ties each label to its field
   const { file, link } = value;
@@ -70,9 +70,9 @@ export default function ImageUploadField({
   return (
     <>
       <div className="space-y-2">
-        <label htmlFor={`${fieldId}-file`} className="block text-sm font-semibold text-gray-700">{fileLabel}</label>
+        <label htmlFor={`${fieldId}-file`} className="block text-sm font-semibold text-stone-700">{fileLabel}</label>
         <div
-          className={`flex items-center justify-center border-2 border-dashed border-field rounded-2xl p-6 transition relative ${colors.dropzone}`}
+          className={`flex items-center justify-center border-2 border-dashed border-field rounded-md p-6 transition relative ${colors.dropzone}`}
         >
           <input
             id={`${fieldId}-file`}
@@ -81,8 +81,8 @@ export default function ImageUploadField({
             onChange={handleFileChange}
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           />
-          <div className="text-center space-y-1 text-gray-500 pointer-events-none">
-            <ImageIcon className="w-8 h-8 mx-auto text-gray-500" />
+          <div className="text-center space-y-1 text-stone-500 pointer-events-none">
+            <ImageIcon className="w-8 h-8 mx-auto text-stone-500" />
             <p className="text-xs font-semibold">
               {file ? file.name : "Select or drag files here"}
             </p>
@@ -93,36 +93,36 @@ export default function ImageUploadField({
         </div>
       </div>
 
-      <div className="text-center text-xs text-gray-500 font-medium">- OR -</div>
+      <div className="text-center text-xs text-stone-500 font-medium">- OR -</div>
 
       <div className="space-y-2">
-        <label htmlFor={`${fieldId}-link`} className="block text-sm font-semibold text-gray-700">{linkLabel}</label>
+        <label htmlFor={`${fieldId}-link`} className="block text-sm font-semibold text-stone-700">{linkLabel}</label>
         <input
           id={`${fieldId}-link`}
           type="url"
           value={link}
           onChange={(e) => onChange({ file: e.target.value ? null : file, link: e.target.value })}
           placeholder={linkPlaceholder}
-          className={`w-full rounded-xl border border-field px-3.5 py-2.5 text-base sm:text-sm focus:outline-hidden ${colors.input}`}
+          className={`w-full rounded-sm border border-field px-3.5 py-2.5 text-base sm:text-sm focus:outline-hidden ${colors.input}`}
         />
       </div>
 
       {previewSrc && (
         <div className="space-y-2">
-          <p className="block text-sm font-semibold text-gray-700">Preview</p>
-          <div className="relative rounded-2xl border border-gray-200 shadow-inner overflow-hidden aspect-video bg-stone-950 flex items-center justify-center">
+          <p className="block text-sm font-semibold text-stone-700">Preview</p>
+          <div className="relative rounded-md border border-stone-200 overflow-hidden aspect-video bg-stone-950 flex items-center justify-center">
             <img src={previewSrc} alt="Selected image preview" className="w-full h-full object-contain" />
             {hasNewImage && (
               <button
                 type="button"
                 onClick={() => onChange({ file: null, link: "" })}
-                className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white grid h-10 w-10 place-items-center rounded-full transition shadow-md cursor-pointer"
+                className="absolute top-3 right-3 bg-black/60 hover:bg-black/85 text-white grid h-10 w-10 place-items-center rounded-full transition cursor-pointer"
                 title={currentSrc ? "Keep the current image" : "Remove image"}
               >
                 <X className="w-4 h-4" />
               </button>
             )}
-            <span className="absolute bottom-3 left-3 bg-black/60 text-white text-xs uppercase font-bold tracking-wider px-2.5 py-1 rounded-md">
+            <span className="absolute bottom-3 left-3 bg-black/70 text-white text-xs font-semibold px-2.5 py-1 rounded-sm">
               {file ? "📷 Local File" : trimmedLink ? "🔗 Remote URL" : "Current image"}
             </span>
           </div>

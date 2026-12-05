@@ -34,17 +34,17 @@ type AnalyticsData = {
 const RATING_STYLES: Record<NonNullable<Vital["rating"]>, string> = {
   Good: "text-emerald-600",
   "Needs Improvement": "text-amber-600",
-  Poor: "text-rose-600",
+  Poor: "text-laal-600",
 };
 
 const ASSESSMENT = {
   passed: { label: "Passed", className: "bg-emerald-50 text-emerald-700 border-emerald-100" },
   failed: { label: "Needs work", className: "bg-amber-50 text-amber-700 border-amber-100" },
-  "no-data": { label: "Not enough data", className: "bg-gray-50 text-gray-500 border-gray-100" },
+  "no-data": { label: "Not enough data", className: "bg-stone-50 text-stone-500 border-stone-100" },
 } as const;
 
 function NoData() {
-  return <p className="text-sm text-gray-500 font-medium">No data for this period yet.</p>;
+  return <p className="text-sm text-stone-500 font-medium">No data for this period yet.</p>;
 }
 
 function StatCard({
@@ -59,14 +59,14 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="bg-white border border-rose-100 rounded-3xl p-5 shadow-xs flex flex-col justify-between h-36">
+    <div className="bg-white border border-laal-100 rounded-md p-5 flex flex-col justify-between h-36">
       <div className="flex items-center justify-between">
-        <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">{label}</span>
+        <span className="text-xs text-stone-500 font-bold uppercase tracking-wider">{label}</span>
         {icon}
       </div>
       <div>
-        <h3 className="text-2xl font-black text-gray-900 mt-2">{value}</h3>
-        <p className="text-xs text-gray-500 font-semibold mt-1">{note}</p>
+        <h3 className="text-2xl font-black text-stone-900 mt-2">{value}</h3>
+        <p className="text-xs text-stone-500 font-semibold mt-1">{note}</p>
       </div>
     </div>
   );
@@ -78,12 +78,12 @@ function ShareBars({ rows }: { rows: Share[] }) {
     <div className="space-y-2.5 mt-3">
       {rows.map((row) => (
         <div key={row.name} className="flex justify-between items-center text-xs">
-          <span className="font-semibold text-gray-600 truncate max-w-[140px]">{row.name}</span>
+          <span className="font-semibold text-stone-600 truncate max-w-[140px]">{row.name}</span>
           <div className="flex items-center gap-2">
-            <div className="w-20 bg-gray-50 h-1 rounded-full overflow-hidden">
-              <div className="bg-rose-400 h-full" style={{ width: `${row.percent}%` }} />
+            <div className="w-20 bg-stone-50 h-1 rounded-full overflow-hidden">
+              <div className="bg-laal-400 h-full" style={{ width: `${row.percent}%` }} />
             </div>
-            <span className="font-bold text-gray-700 w-10 text-right">{row.percent}%</span>
+            <span className="font-bold text-stone-700 w-10 text-right">{row.percent}%</span>
           </div>
         </div>
       ))}
@@ -127,21 +127,21 @@ export default function AnalyticsTab() {
   };
 
   const header = (
-    <div className="flex items-center justify-between border-b border-gray-100 pb-4 select-none">
+    <div className="flex items-center justify-between border-b border-stone-100 pb-4 select-none">
       <div>
-        <h2 className="text-xl font-bold text-gray-900">Site Analytics</h2>
-        <p className="text-xs text-gray-500 mt-1 font-medium">
+        <h2 className="text-xl font-bold text-stone-900">Site Analytics</h2>
+        <p className="text-xs text-stone-500 mt-1 font-medium">
           Page views, traffic sources and real-user Web Vitals recorded by this site.
         </p>
       </div>
 
-      <div className="flex bg-gray-100 rounded-xl p-1">
+      <div className="flex bg-stone-100 rounded-sm p-1">
         {(["24h", "7d", "30d"] as const).map((r) => (
           <button
             key={r}
             onClick={() => changeRange(r)}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-              timeRange === r ? "bg-white text-rose-600 shadow-sm" : "text-gray-500 hover:text-gray-900"
+            className={`px-3 py-1.5 text-xs font-bold rounded-sm transition-all cursor-pointer ${
+              timeRange === r ? "bg-white text-laal-600 " : "text-stone-500 hover:text-stone-900"
             }`}
           >
             {r === "24h" ? "24 Hours" : r === "7d" ? "7 Days" : "30 Days"}
@@ -155,7 +155,7 @@ export default function AnalyticsTab() {
     return (
       <div className="space-y-8 text-left">
         {header}
-        <div className="py-12 text-center text-gray-500 font-medium animate-pulse">
+        <div className="py-12 text-center text-stone-500 font-medium animate-pulse">
           Loading analytics...
         </div>
       </div>
@@ -166,12 +166,12 @@ export default function AnalyticsTab() {
     return (
       <div className="space-y-8 text-left">
         {header}
-        <div className="py-12 text-center text-gray-500 font-medium">
+        <div className="py-12 text-center text-stone-500 font-medium">
           We couldn't load the analytics.{" "}
           <button
             type="button"
             onClick={retry}
-            className="font-semibold text-rose-600 hover:underline cursor-pointer"
+            className="font-semibold text-laal-600 hover:underline cursor-pointer"
           >
             Try again
           </button>
@@ -192,7 +192,7 @@ export default function AnalyticsTab() {
           value={data.views.toLocaleString()}
           note={`Across ${data.sessions.toLocaleString()} visits`}
           icon={
-            <span className="bg-rose-50 text-rose-600 p-2 rounded-xl">
+            <span className="bg-laal-50 text-laal-600 p-2 rounded-sm">
               <BarChart3 className="w-4.5 h-4.5" />
             </span>
           }
@@ -202,7 +202,7 @@ export default function AnalyticsTab() {
           value={data.unique.toLocaleString()}
           note="Distinct browsers"
           icon={
-            <span className="bg-pink-50 text-pink-600 p-2 rounded-xl">
+            <span className="bg-laal-50 text-laal-600 p-2 rounded-sm">
               <Globe className="w-4.5 h-4.5" />
             </span>
           }
@@ -212,7 +212,7 @@ export default function AnalyticsTab() {
           value={data.bounceRate === null ? "No data" : `${data.bounceRate}%`}
           note="Visits that saw only one page"
           icon={
-            <span className="bg-purple-50 text-purple-600 p-2 rounded-xl">
+            <span className="bg-purple-50 text-purple-600 p-2 rounded-sm">
               <Compass className="w-4.5 h-4.5" />
             </span>
           }
@@ -222,7 +222,7 @@ export default function AnalyticsTab() {
           value={data.avgSessionDuration ?? "No data"}
           note="First to last page view; a visit ends after 30 min idle"
           icon={
-            <span className="bg-amber-50 text-amber-600 p-2 rounded-xl">
+            <span className="bg-amber-50 text-amber-600 p-2 rounded-sm">
               <Clock className="w-4.5 h-4.5" />
             </span>
           }
@@ -230,17 +230,17 @@ export default function AnalyticsTab() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white border border-rose-100 rounded-3xl p-6 shadow-xs space-y-4">
-          <h4 className="font-bold text-gray-900 border-b border-gray-50 pb-2">Top Visited Paths</h4>
+        <div className="bg-white border border-laal-100 rounded-md p-6 space-y-4">
+          <h4 className="font-bold text-stone-900 border-b border-stone-50 pb-2">Top Visited Paths</h4>
           {data.pages.length === 0 ? (
             <NoData />
           ) : (
             <div className="space-y-3">
               {data.pages.map((p) => (
                 <div key={p.path} className="flex justify-between items-center text-sm">
-                  <span className="font-mono text-gray-600 truncate max-w-[160px]">{p.path}</span>
-                  <div className="flex items-center gap-4 text-xs font-semibold text-gray-500">
-                    <span className="text-gray-800">{p.views} views</span>
+                  <span className="font-mono text-stone-600 truncate max-w-[160px]">{p.path}</span>
+                  <div className="flex items-center gap-4 text-xs font-semibold text-stone-500">
+                    <span className="text-stone-800">{p.views} views</span>
                     <span>{p.unique} unique</span>
                   </div>
                 </div>
@@ -249,8 +249,8 @@ export default function AnalyticsTab() {
           )}
         </div>
 
-        <div className="bg-white border border-rose-100 rounded-3xl p-6 shadow-xs space-y-4">
-          <h4 className="font-bold text-gray-900 border-b border-gray-50 pb-2">Top Traffic Referrers</h4>
+        <div className="bg-white border border-laal-100 rounded-md p-6 space-y-4">
+          <h4 className="font-bold text-stone-900 border-b border-stone-50 pb-2">Top Traffic Referrers</h4>
           {data.referrers.length === 0 ? (
             <NoData />
           ) : (
@@ -258,13 +258,13 @@ export default function AnalyticsTab() {
               {data.referrers.map((r) => (
                 <div key={r.name} className="space-y-1">
                   <div className="flex justify-between items-center text-sm gap-3">
-                    <span className="font-bold text-gray-700 truncate">{r.name}</span>
-                    <span className="text-xs font-semibold text-gray-500 shrink-0">
+                    <span className="font-bold text-stone-700 truncate">{r.name}</span>
+                    <span className="text-xs font-semibold text-stone-500 shrink-0">
                       {r.count} ({r.percent}%)
                     </span>
                   </div>
-                  <div className="w-full bg-gray-50 h-1.5 rounded-full overflow-hidden">
-                    <div className="bg-rose-500 h-full" style={{ width: `${r.percent}%` }} />
+                  <div className="w-full bg-stone-50 h-1.5 rounded-full overflow-hidden">
+                    <div className="bg-laal-500 h-full" style={{ width: `${r.percent}%` }} />
                   </div>
                 </div>
               ))}
@@ -272,16 +272,16 @@ export default function AnalyticsTab() {
           )}
         </div>
 
-        <div className="bg-white border border-rose-100 rounded-3xl p-6 shadow-xs space-y-4">
-          <h4 className="font-bold text-gray-900 border-b border-gray-50 pb-2">Visitor Time Zones</h4>
+        <div className="bg-white border border-laal-100 rounded-md p-6 space-y-4">
+          <h4 className="font-bold text-stone-900 border-b border-stone-50 pb-2">Visitor Time Zones</h4>
           {data.timeZones.length === 0 ? (
             <NoData />
           ) : (
             <div className="space-y-3">
               {data.timeZones.map((zone) => (
                 <div key={zone.name} className="flex justify-between items-center text-sm gap-3">
-                  <span className="font-bold text-gray-700 truncate">{zone.name.replace(/_/g, " ")}</span>
-                  <span className="text-xs font-bold text-gray-500 shrink-0">{zone.count} views</span>
+                  <span className="font-bold text-stone-700 truncate">{zone.name.replace(/_/g, " ")}</span>
+                  <span className="text-xs font-bold text-stone-500 shrink-0">{zone.count} views</span>
                 </div>
               ))}
             </div>
@@ -290,32 +290,32 @@ export default function AnalyticsTab() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white border border-rose-100 rounded-3xl p-6 shadow-xs space-y-5 lg:col-span-1">
+        <div className="bg-white border border-laal-100 rounded-md p-6 space-y-5 lg:col-span-1">
           <div>
-            <h4 className="font-bold text-gray-900 border-b border-gray-50 pb-2 flex items-center gap-1.5">
-              <Compass className="w-4 h-4 text-rose-500" />
+            <h4 className="font-bold text-stone-900 border-b border-stone-50 pb-2 flex items-center gap-1.5">
+              <Compass className="w-4 h-4 text-laal-500" />
               Browsers Breakdown
             </h4>
             <ShareBars rows={data.browsers} />
           </div>
 
           <div>
-            <h4 className="font-bold text-gray-900 border-b border-gray-50 pb-2 flex items-center gap-1.5">
-              <Laptop className="w-4 h-4 text-rose-500" />
+            <h4 className="font-bold text-stone-900 border-b border-stone-50 pb-2 flex items-center gap-1.5">
+              <Laptop className="w-4 h-4 text-laal-500" />
               Devices Type
             </h4>
             <ShareBars rows={data.devices} />
           </div>
         </div>
 
-        <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs lg:col-span-2 space-y-6">
-          <div className="flex items-center justify-between border-b border-gray-50 pb-3">
-            <h4 className="font-bold text-gray-900 flex items-center gap-2">
+        <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 lg:col-span-2 space-y-6">
+          <div className="flex items-center justify-between border-b border-stone-50 pb-3">
+            <h4 className="font-bold text-stone-900 flex items-center gap-2">
               <Zap className="w-5 h-5 text-amber-500" />
               Core Web Vitals (75th percentile)
             </h4>
             <span
-              className={`text-xs uppercase font-bold tracking-[2px] border px-3 py-1 rounded-full ${assessment.className}`}
+              className={`text-xs uppercase font-bold tracking-[2px] border px-3 py-1 rounded-sm ${assessment.className}`}
             >
               {assessment.label}
             </span>
@@ -325,20 +325,20 @@ export default function AnalyticsTab() {
             {data.vitals.map((vital) => (
               <div
                 key={vital.metric}
-                className="border border-rose-50 rounded-2xl p-4 flex flex-col justify-between hover:bg-rose-50/10 transition"
+                className="border border-laal-50 rounded-md p-4 flex flex-col justify-between hover:bg-laal-50/10 transition"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <h5 className="font-extrabold text-rose-600 text-sm">
+                    <h5 className="font-extrabold text-laal-600 text-sm">
                       {vital.metric}
                       {vital.core && (
-                        <span className="ml-1.5 text-xs font-bold text-gray-500 uppercase">Core</span>
+                        <span className="ml-1.5 text-xs font-bold text-stone-500 uppercase">Core</span>
                       )}
                     </h5>
-                    <p className="text-xs text-gray-500 font-bold mt-0.5">{vital.name}</p>
+                    <p className="text-xs text-stone-500 font-bold mt-0.5">{vital.name}</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-lg font-black text-gray-900">{vital.value ?? "No data"}</span>
+                    <span className="text-lg font-black text-stone-900">{vital.value ?? "No data"}</span>
                     {vital.rating && (
                       <span className={`block text-xs font-bold mt-0.5 ${RATING_STYLES[vital.rating]}`}>
                         {vital.rating}
@@ -346,7 +346,7 @@ export default function AnalyticsTab() {
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 leading-relaxed mt-3 border-t border-gray-50/50 pt-2 font-medium">
+                <p className="text-xs text-stone-500 leading-relaxed mt-3 border-t border-stone-50/50 pt-2 font-medium">
                   {vital.description}
                   {vital.samples > 0 && ` · ${vital.samples.toLocaleString()} reports`}
                 </p>

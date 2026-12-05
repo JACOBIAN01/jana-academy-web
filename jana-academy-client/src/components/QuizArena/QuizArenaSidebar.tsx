@@ -26,7 +26,7 @@ const statusConfig = {
   Ended: {
     label: "Ended",
     icon: <CheckCircle2 className="w-3 h-3" />,
-    className: "bg-gray-100 text-gray-600 border border-gray-200",
+    className: "bg-stone-100 text-stone-600 border border-stone-200",
   },
   Started: {
     label: "Live",
@@ -51,14 +51,14 @@ export default function QuizArenaSidebar({
   const isAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
 
   return (
-    <aside className="w-full bg-white border border-rose-100 rounded-3xl shadow-lg shadow-rose-50/50 flex flex-col gap-0 overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3.5">
-        <div className="w-8 h-8 rounded-xl bg-rose-50 flex items-center justify-center">
-          <Layers className="w-4 h-4 text-rose-600" />
+    <aside className="w-full bg-white border border-laal-100 rounded-md flex flex-col gap-0 overflow-hidden">
+      <div className="flex items-center gap-2 border-b border-stone-100 px-4 py-3.5">
+        <div className="w-8 h-8 rounded-sm bg-laal-50 flex items-center justify-center">
+          <Layers className="w-4 h-4 text-laal-600" />
         </div>
         <div>
-          <h2 className="text-sm font-bold text-gray-900 leading-tight">Quiz Sessions</h2>
-          <p className="text-xs text-gray-500 font-semibold">{sessions.length} session{sessions.length !== 1 ? "s" : ""}</p>
+          <h2 className="text-sm font-bold text-stone-900 leading-tight">Quiz Sessions</h2>
+          <p className="text-xs text-stone-500 font-semibold">{sessions.length} session{sessions.length !== 1 ? "s" : ""}</p>
         </div>
       </div>
 
@@ -66,11 +66,11 @@ export default function QuizArenaSidebar({
           on phones and beside the controls on desktop for separate columns. */}
       <div>
         {sessions.length === 0 ? (
-          <div className="text-center py-8 text-xs text-gray-500 font-semibold">
+          <div className="text-center py-8 text-xs text-stone-500 font-semibold">
             No quiz sessions yet.
           </div>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-stone-100">
             {sessions.map((session) => {
               const isSelected = selectedSessionId === session._id;
               const status = statusConfig[session.status];
@@ -81,20 +81,20 @@ export default function QuizArenaSidebar({
                 <li
                   key={session._id}
                   className={`flex items-center border-l-2 transition-colors ${
-                    isSelected ? "border-l-rose-500 bg-rose-50/50" : "border-l-transparent hover:bg-gray-50/70"
+                    isSelected ? "border-l-laal-500 bg-laal-50/50" : "border-l-transparent hover:bg-stone-50/70"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => onSelectSession(session._id)}
                     aria-current={isSelected ? "true" : undefined}
-                    className="flex-1 min-w-0 self-stretch text-left px-3 py-3 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-500"
+                    className="flex-1 min-w-0 self-stretch text-left px-3 py-3 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500"
                   >
-                    <span className={`block text-xs font-bold wrap-break-word ${isSelected ? "text-rose-700" : "text-gray-800"}`}>
+                    <span className={`block text-xs font-bold wrap-break-word ${isSelected ? "text-laal-700" : "text-stone-800"}`}>
                       {session.name}
                     </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 font-semibold">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 font-semibold">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-xs font-bold uppercase tracking-wide whitespace-nowrap ${status.className}`}>
                         {status.icon}
                         {status.label}
                       </span>
@@ -117,7 +117,7 @@ export default function QuizArenaSidebar({
                         <button
                           type="button"
                           onClick={() => onExportSession(session)}
-                          className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          className="grid h-10 w-10 place-items-center rounded-sm text-stone-500 hover:text-laal-600 hover:bg-laal-50 transition cursor-pointer"
                           title="Export PDF Report"
                           aria-label={`Export PDF report for ${session.name}`}
                         >
@@ -128,7 +128,7 @@ export default function QuizArenaSidebar({
                         <button
                           type="button"
                           onClick={() => onDeleteSession(session._id)}
-                          className="grid h-10 w-10 place-items-center rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          className="grid h-10 w-10 place-items-center rounded-sm text-stone-500 hover:text-laal-600 hover:bg-laal-50 transition cursor-pointer"
                           title="Delete Session"
                           aria-label={`Delete session ${session.name}`}
                         >

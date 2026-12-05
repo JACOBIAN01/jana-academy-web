@@ -16,12 +16,12 @@ const pulse: Variants = {
 
 export default function ProfileLoader() {
   return (
-    <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50">
+    <div className="min-h-screen bg-white">
       {/* Cover */}
-      <div className="h-36 bg-linear-to-r from-rose-500 via-pink-400 to-amber-300" />
+      <div className="h-36 bg-linear-to-r from-laal-500 via-laal-400 to-amber-300" />
 
       <div className="max-w-5xl mx-auto px-5 -mt-16">
-        <div className="rounded-3xl bg-white shadow-2xl p-8 border border-rose-100">
+        <div className="rounded-md bg-white p-8 border border-laal-100">
           {/* Profile */}
           <div className="flex flex-col md:flex-row md:items-end md:justify-between">
             <div className="flex flex-col sm:flex-row items-center sm:items-end gap-5">
@@ -29,7 +29,7 @@ export default function ProfileLoader() {
                 variants={pulse}
                 initial="initial"
                 animate="animate"
-                className="h-32 w-32 rounded-full bg-linear-to-r from-rose-100 via-rose-200 to-pink-100"
+                className="h-32 w-32 rounded-full bg-linear-to-r from-laal-100 via-laal-200 to-laal-100"
               />
 
               <div className="space-y-4">
@@ -37,14 +37,14 @@ export default function ProfileLoader() {
                   variants={pulse}
                   initial="initial"
                   animate="animate"
-                  className="h-8 w-56 rounded-xl bg-gray-200"
+                  className="h-8 w-56 rounded-sm bg-stone-200"
                 />
 
                 <motion.div
                   variants={pulse}
                   initial="initial"
                   animate="animate"
-                  className="h-5 w-28 rounded-lg bg-rose-100"
+                  className="h-5 w-28 rounded-sm bg-laal-100"
                 />
               </div>
             </div>
@@ -53,7 +53,7 @@ export default function ProfileLoader() {
               variants={pulse}
               initial="initial"
               animate="animate"
-              className="mt-6 md:mt-0 h-11 w-36 rounded-xl bg-gray-200"
+              className="mt-6 md:mt-0 h-11 w-36 rounded-sm bg-stone-200"
             />
           </div>
 
@@ -63,13 +63,13 @@ export default function ProfileLoader() {
             {[1, 2].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl border p-6 space-y-6 border-gray-100"
+                className="rounded-md border p-6 space-y-6 border-stone-100"
               >
                 <motion.div
                   variants={pulse}
                   initial="initial"
                   animate="animate"
-                  className="h-6 w-52 rounded-lg bg-gray-200"
+                  className="h-6 w-52 rounded-sm bg-stone-200"
                 />
 
                 {[1, 2, 3].map((j) => (
@@ -78,14 +78,14 @@ export default function ProfileLoader() {
                       variants={pulse}
                       initial="initial"
                       animate="animate"
-                      className="h-4 w-24 rounded bg-gray-200 mb-2"
+                      className="h-4 w-24 rounded bg-stone-200 mb-2"
                     />
 
                     <motion.div
                       variants={pulse}
                       initial="initial"
                       animate="animate"
-                      className="h-6 w-full rounded bg-rose-100"
+                      className="h-6 w-full rounded bg-laal-100"
                     />
                   </div>
                 ))}
@@ -105,7 +105,7 @@ export default function ProfileLoader() {
           repeat: Infinity,
           duration: 5,
         }}
-        className="fixed -top-40 -right-40 h-96 w-96 rounded-full bg-pink-300 blur-[120px]"
+        className="fixed -top-40 -right-40 h-96 w-96 rounded-full bg-laal-300 blur-[120px]"
       />
 
       <motion.div
@@ -117,7 +117,7 @@ export default function ProfileLoader() {
           repeat: Infinity,
           duration: 6,
         }}
-        className="fixed -bottom-40 -left-40 h-96 w-96 rounded-full bg-rose-300 blur-[120px]"
+        className="fixed -bottom-40 -left-40 h-96 w-96 rounded-full bg-laal-300 blur-[120px]"
       />
     </div>
   );

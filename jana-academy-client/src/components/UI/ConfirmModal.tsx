@@ -15,19 +15,19 @@ interface ConfirmModalProps {
 
 const variantStyles = {
   danger: {
-    icon: <AlertTriangle className="w-5 h-5 text-rose-600" />,
-    iconBg: "bg-rose-50 border border-rose-100",
-    confirmBtn: "bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-100",
+    icon: <AlertTriangle className="w-5 h-5 text-laal-600" />,
+    iconBg: "bg-laal-50 border border-laal-100",
+    confirmBtn: "bg-laal-600 hover:bg-laal-700 text-white",
   },
   warning: {
     icon: <AlertTriangle className="w-5 h-5 text-amber-600" />,
     iconBg: "bg-amber-50 border border-amber-100",
-    confirmBtn: "bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-100",
+    confirmBtn: "bg-amber-700 hover:bg-amber-800 text-white",
   },
   info: {
-    icon: <AlertTriangle className="w-5 h-5 text-blue-600" />,
-    iconBg: "bg-blue-50 border border-blue-100",
-    confirmBtn: "bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-100",
+    icon: <AlertTriangle className="w-5 h-5 text-stone-600" />,
+    iconBg: "bg-stone-50 border border-stone-200",
+    confirmBtn: "bg-laal-600 hover:bg-laal-700 text-white",
   },
 };
 
@@ -65,41 +65,41 @@ export default function ConfirmModal({
         role="alertdialog"
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-message`}
-        className="relative bg-white rounded-3xl shadow-2xl shadow-black/10 border border-gray-100 w-full max-w-sm p-6 flex flex-col gap-4 animate-scale-in outline-none"
+        className="relative bg-white rounded-md border border-stone-200 shadow-xl w-full max-w-sm p-6 flex flex-col gap-4 animate-scale-in outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button */}
         <button
           onClick={onCancel}
           aria-label="Close"
-          className="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-xl text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+          className="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-sm text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Icon + Title */}
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${styles.iconBg}`}>
+          <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${styles.iconBg}`}>
             {styles.icon}
           </div>
-          <h3 id={`${id}-title`} className="text-base font-bold text-gray-900 leading-tight">{title}</h3>
+          <h3 id={`${id}-title`} className="text-base font-bold text-stone-900 leading-tight">{title}</h3>
         </div>
 
         {/* Message */}
-        <p id={`${id}-message`} className="text-sm text-gray-600 font-medium leading-relaxed pl-0">{message}</p>
+        <p id={`${id}-message`} className="text-sm text-stone-600 font-medium leading-relaxed pl-0">{message}</p>
 
         {/* Actions */}
         <div className="flex gap-3 mt-1">
           <button
             ref={cancelRef}
             onClick={onCancel}
-            className="flex-1 py-2.5 rounded-2xl border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50 transition cursor-pointer"
+            className="flex-1 py-2.5 rounded-sm border border-stone-300 text-sm font-bold text-stone-600 hover:bg-stone-50 transition cursor-pointer"
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
-            className={`flex-1 py-2.5 rounded-2xl text-sm font-bold transition cursor-pointer ${styles.confirmBtn}`}
+            className={`flex-1 py-2.5 rounded-sm text-sm font-bold transition cursor-pointer ${styles.confirmBtn}`}
           >
             {confirmLabel}
           </button>

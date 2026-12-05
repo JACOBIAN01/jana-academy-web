@@ -7,7 +7,7 @@ export default function AskSignIn() {
   const { user } = useAuth();
   return (
     <>
-      <div className="min-h-screen bg-linear-to-b from-pink-50 via-white to-pink-100">
+      <div className="min-h-screen bg-white">
         <Navbar user={user} hideSignIn />
 
         <main id="main" className="flex flex-col items-center justify-center px-6 py-16">
@@ -15,15 +15,15 @@ export default function AskSignIn() {
           <img
             src={logo}
             alt=""
-            className="w-48 h-48 rounded-full shadow-xl"
+            className="w-48 h-48 rounded-full"
           />
 
           {/* Brand: smaller on phones so it stays on one line. */}
-          <h1 className="mt-8 text-4xl sm:text-6xl font-bold text-rose-600 tracking-wide text-center">
+          <h1 className="mt-8 text-4xl sm:text-6xl text-laal-700 text-center">
             Jana Academy
           </h1>
 
-          <p className="mt-4 text-lg text-gray-600 text-center max-w-xl">
+          <p className="mt-4 text-lg text-stone-600 text-center max-w-xl">
             "Empowering Education, Creativity & Culture Since 2019"
           </p>
 

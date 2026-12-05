@@ -108,14 +108,14 @@ export default function ResultsTab({
   return (
     <div className="space-y-8 animate-fade-in text-left">
       {/* Yearly Results Grid/Management */}
-      <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs space-y-6">
-        <div className="flex justify-between items-center border-b border-gray-50 pb-3">
-          <h3 className="text-lg font-bold text-gray-900">
+      <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6">
+        <div className="flex justify-between items-center border-b border-stone-50 pb-3">
+          <h3 className="text-lg font-bold text-stone-900">
             Yearly Quiz Session Final Results
           </h3>
           <button
             onClick={handleOpenAddYearly}
-            className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+            className="bg-laal-600 hover:bg-laal-700 text-white font-semibold px-4 py-2 rounded-sm text-xs transition cursor-pointer"
           >
             + Add Yearly Result
           </button>
@@ -124,7 +124,7 @@ export default function ResultsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
+              <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
                 <th className="pb-3 pr-4">🥇 1st Place</th>
                 <th className="pb-3 pr-4">🥈 2nd Place</th>
@@ -132,24 +132,24 @@ export default function ResultsTab({
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50 text-sm">
+            <tbody className="divide-y divide-stone-50 text-sm">
               {yearlyResults.map((res) => (
-                <tr key={res._id} className="hover:bg-rose-50/10">
-                  <td className="py-3 pr-4 font-bold text-gray-900">{res.year}</td>
-                  <td className="py-3 pr-4 text-gray-800">{res.first}</td>
-                  <td className="py-3 pr-4 text-gray-800">{res.second}</td>
-                  <td className="py-3 pr-4 text-gray-800">{res.third}</td>
+                <tr key={res._id} className="hover:bg-laal-50/10">
+                  <td className="py-3 pr-4 font-bold text-stone-900">{res.year}</td>
+                  <td className="py-3 pr-4 text-stone-800">{res.first}</td>
+                  <td className="py-3 pr-4 text-stone-800">{res.second}</td>
+                  <td className="py-3 pr-4 text-stone-800">{res.third}</td>
                   <td className="py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleOpenEditYearly(res)}
-                        className="min-h-10 px-3 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-sm bg-stone-50 border border-stone-200 text-stone-700 hover:bg-laal-50 hover:text-laal-600 hover:border-laal-200 transition text-xs font-bold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => onDeleteYearlyResult(res._id)}
-                        className="min-h-10 px-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-sm bg-laal-50 border border-laal-200 text-laal-700 hover:bg-laal-100 transition text-xs font-bold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -160,7 +160,7 @@ export default function ResultsTab({
 
               {yearlyResults.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-gray-500">
+                  <td colSpan={5} className="py-8 text-center text-stone-500">
                     No yearly results available.
                   </td>
                 </tr>
@@ -171,14 +171,14 @@ export default function ResultsTab({
       </div>
 
       {/* JAQPL Results Grid/Management */}
-      <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs space-y-6">
-        <div className="flex justify-between items-center border-b border-gray-50 pb-3">
-          <h3 className="text-lg font-bold text-gray-900">
+      <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6">
+        <div className="flex justify-between items-center border-b border-stone-50 pb-3">
+          <h3 className="text-lg font-bold text-stone-900">
             Jana Academy Quiz Premier League
           </h3>
           <button
             onClick={handleOpenAddJaqpl}
-            className="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-xl text-xs transition cursor-pointer"
+            className="bg-laal-600 hover:bg-laal-700 text-white font-semibold px-4 py-2 rounded-sm text-xs transition cursor-pointer"
           >
             + Add JAQPL Result
           </button>
@@ -187,30 +187,30 @@ export default function ResultsTab({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
+              <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
                 <th className="pb-3 pr-4">Year</th>
                 <th className="pb-3 pr-4">👑 Champion</th>
                 <th className="pb-3 pr-4">🥈 Runner-up</th>
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-50 text-sm">
+            <tbody className="divide-y divide-stone-50 text-sm">
               {jaqplResults.map((res) => (
-                <tr key={res._id} className="hover:bg-rose-50/10">
-                  <td className="py-3 pr-4 font-bold text-gray-900">{res.year}</td>
-                  <td className="py-3 pr-4 text-gray-800">{res.champion}</td>
-                  <td className="py-3 pr-4 text-gray-800">{res.runner_up}</td>
+                <tr key={res._id} className="hover:bg-laal-50/10">
+                  <td className="py-3 pr-4 font-bold text-stone-900">{res.year}</td>
+                  <td className="py-3 pr-4 text-stone-800">{res.champion}</td>
+                  <td className="py-3 pr-4 text-stone-800">{res.runner_up}</td>
                   <td className="py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         onClick={() => handleOpenEditJaqpl(res)}
-                        className="min-h-10 px-3 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-sm bg-stone-50 border border-stone-200 text-stone-700 hover:bg-laal-50 hover:text-laal-600 hover:border-laal-200 transition text-xs font-bold cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => onDeleteJaqplResult(res._id)}
-                        className="min-h-10 px-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition text-xs font-bold cursor-pointer"
+                        className="min-h-10 px-3 rounded-sm bg-laal-50 border border-laal-200 text-laal-700 hover:bg-laal-100 transition text-xs font-bold cursor-pointer"
                       >
                         Delete
                       </button>
@@ -221,7 +221,7 @@ export default function ResultsTab({
 
               {jaqplResults.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-gray-500">
+                  <td colSpan={4} className="py-8 text-center text-stone-500">
                     No JAQPL results available.
                   </td>
                 </tr>
@@ -238,15 +238,15 @@ export default function ResultsTab({
             ref={yearlyRef}
             {...yearlyProps}
             aria-labelledby={`${fieldId}-yearly-title`}
-            className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4 outline-none"
+            className="bg-white rounded-md shadow-xl w-full max-w-md p-6 border border-stone-200 space-y-4 outline-none"
           >
-            <h3 id={`${fieldId}-yearly-title`} className="text-lg font-bold text-gray-900">
+            <h3 id={`${fieldId}-yearly-title`} className="text-lg font-bold text-stone-900">
               {editingYearly ? "Edit Yearly Result" : "Add Yearly Result"}
             </h3>
 
             <form onSubmit={handleYearlySubmit} className="space-y-4 text-left">
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-year`} className="text-xs font-bold text-gray-500">Year</label>
+                <label htmlFor={`${fieldId}-yearly-year`} className="text-xs font-bold text-stone-500">Year</label>
                 <input
                   id={`${fieldId}-yearly-year`}
                   type="number"
@@ -254,11 +254,11 @@ export default function ResultsTab({
                   value={yearlyForm.year}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, year: e.target.value })}
                   placeholder="e.g. 2025"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-first`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥇</span> 1st Place</label>
+                <label htmlFor={`${fieldId}-yearly-first`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥇</span> 1st Place</label>
                 <input
                   id={`${fieldId}-yearly-first`}
                   type="text"
@@ -266,11 +266,11 @@ export default function ResultsTab({
                   value={yearlyForm.first}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, first: e.target.value })}
                   placeholder="e.g. Nandakumar"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-second`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥈</span> 2nd Place</label>
+                <label htmlFor={`${fieldId}-yearly-second`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥈</span> 2nd Place</label>
                 <input
                   id={`${fieldId}-yearly-second`}
                   type="text"
@@ -278,11 +278,11 @@ export default function ResultsTab({
                   value={yearlyForm.second}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, second: e.target.value })}
                   placeholder="e.g. Satan's Hideout"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-yearly-third`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥉</span> 3rd Place</label>
+                <label htmlFor={`${fieldId}-yearly-third`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥉</span> 3rd Place</label>
                 <input
                   id={`${fieldId}-yearly-third`}
                   type="text"
@@ -290,7 +290,7 @@ export default function ResultsTab({
                   value={yearlyForm.third}
                   onChange={(e) => setYearlyForm({ ...yearlyForm, third: e.target.value })}
                   placeholder="e.g. Bongaon"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
 
@@ -298,13 +298,13 @@ export default function ResultsTab({
                 <button
                   type="button"
                   onClick={() => setIsYearlyModalOpen(false)}
-                  className="w-1/2 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl transition font-semibold cursor-pointer"
+                  className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 py-2.5 rounded-sm transition font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl transition font-semibold shadow-md cursor-pointer"
+                  className="w-1/2 bg-laal-600 hover:bg-laal-700 text-white py-2.5 rounded-sm transition font-semibold cursor-pointer"
                 >
                   Save Result
                 </button>
@@ -321,15 +321,15 @@ export default function ResultsTab({
             ref={jaqplRef}
             {...jaqplProps}
             aria-labelledby={`${fieldId}-jaqpl-title`}
-            className="bg-white rounded-3xl w-full max-w-md shadow-2xl p-6 border border-rose-100 space-y-4 outline-none"
+            className="bg-white rounded-md shadow-xl w-full max-w-md p-6 border border-stone-200 space-y-4 outline-none"
           >
-            <h3 id={`${fieldId}-jaqpl-title`} className="text-lg font-bold text-gray-900">
+            <h3 id={`${fieldId}-jaqpl-title`} className="text-lg font-bold text-stone-900">
               {editingJaqpl ? "Edit JAQPL Result" : "Add JAQPL Result"}
             </h3>
 
             <form onSubmit={handleJaqplSubmit} className="space-y-4 text-left">
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-jaqpl-year`} className="text-xs font-bold text-gray-500">Year</label>
+                <label htmlFor={`${fieldId}-jaqpl-year`} className="text-xs font-bold text-stone-500">Year</label>
                 <input
                   id={`${fieldId}-jaqpl-year`}
                   type="number"
@@ -337,11 +337,11 @@ export default function ResultsTab({
                   value={jaqplForm.year}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, year: e.target.value })}
                   placeholder="e.g. 2026"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-jaqpl-champion`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">👑</span> Champion</label>
+                <label htmlFor={`${fieldId}-jaqpl-champion`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">👑</span> Champion</label>
                 <input
                   id={`${fieldId}-jaqpl-champion`}
                   type="text"
@@ -349,11 +349,11 @@ export default function ResultsTab({
                   value={jaqplForm.champion}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, champion: e.target.value })}
                   placeholder="e.g. Satan's Hideout"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
               <div className="space-y-1">
-                <label htmlFor={`${fieldId}-jaqpl-runner-up`} className="text-xs font-bold text-gray-500"><span aria-hidden="true">🥈</span> Runner-up</label>
+                <label htmlFor={`${fieldId}-jaqpl-runner-up`} className="text-xs font-bold text-stone-500"><span aria-hidden="true">🥈</span> Runner-up</label>
                 <input
                   id={`${fieldId}-jaqpl-runner-up`}
                   type="text"
@@ -361,7 +361,7 @@ export default function ResultsTab({
                   value={jaqplForm.runner_up}
                   onChange={(e) => setJaqplForm({ ...jaqplForm, runner_up: e.target.value })}
                   placeholder="e.g. Night Dementors"
-                  className="w-full rounded-xl border border-field p-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden bg-white"
+                  className="w-full rounded-sm border border-field p-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden bg-white"
                 />
               </div>
 
@@ -369,13 +369,13 @@ export default function ResultsTab({
                 <button
                   type="button"
                   onClick={() => setIsJaqplModalOpen(false)}
-                  className="w-1/2 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl transition font-semibold cursor-pointer"
+                  className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 py-2.5 rounded-sm transition font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="w-1/2 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl transition font-semibold shadow-md cursor-pointer"
+                  className="w-1/2 bg-laal-600 hover:bg-laal-700 text-white py-2.5 rounded-sm transition font-semibold cursor-pointer"
                 >
                   Save Result
                 </button>

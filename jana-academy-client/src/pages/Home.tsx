@@ -13,7 +13,7 @@ const Home = () => {
   const { user } = useAuth();
 
   return (
-    <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50">
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar user={user} />
       <main id="main" className="flex-1">
         <h1 className="sr-only">Jana Academy</h1>

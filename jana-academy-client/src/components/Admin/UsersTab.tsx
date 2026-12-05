@@ -123,18 +123,18 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
   const lastShown = result ? firstShown + users.length - (users.length > 0 ? 1 : 0) : 0;
 
   return (
-    <div className="bg-white border border-rose-100 rounded-3xl p-6 md:p-8 shadow-xs space-y-6 animate-fade-in text-left">
+    <div className="bg-white border border-laal-100 rounded-md p-6 md:p-8 space-y-6 animate-fade-in text-left">
       {/* Filters panel */}
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3 top-3 w-4.5 h-4.5 text-gray-500" />
+          <Search className="absolute left-3 top-3 w-4.5 h-4.5 text-stone-500" />
           <input
             type="text"
             aria-label="Search users by name or email"
             placeholder="Search user name or email..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full rounded-2xl border border-field pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-hidden"
+            className="w-full rounded-md border border-field pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden"
           />
         </div>
 
@@ -146,7 +146,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               setRoleFilter(e.target.value);
               setPage(1);
             }}
-            className="w-1/2 md:w-auto rounded-xl border border-field px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white"
+            className="w-1/2 md:w-auto rounded-sm border border-field px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500 bg-white"
           >
             <option value="all">All Roles</option>
             <option value="Super_Admin">Super Admins</option>
@@ -162,7 +162,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="w-1/2 md:w-auto rounded-xl border border-field px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white"
+            className="w-1/2 md:w-auto rounded-sm border border-field px-3 py-2 text-base sm:text-sm focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500 bg-white"
           >
             <option value="all">All Statuses</option>
             <option value="Active">Active Only</option>
@@ -175,7 +175,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-gray-100 text-xs font-bold uppercase tracking-wider text-gray-500 pb-3">
+            <tr className="border-b border-stone-100 text-xs font-bold uppercase tracking-wider text-stone-500 pb-3">
               <th className="pb-3 pr-4">User</th>
               <th className="pb-3 pr-4">Role</th>
               <th className="pb-3 pr-4">Status</th>
@@ -183,7 +183,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               <th className="pb-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50 text-sm">
+          <tbody className="divide-y divide-stone-50 text-sm">
             {users.map((u) => {
               const isSelf = u._id === appUserId;
               
@@ -193,18 +193,18 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                 (u.role === "Admin" || u.role === "Super_Admin");
 
               return (
-                <tr key={u._id} className="hover:bg-rose-50/10">
+                <tr key={u._id} className="hover:bg-laal-50/10">
                   <td className="py-4 pr-4">
                     <div className="flex items-center gap-3">
                       <UserPhoto
                         src={u.photoURL}
-                        className="w-10 h-10 rounded-full object-cover border border-rose-100"
+                        className="w-10 h-10 rounded-full object-cover border border-laal-100"
                       />
                       <div>
-                        <p className="font-bold text-gray-900">
+                        <p className="font-bold text-stone-900">
                           {u.name} {isSelf && "(You)"}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-stone-500 mt-0.5">
                           {u.email}
                         </p>
                       </div>
@@ -212,14 +212,14 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                   </td>
                   <td className="py-4 pr-4">
                     <span
-                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                      className={`inline-block px-2.5 py-0.5 rounded-sm text-xs font-bold ${
                         u.role === "Super_Admin"
                           ? "bg-purple-100 text-purple-700"
                           : u.role === "Admin"
                           ? "bg-emerald-100 text-emerald-700"
                           : u.role === "Quiz_Master"
-                          ? "bg-pink-100 text-pink-700 border border-pink-200"
-                          : "bg-gray-100 text-gray-700"
+                          ? "bg-laal-100 text-laal-700 border border-laal-200"
+                          : "bg-stone-100 text-stone-700"
                       }`}
                     >
                       {u.role}
@@ -227,29 +227,29 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                   </td>
                   <td className="py-4 pr-4">
                     <span
-                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                      className={`inline-block px-2.5 py-0.5 rounded-sm text-xs font-bold ${
                         u.status === "Active"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
-                          : "bg-rose-50 text-rose-700 border border-rose-100"
+                          : "bg-laal-50 text-laal-700 border border-laal-100"
                       }`}
                     >
                       {u.status}
                     </span>
                   </td>
-                  <td className="py-4 pr-4 text-center font-bold text-rose-600">
+                  <td className="py-4 pr-4 text-center font-bold text-laal-600">
                     {u.points || 0}
                   </td>
                   <td className="py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
                       {/* Role Dropdown Selector */}
                       <div className="flex items-center gap-1">
-                        <Shield className="w-3.5 h-3.5 text-gray-500" />
+                        <Shield className="w-3.5 h-3.5 text-stone-500" />
                         <select
                           aria-label={`Role for ${u.name}`}
                           disabled={isSelf || isTargetHigher}
                           value={u.role}
                           onChange={(e) => onRoleChange(u._id, e.target.value)}
-                          className="rounded-lg border border-field px-2 py-1 text-base sm:text-xs font-bold text-gray-700 focus:outline-hidden focus:border-rose-500 focus:ring-1 focus:ring-rose-500 bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="rounded-sm border border-field px-2 py-1 text-base sm:text-xs font-bold text-stone-700 focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500 bg-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           {/* The user's current role is always listed, so the select shows it. */}
                           {ROLES.filter((r) => canGrant(r) || r === u.role).map((r) => (
@@ -269,10 +269,10 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
                             u.status === "Banned" ? "Active" : "Banned"
                           )
                         }
-                        className={`inline-flex min-h-10 items-center px-3 rounded-lg border text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+                        className={`inline-flex min-h-10 items-center px-3 rounded-sm border text-xs font-bold transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
                           u.status === "Banned"
                             ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100/50"
-                            : "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100/50"
+                            : "bg-laal-50 border-laal-200 text-laal-700 hover:bg-laal-100/50"
                         }`}
                       >
                         <Ban className="w-3.5 h-3.5 inline mr-1" />
@@ -286,7 +286,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
 
             {loadState === "loading" && (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-gray-500 animate-pulse">
+                <td colSpan={5} className="py-8 text-center text-stone-500 animate-pulse">
                   Loading users...
                 </td>
               </tr>
@@ -294,12 +294,12 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
 
             {loadState === "error" && (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-gray-500">
+                <td colSpan={5} className="py-8 text-center text-stone-500">
                   We couldn't load the user directory.{" "}
                   <button
                     type="button"
                     onClick={retry}
-                    className="font-semibold text-rose-600 hover:underline cursor-pointer"
+                    className="font-semibold text-laal-600 hover:underline cursor-pointer"
                   >
                     Try again
                   </button>
@@ -309,7 +309,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
 
             {loadState === "ready" && users.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-gray-500">
+                <td colSpan={5} className="py-8 text-center text-stone-500">
                   No users match the search queries.
                 </td>
               </tr>
@@ -319,7 +319,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
       </div>
 
       {result && result.total > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-stone-500">
           <p>
             Showing {firstShown}–{lastShown} of {result.total} users
           </p>
@@ -328,7 +328,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               type="button"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={result.page <= 1}
-              className="flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex items-center gap-1 rounded-sm border border-stone-200 px-3 py-1.5 font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" /> Previous
             </button>
@@ -339,7 +339,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
               type="button"
               onClick={() => setPage((current) => Math.min(result.totalPages, current + 1))}
               disabled={result.page >= result.totalPages}
-              className="flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="flex items-center gap-1 rounded-sm border border-stone-200 px-3 py-1.5 font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               Next <ChevronRight className="w-4 h-4" />
             </button>

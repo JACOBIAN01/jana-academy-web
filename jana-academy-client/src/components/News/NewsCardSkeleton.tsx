@@ -3,7 +3,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 
 export default function NewsCardSkeleton() {
   return (
-    <div className="min-w-70 max-w-70 bg-white rounded-lg shadow border border-gray-200 overflow-hidden flex-shrink-0">
+    <div className="min-w-70 max-w-70 bg-white rounded-sm border border-stone-200 overflow-hidden flex-shrink-0">
       {/* Image */}
       <Skeleton height={144} />
 

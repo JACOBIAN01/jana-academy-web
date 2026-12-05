@@ -217,20 +217,20 @@ export default function ManageWebsite() {
 
   if (!isAuthorized) {
     return (
-      <main className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl p-8 max-w-sm w-full text-center border border-rose-100 shadow-xl space-y-6">
-          <div className="w-16 h-16 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600 mx-auto">
+      <main className="min-h-screen bg-white flex items-center justify-center p-4">
+        <div className="bg-white rounded-md p-8 max-w-sm w-full text-center border border-laal-100 space-y-6">
+          <div className="w-16 h-16 bg-laal-50 rounded-md flex items-center justify-center text-laal-600 mx-auto">
             <Trophy className="w-8 h-8" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Access Restricted</h1>
-            <p className="text-sm text-gray-500 mt-2">
+            <h1 className="text-xl font-bold text-stone-900">Access Restricted</h1>
+            <p className="text-sm text-stone-500 mt-2">
               This panel is only accessible to authenticated Administrators or Super Admins.
             </p>
           </div>
           <Link
             to="/"
-            className="inline-block bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-2.5 rounded-full transition shadow-md"
+            className="inline-block bg-laal-600 hover:bg-laal-700 text-white font-semibold px-6 py-2.5 rounded-sm transition"
           >
             Go Back Home
           </Link>
@@ -240,20 +240,20 @@ export default function ManageWebsite() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-rose-50 via-white to-pink-50 pb-16">
+    <div className="min-h-screen bg-white pb-16">
       <Navbar user={user} />
 
       <main id="main" className="max-w-7xl mx-auto px-4 mt-8">
         {/* Dashboard Header */}
         <div className="flex flex-col md:flex-col md:items-center md:justify-between gap-4 mb-8">
           <div className="text-left">
-            <h1 className="text-3xl font-extrabold text-gray-950 text-center">
+            <h1 className="text-3xl font-extrabold text-stone-950 text-center">
               Academy Management Dashboard
             </h1>
           </div>
          
           {/* Navigation Tab buttons */}
-          <div className="flex items-center gap-1.5 bg-white border border-rose-100/60 p-1.5 rounded-2xl shadow-xs overflow-x-auto whitespace-nowrap">
+          <div className="flex items-center gap-1.5 bg-white border border-laal-100/60 p-1.5 rounded-md overflow-x-auto whitespace-nowrap">
             {[
               { id: "overview", label: "Overview", icon: Activity },
               { id: "users", label: "Users", icon: Users },
@@ -269,10 +269,10 @@ export default function ManageWebsite() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as TabType)}
-                  className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition cursor-pointer ${
+                  className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-sm transition cursor-pointer ${
                     activeTab === tab.id
-                      ? "bg-rose-50 text-rose-600"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-rose-600"
+                      ? "bg-laal-50 text-laal-600"
+                      : "text-stone-700 hover:bg-stone-50 hover:text-laal-600"
                   }`}
                 >
                   <Icon className="w-4 h-4" />

@@ -31,9 +31,9 @@ const toastStyles: Record<
     icon: <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />,
   },
   error: {
-    bg: "bg-rose-50",
-    border: "border-rose-200",
-    icon: <XCircle className="w-4 h-4 text-rose-600 shrink-0" />,
+    bg: "bg-laal-50",
+    border: "border-laal-200",
+    icon: <XCircle className="w-4 h-4 text-laal-600 shrink-0" />,
     spoken: "Error:",
   },
   warning: {
@@ -43,9 +43,9 @@ const toastStyles: Record<
     spoken: "Warning:",
   },
   info: {
-    bg: "bg-blue-50",
-    border: "border-blue-200",
-    icon: <Info className="w-4 h-4 text-blue-600 shrink-0" />,
+    bg: "bg-stone-50",
+    border: "border-stone-300",
+    icon: <Info className="w-4 h-4 text-stone-600 shrink-0" />,
   },
 };
 
@@ -84,7 +84,7 @@ function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
-      className={`flex items-start gap-3 px-4 py-3 rounded-2xl border shadow-lg shadow-black/5 text-sm font-semibold text-gray-800 max-w-sm w-full animate-slide-in ${style.bg} ${style.border}`}
+      className={`flex items-start gap-3 px-4 py-3 rounded-md border shadow-lg text-sm font-semibold text-stone-800 max-w-sm w-full animate-slide-in ${style.bg} ${style.border}`}
     >
       {style.icon}
       <span className="flex-1 leading-snug">
@@ -96,7 +96,7 @@ function ToastItem({ toast, onDismiss, onClose }: ToastItemProps) {
         type="button"
         onClick={(e) => onClose(toast.id, e)}
         aria-label="Dismiss notification"
-        className="-my-2 -mr-2 grid h-10 w-10 place-items-center rounded-lg hover:bg-black/5 text-gray-500 hover:text-gray-700 transition cursor-pointer shrink-0"
+        className="-my-2 -mr-2 grid h-10 w-10 place-items-center rounded-sm hover:bg-black/5 text-stone-500 hover:text-stone-700 transition cursor-pointer shrink-0"
       >
         <X className="w-4 h-4" />
       </button>

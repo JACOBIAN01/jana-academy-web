@@ -88,13 +88,13 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-linear-to-b from-rose-50 via-white to-pink-50 pt-1">
+    <div className="min-h-screen flex flex-col bg-white pt-1">
       <Navbar user={user} />
 
       <main id="main" className="flex-1 w-[94%] max-w-4xl mx-auto mt-6 md:mt-10 pb-10">
         <form onSubmit={handleUpdateProfile} className="space-y-6 text-left">
-          <section className="overflow-hidden rounded-3xl border border-white/80 bg-white shadow-xl shadow-rose-100/70 ring-1 ring-rose-100/70">
-            <div className="h-28 bg-linear-to-r from-rose-600 via-pink-400 to-amber-300 md:h-36" />
+          <section className="overflow-hidden rounded-md border border-white/80 bg-white ring-1 ring-laal-100/70">
+            <div className="h-28 bg-linear-to-r from-laal-600 via-laal-400 to-amber-300 md:h-36" />
 
             <div className="px-5 pb-6 sm:px-8 sm:pb-8">
               <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 md:flex-row md:items-end md:justify-between">
@@ -104,16 +104,16 @@ const Profile = () => {
                     // The Google account photo, then the one saved with the
                     // profile, then the academy logo.
                     src={[user.photoURL, appUser?.photoURL]}
-                    className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover shadow-xl shadow-gray-200 sm:h-32 sm:w-32"
+                    className="h-28 w-28 rounded-full border-4 border-white bg-white object-cover sm:h-32 sm:w-32"
                   />
 
                   <div className="sm:mb-2">
-                    <h1 className="text-3xl font-bold leading-tight text-gray-950 sm:text-4xl">
+                    <h1 className="text-3xl font-bold leading-tight text-stone-950 sm:text-4xl">
                       {user.displayName || "Jana Academy User"}
                     </h1>
-                    <div className="mt-2 max-w-xl text-base leading-relaxed text-gray-600">
+                    <div className="mt-2 max-w-xl text-base leading-relaxed text-stone-600">
                       <span
-                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${roleBadge.badge}`}
+                        className={`inline-flex items-center gap-2 rounded-sm border px-3 py-1 text-xs font-semibold transition-colors ${roleBadge.badge}`}
                       >
                         <span className={`h-2 w-2 rounded-full ${roleBadge.dot}`} />
                         {roleBadge.label}
@@ -127,7 +127,7 @@ const Profile = () => {
                     <button
                       type="button"
                       onClick={() => setIsEditing(true)}
-                      className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition cursor-pointer"
+                      className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-laal-700 bg-laal-50 hover:bg-laal-100 border border-laal-200 rounded-sm transition cursor-pointer"
                     >
                       <Edit3 className="w-4 h-4" />
                       Edit Profile
@@ -147,14 +147,14 @@ const Profile = () => {
                           }
                           setIsEditing(false);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-xl transition cursor-pointer"
+                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 rounded-sm transition cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={isUpdating}
-                        className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition cursor-pointer shadow-md shadow-rose-200 disabled:bg-rose-300 disabled:shadow-none"
+                        className="flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold bg-laal-600 hover:bg-laal-700 text-white rounded-sm transition cursor-pointer disabled:bg-laal-300"
                       >
                         {isUpdating ? "Saving..." : "Save Details"}
                       </button>
@@ -168,17 +168,17 @@ const Profile = () => {
               <div className="mt-10 flex flex-col gap-6">
 
                 {/* Card 1: Personal Information */}
-                <div className="rounded-2xl border border-gray-200/85 bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-3 text-rose-600 border-b border-gray-100 pb-4 mb-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50 border border-rose-100/50">
+                <div className="rounded-md border border-stone-200/85 bg-white p-6">
+                  <div className="flex items-center gap-3 text-laal-600 border-b border-stone-100 pb-4 mb-5">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-laal-50 border border-laal-100/50">
                       <UserRound className="h-5 w-5" />
                     </span>
-                    <h2 className="text-lg font-bold text-gray-900">Personal Information</h2>
+                    <h2 className="text-lg font-bold text-stone-900">Personal Information</h2>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-name`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-name`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Name
                       </label>
                       <input
@@ -186,11 +186,11 @@ const Profile = () => {
                         type="text"
                         value={user.displayName || ""}
                         disabled
-                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-base sm:text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-sm border border-stone-300/50 bg-stone-50 px-3.5 py-2 text-base sm:text-sm text-stone-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-email`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-email`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Email Address
                       </label>
                       <input
@@ -198,11 +198,11 @@ const Profile = () => {
                         type="email"
                         value={user.email || ""}
                         disabled
-                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-base sm:text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-sm border border-stone-300/50 bg-stone-50 px-3.5 py-2 text-base sm:text-sm text-stone-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-phone`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-phone`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Phone Number
                       </label>
                       <input
@@ -214,15 +214,15 @@ const Profile = () => {
                         onChange={(e) => setPhoneNumber(e.target.value)}
                         placeholder={isEditing ? "E.g., +91 98765 43210" : ""}
                         disabled={!isEditing}
-                        className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
+                        className={`w-full rounded-sm border px-3.5 py-2 text-base sm:text-sm text-stone-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                            ? "bg-stone-50 border-stone-300/30 cursor-not-allowed opacity-80" 
+                            : "bg-white border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
                         }`}
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-birthday`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-birthday`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Date of Birth
                       </label>
                       <input
@@ -232,10 +232,10 @@ const Profile = () => {
                         value={dateOfBirth}
                         onChange={(e) => setDateOfBirth(e.target.value)}
                         disabled={!isEditing}
-                        className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
+                        className={`w-full rounded-sm border px-3.5 py-2 text-base sm:text-sm text-stone-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-85" 
-                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                            ? "bg-stone-50 border-stone-300/30 cursor-not-allowed opacity-85" 
+                            : "bg-white border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
                         }`}
                       />
                     </div>
@@ -243,18 +243,18 @@ const Profile = () => {
                 </div>
 
                 {/* Card 2: Professional Profile */}
-                <div className="rounded-2xl border border-gray-200/85 bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-3 text-rose-600 border-b border-gray-100 pb-4 mb-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50 border border-rose-100/50">
+                <div className="rounded-md border border-stone-200/85 bg-white p-6">
+                  <div className="flex items-center gap-3 text-laal-600 border-b border-stone-100 pb-4 mb-5">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-laal-50 border border-laal-100/50">
                       <Briefcase className="h-5 w-5" />
                     </span>
-                    <h2 className="text-lg font-bold text-gray-900">Professional Profile</h2>
+                    <h2 className="text-lg font-bold text-stone-900">Professional Profile</h2>
                   </div>
 
                   <div className="space-y-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-1">
-                        <label htmlFor={`${fieldId}-occupation`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <label htmlFor={`${fieldId}-occupation`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                           Occupation
                         </label>
                         <input
@@ -266,15 +266,15 @@ const Profile = () => {
                           onChange={(e) => setOccupation(e.target.value)}
                           placeholder={isEditing ? "E.g., Student, Teacher, Engineer" : ""}
                           disabled={!isEditing}
-                          className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
+                          className={`w-full rounded-sm border px-3.5 py-2 text-base sm:text-sm text-stone-800 font-semibold transition-all ${
                             !isEditing 
-                              ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                              : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                              ? "bg-stone-50 border-stone-300/30 cursor-not-allowed opacity-80" 
+                              : "bg-white border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
                           }`}
                         />
                       </div>
                       <div className="space-y-1">
-                        <label htmlFor={`${fieldId}-education`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <label htmlFor={`${fieldId}-education`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                           Education
                         </label>
                         <input
@@ -285,16 +285,16 @@ const Profile = () => {
                           onChange={(e) => setEducation(e.target.value)}
                           placeholder={isEditing ? "E.g., B.Sc. in Physics, High School" : ""}
                           disabled={!isEditing}
-                          className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
+                          className={`w-full rounded-sm border px-3.5 py-2 text-base sm:text-sm text-stone-800 font-semibold transition-all ${
                             !isEditing 
-                              ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                              : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                              ? "bg-stone-50 border-stone-300/30 cursor-not-allowed opacity-80" 
+                              : "bg-white border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
                           }`}
                         />
                       </div>
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-bio`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-bio`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Short Bio
                       </label>
                       <textarea
@@ -305,10 +305,10 @@ const Profile = () => {
                         onChange={(e) => setBio(e.target.value)}
                         placeholder={isEditing ? "Tell us a bit about yourself..." : ""}
                         disabled={!isEditing}
-                        className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
+                        className={`w-full rounded-sm border px-3.5 py-2 text-base sm:text-sm text-stone-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-80" 
-                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                            ? "bg-stone-50 border-stone-300/30 cursor-not-allowed opacity-80" 
+                            : "bg-white border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
                         }`}
                       />
                     </div>
@@ -316,17 +316,17 @@ const Profile = () => {
                 </div>
 
                 {/* Card 3: Account & Location */}
-                <div className="rounded-2xl border border-gray-200/85 bg-white p-6 shadow-xs">
-                  <div className="flex items-center gap-3 text-rose-600 border-b border-gray-100 pb-4 mb-5">
-                    <span className="grid h-10 w-10 place-items-center rounded-full bg-rose-50 border border-rose-100/50">
+                <div className="rounded-md border border-stone-200/85 bg-white p-6">
+                  <div className="flex items-center gap-3 text-laal-600 border-b border-stone-100 pb-4 mb-5">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-laal-50 border border-laal-100/50">
                       <Award className="h-5 w-5" />
                     </span>
-                    <h2 className="text-lg font-bold text-gray-900">Account & Location</h2>
+                    <h2 className="text-lg font-bold text-stone-900">Account & Location</h2>
                   </div>
 
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-points`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-points`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Points / Contribution
                       </label>
                       <input
@@ -334,11 +334,11 @@ const Profile = () => {
                         type="text"
                         value={appUser?.points !== undefined ? `${appUser.points} points` : "0 points"}
                         disabled
-                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-base sm:text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-sm border border-stone-300/50 bg-stone-50 px-3.5 py-2 text-base sm:text-sm text-stone-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-city`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-city`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         City / Location
                       </label>
                       <input
@@ -350,15 +350,15 @@ const Profile = () => {
                         onChange={(e) => setCity(e.target.value)}
                         placeholder={isEditing ? "E.g., Kolkata, West Bengal" : ""}
                         disabled={!isEditing}
-                        className={`w-full rounded-xl border px-3.5 py-2 text-base sm:text-sm text-gray-800 font-semibold transition-all ${
+                        className={`w-full rounded-sm border px-3.5 py-2 text-base sm:text-sm text-stone-800 font-semibold transition-all ${
                           !isEditing 
-                            ? "bg-gray-50 border-gray-300/30 cursor-not-allowed opacity-85" 
-                            : "bg-white border-field focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
+                            ? "bg-stone-50 border-stone-300/30 cursor-not-allowed opacity-85" 
+                            : "bg-white border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
                         }`}
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-joined`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-joined`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Joined Academy
                       </label>
                       <input
@@ -366,11 +366,11 @@ const Profile = () => {
                         type="text"
                         value={joinedDate}
                         disabled
-                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-base sm:text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-sm border border-stone-300/50 bg-stone-50 px-3.5 py-2 text-base sm:text-sm text-stone-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label htmlFor={`${fieldId}-last-login`} className="block text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <label htmlFor={`${fieldId}-last-login`} className="block text-xs font-bold uppercase tracking-wider text-stone-500">
                         Last Login
                       </label>
                       <input
@@ -378,7 +378,7 @@ const Profile = () => {
                         type="text"
                         value={lastLoginDate}
                         disabled
-                        className="w-full rounded-xl border border-gray-300/50 bg-gray-50 px-3.5 py-2 text-base sm:text-sm text-gray-500 font-semibold cursor-not-allowed outline-none"
+                        className="w-full rounded-sm border border-stone-300/50 bg-stone-50 px-3.5 py-2 text-base sm:text-sm text-stone-500 font-semibold cursor-not-allowed outline-none"
                       />
                     </div>
                   </div>

@@ -57,31 +57,31 @@ export default function SessionPrintReport({
   const rankedStudents = Object.values(studentScores).sort((a, b) => b.totalPoints - a.totalPoints);
 
   return (
-    <div id="quiz-print-report" className="font-sans text-gray-900 p-8 space-y-6">
-      <div className="flex items-center justify-between border-b-2 border-gray-800 pb-4">
+    <div id="quiz-print-report" className="font-sans text-stone-900 p-8 space-y-6">
+      <div className="flex items-center justify-between border-b-2 border-stone-800 pb-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-gray-800">JANA ACADEMY</h1>
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mt-1">Quiz Arena - Session Scorecard Report</p>
+          <h1 className="text-2xl font-black tracking-tight text-stone-800">JANA ACADEMY</h1>
+          <p className="text-xs font-bold text-stone-500 uppercase tracking-widest mt-1">Quiz Arena - Session Scorecard Report</p>
         </div>
-        <div className="text-right text-xs font-bold uppercase text-gray-500">
+        <div className="text-right text-xs font-bold uppercase text-stone-500">
           Exported: {formatIndianTime(new Date())} IST
         </div>
       </div>
 
       {/* Session Metadata */}
-      <div className="grid grid-cols-2 gap-6 bg-gray-50 p-5 rounded-2xl border border-gray-200">
+      <div className="grid grid-cols-2 gap-6 bg-stone-50 p-5 rounded-md border border-stone-200">
         <div>
-          <span className="text-xs text-gray-500 font-extrabold uppercase block">Session Details</span>
-          <h2 className="text-lg font-bold text-gray-800 mt-1">{session.name}</h2>
-          <span className="text-xs text-gray-500 block mt-1">Created by: {session.createdBy?.name || "—"}</span>
+          <span className="text-xs text-stone-500 font-extrabold uppercase block">Session Details</span>
+          <h2 className="text-lg font-bold text-stone-800 mt-1">{session.name}</h2>
+          <span className="text-xs text-stone-500 block mt-1">Created by: {session.createdBy?.name || "—"}</span>
         </div>
 
         <div className="space-y-1">
-          <span className="text-xs text-gray-500 font-extrabold uppercase block">Time Log</span>
-          <span className="text-xs text-gray-700 block font-semibold">
+          <span className="text-xs text-stone-500 font-extrabold uppercase block">Time Log</span>
+          <span className="text-xs text-stone-700 block font-semibold">
             Start Time: {session.startTime ? formatIndianTime(session.startTime) : "N/A"} IST
           </span>
-          <span className="text-xs text-gray-700 block font-semibold">
+          <span className="text-xs text-stone-700 block font-semibold">
             End Time: {session.endTime ? formatIndianTime(session.endTime) : "N/A"} IST
           </span>
         </div>
@@ -89,46 +89,46 @@ export default function SessionPrintReport({
 
       {/* Questions Released Directory */}
       <div className="space-y-2.5">
-        <span className="text-xs text-gray-500 font-extrabold uppercase block tracking-wider">Released Questions Ledger</span>
-        <div className="space-y-2 bg-gray-50 p-4 rounded-xl border border-gray-200">
+        <span className="text-xs text-stone-500 font-extrabold uppercase block tracking-wider">Released Questions Ledger</span>
+        <div className="space-y-2 bg-stone-50 p-4 rounded-sm border border-stone-200">
           {allQuestions.map((q, idx) => (
-            <div key={q._id} className="text-xs text-gray-700 font-medium">
-              <span className="font-bold text-gray-900 mr-2">Q{allQuestions.length - idx}:</span>
+            <div key={q._id} className="text-xs text-stone-700 font-medium">
+              <span className="font-bold text-stone-900 mr-2">Q{allQuestions.length - idx}:</span>
               {q.questionText}
             </div>
           ))}
           {allQuestions.length === 0 && (
-            <div className="text-xs text-gray-500">No questions released during this session.</div>
+            <div className="text-xs text-stone-500">No questions released during this session.</div>
           )}
         </div>
       </div>
 
       {/* Stats Table */}
       <div className="grid grid-cols-4 gap-4 text-center">
-        <div className="border border-gray-200 rounded-xl p-3 bg-gray-50/50">
-          <span className="text-xs font-bold text-gray-500 uppercase">Joined Submissions</span>
-          <span className="text-lg font-black block text-gray-800 mt-1">{totalSubmissions}</span>
+        <div className="border border-stone-200 rounded-sm p-3 bg-stone-50/50">
+          <span className="text-xs font-bold text-stone-500 uppercase">Joined Submissions</span>
+          <span className="text-lg font-black block text-stone-800 mt-1">{totalSubmissions}</span>
         </div>
-        <div className="border border-gray-200 rounded-xl p-3 bg-gray-50/50">
-          <span className="text-xs font-bold text-gray-500 uppercase">Correct Grades</span>
+        <div className="border border-stone-200 rounded-sm p-3 bg-stone-50/50">
+          <span className="text-xs font-bold text-stone-500 uppercase">Correct Grades</span>
           <span className="text-lg font-black block text-emerald-600 mt-1">{correctCount}</span>
         </div>
-        <div className="border border-gray-200 rounded-xl p-3 bg-gray-50/50">
-          <span className="text-xs font-bold text-gray-500 uppercase">Incorrect Grades</span>
-          <span className="text-lg font-black block text-rose-600 mt-1">{incorrectCount}</span>
+        <div className="border border-stone-200 rounded-sm p-3 bg-stone-50/50">
+          <span className="text-xs font-bold text-stone-500 uppercase">Incorrect Grades</span>
+          <span className="text-lg font-black block text-laal-600 mt-1">{incorrectCount}</span>
         </div>
-        <div className="border border-gray-200 rounded-xl p-3 bg-gray-50/50">
-          <span className="text-xs font-bold text-gray-500 uppercase">Pending Review</span>
+        <div className="border border-stone-200 rounded-sm p-3 bg-stone-50/50">
+          <span className="text-xs font-bold text-stone-500 uppercase">Pending Review</span>
           <span className="text-lg font-black block text-amber-700 mt-1">{pendingCount}</span>
         </div>
       </div>
 
       {/* Detailed Scoreboard Table */}
       <div className="space-y-3">
-        <span className="text-xs text-gray-500 font-extrabold uppercase block tracking-wider">Session Scoreboard Matrix</span>
+        <span className="text-xs text-stone-500 font-extrabold uppercase block tracking-wider">Session Scoreboard Matrix</span>
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="border-b border-gray-800 bg-gray-50 font-bold uppercase text-xs text-gray-500">
+            <tr className="border-b border-stone-800 bg-stone-50 font-bold uppercase text-xs text-stone-500">
               <th className="py-2 px-3">Rank</th>
               <th className="py-2 px-3">Student Name</th>
               {allQuestions.map((q, idx) => (
@@ -139,38 +139,38 @@ export default function SessionPrintReport({
           </thead>
           <tbody>
             {rankedStudents.map((st, sIdx) => (
-              <tr key={st.user._id} className="border-b border-gray-200">
-                <td className="py-2.5 px-3 font-bold text-gray-800">#{sIdx + 1}</td>
-                <td className="py-2.5 px-3 font-bold text-gray-800">
+              <tr key={st.user._id} className="border-b border-stone-200">
+                <td className="py-2.5 px-3 font-bold text-stone-800">#{sIdx + 1}</td>
+                <td className="py-2.5 px-3 font-bold text-stone-800">
                   {st.user.name}
-                  <span className="block text-xs font-medium text-gray-500">{st.user.email}</span>
+                  <span className="block text-xs font-medium text-stone-500">{st.user.email}</span>
                 </td>
                 {allQuestions.map((q) => {
                   const ans = st.answers[q._id];
-                  if (!ans) return <td key={q._id} className="py-2.5 px-3 text-center text-gray-300">-</td>;
+                  if (!ans) return <td key={q._id} className="py-2.5 px-3 text-center text-stone-300">-</td>;
                   return (
                     <td key={q._id} className={`py-2.5 px-3 text-center font-bold text-xs ${
                       ans.isCorrect === true
                         ? "text-emerald-600"
                         : ans.isCorrect === false
-                        ? "text-rose-600"
+                        ? "text-laal-600"
                         : "text-amber-700"
                     }`}>
                       {ans.isCorrect === true ? `✅ (${ans.pointsAwarded}p)` : ans.isCorrect === false ? "❌" : "⏳"}
                       {typeof ans.timeTaken === "number" && (
-                        <span className="block text-xs font-medium text-gray-500">{formatDuration(ans.timeTaken)}</span>
+                        <span className="block text-xs font-medium text-stone-500">{formatDuration(ans.timeTaken)}</span>
                       )}
                     </td>
                   );
                 })}
-                <td className="py-2.5 px-3 text-right font-black text-gray-800">
+                <td className="py-2.5 px-3 text-right font-black text-stone-800">
                   {st.totalPoints} pts
                 </td>
               </tr>
             ))}
             {rankedStudents.length === 0 && (
               <tr>
-                <td colSpan={allQuestions.length + 3} className="py-6 text-center text-gray-500 font-semibold">
+                <td colSpan={allQuestions.length + 3} className="py-6 text-center text-stone-500 font-semibold">
                   No student submissions registered in this session.
                 </td>
               </tr>

@@ -13,7 +13,7 @@ export default function GoogleSignOut() {
       onClick={handleSignOut}
       whileHover={{ y: -1 }}
       whileTap={{ scale: 0.97 }}
-      className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm transition hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 cursor-pointer text-gray-700"
+      className="flex items-center justify-center gap-2 rounded-sm border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold transition hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laal-500 cursor-pointer text-stone-700"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

@@ -30,34 +30,34 @@ export default function QuestionsArchive({
     <div className="space-y-6 w-full max-w-2xl mx-auto">
       {/* Stats Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:hidden">
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Total Submissions</span>
-          <span className="text-2xl font-black text-gray-800 block mt-1">{totalSubmissions}</span>
+        <div className="bg-white border border-stone-200 rounded-md p-4">
+          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Total Submissions</span>
+          <span className="text-2xl font-black text-stone-800 block mt-1">{totalSubmissions}</span>
         </div>
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Correct</span>
+        <div className="bg-white border border-stone-200 rounded-md p-4">
+          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Correct</span>
           <span className="text-2xl font-black text-emerald-600 block mt-1">{correctCount}</span>
         </div>
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Incorrect</span>
-          <span className="text-2xl font-black text-rose-600 block mt-1">{incorrectCount}</span>
+        <div className="bg-white border border-stone-200 rounded-md p-4">
+          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Incorrect</span>
+          <span className="text-2xl font-black text-laal-600 block mt-1">{incorrectCount}</span>
         </div>
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-          <span className="text-xs text-gray-500 font-bold uppercase tracking-wider block">Pending</span>
+        <div className="bg-white border border-stone-200 rounded-md p-4">
+          <span className="text-xs text-stone-500 font-bold uppercase tracking-wider block">Pending</span>
           <span className="text-2xl font-black text-amber-600 block mt-1">{pendingCount}</span>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-2xl self-start print:hidden">
+      <div className="flex items-center gap-2 bg-stone-100 p-1.5 rounded-md self-start print:hidden">
         {(["all", "pending", "correct", "incorrect"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setFilter(t)}
-            className={`px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+            className={`px-4 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
               filter === t
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500 hover:text-gray-800"
+                ? "bg-white text-stone-900 "
+                : "text-stone-500 hover:text-stone-800"
             }`}
           >
             {t}
@@ -65,15 +65,15 @@ export default function QuestionsArchive({
         ))}
       </div>
 
-      <aside className="w-full bg-white border border-rose-100 rounded-3xl p-5 shadow-lg shadow-rose-50/50 flex flex-col gap-4">
-        <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
-          <History className="w-5 h-5 text-rose-600" />
-          <h2 className="text-base font-bold text-gray-900">Session Questions</h2>
+      <aside className="w-full bg-white border border-laal-100 rounded-md p-5 flex flex-col gap-4">
+        <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
+          <History className="w-5 h-5 text-laal-600" />
+          <h2 className="text-base font-bold text-stone-900">Session Questions</h2>
         </div>
 
         <div className="flex flex-col gap-2 overflow-y-auto max-h-[350px] md:max-h-[500px] pr-1">
           {questions.length === 0 ? (
-            <div className="text-center py-6 text-xs text-gray-500 font-semibold">
+            <div className="text-center py-6 text-xs text-stone-500 font-semibold">
               No questions released yet.
             </div>
           ) : (
@@ -86,21 +86,21 @@ export default function QuestionsArchive({
                   key={q._id}
                   type="button"
                   onClick={() => onSelectQuestion(q._id)}
-                  className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-2.5 ${
+                  className={`w-full text-left p-3 rounded-md border transition-all cursor-pointer flex items-start gap-2.5 ${
                     isSelected
-                      ? "bg-rose-50/60 border-rose-200 shadow-xs"
-                      : "bg-gray-50/40 hover:bg-gray-50 border-gray-200/45"
+                      ? "bg-laal-50/60 border-laal-200 "
+                      : "bg-stone-50/40 hover:bg-stone-50 border-stone-200/45"
                   }`}
                 >
                   <span className={`text-xs font-black px-2 py-0.5 rounded-md ${
-                    isSelected ? "bg-rose-100 text-rose-700" : "bg-gray-200/70 text-gray-600"
+                    isSelected ? "bg-laal-100 text-laal-700" : "bg-stone-200/70 text-stone-600"
                   }`}>
                     Q{displayIdx}
                   </span>
 
                   <div className="flex-1 min-w-0">
                     <p className={`text-xs font-semibold line-clamp-2 leading-relaxed ${
-                      isSelected ? "text-rose-950 font-bold" : "text-gray-700"
+                      isSelected ? "text-laal-950 font-bold" : "text-stone-700"
                     }`}>
                       {q.questionText}
                     </p>
@@ -116,18 +116,18 @@ export default function QuestionsArchive({
                         <div className="flex items-center justify-between mt-1.5 flex-wrap gap-2">
                           <div className="flex items-center gap-1.5">
                             <span className={`inline-block w-1.5 h-1.5 rounded-full ${
-                              q.isActive ? "bg-emerald-500 animate-pulse-brief" : "bg-gray-300"
+                              q.isActive ? "bg-emerald-500 animate-pulse-brief" : "bg-stone-300"
                             }`} />
-                            <span className="text-xs font-bold text-gray-500 uppercase tracking-wide">
+                            <span className="text-xs font-bold text-stone-500 uppercase tracking-wide">
                               {q.isActive ? "Active Round" : "Archived"}
                             </span>
                           </div>
 
                           {sessionAnswers.length > 0 && (
-                            <div className="flex items-center gap-2 text-xs font-bold text-gray-500">
+                            <div className="flex items-center gap-2 text-xs font-bold text-stone-500">
                               <span>📝 {total}</span>
                               <span className="text-emerald-600">🟢 {correct}</span>
-                              <span className="text-rose-600">🔴 {incorrect}</span>
+                              <span className="text-laal-600">🔴 {incorrect}</span>
                               <span className="text-amber-700">⏳ {pending}</span>
                             </div>
                           )}
