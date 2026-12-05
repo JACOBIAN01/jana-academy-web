@@ -5,89 +5,65 @@ export default function ActivitiesSection() {
     {
       title: "Quiz Competitions",
       desc: "Challenging minds and encouraging knowledge seeking.",
-      icon: Trophy,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: Trophy
     },
     {
       title: "Drawing Competitions",
       desc: "Unleashing young artistic minds and creative expressions.",
-      icon: Palette,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: Palette
     },
     {
       title: "Recitation Competitions",
       desc: "Fostering language eloquence, public speaking, and poetry.",
-      icon: Mic2,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: Mic2
     },
     {
       title: "Cultural Programs",
       desc: "Celebrating traditional performing arts, music, and dance.",
-      icon: Sparkles,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: Sparkles
     },
     {
       title: "Educational Activities",
       desc: "Interactive workshops, webinars, and study sessions.",
-      icon: BookOpen,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: BookOpen
     },
     {
       title: "Talent Development",
       desc: "Mentoring children to discover and hone their unique skills.",
-      icon: GraduationCap,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: GraduationCap
     },
     {
       title: "Community Service",
       desc: "Instilling social responsibility and empathy in students.",
-      icon: Heart,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: Heart
     },
     {
       title: "Science Exhibitions",
       desc: "Inspiring scientific curiosity and hands-on experiments.",
-      icon: FlaskConical,
-      color: "text-laal-700 bg-laal-50 border-laal-100/50"
+      icon: FlaskConical
     }
   ];
 
   return (
-    <section className="py-6">
-      <div className="text-center mb-10">
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-sm text-xs font-semibold uppercase tracking-wider text-laal-700 bg-laal-50 border border-laal-100/80">
-          Our Initiatives
-        </span>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight mt-3">
-          What We Do
-        </h2>
-        <div className="h-1 w-12 bg-laal-600 rounded-full mx-auto mt-4" />
-      </div>
+    <section>
+      <h2 className="text-3xl md:text-4xl text-stone-900 mb-8">What We Do</h2>
 
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 md:gap-6">
+      <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
         {activities.map((activity) => {
           const Icon = activity.icon;
           return (
-            <div
-              key={activity.title}
-              className="bg-white/70 backdrop-blur-md border border-stone-200/50 rounded-md p-6 hover:border-laal-100/80 transition-all duration-300 flex items-start gap-4"
-            >
-              <div className={`p-3 rounded-sm border ${activity.color} shrink-0 flex items-center justify-center`}>
-                <Icon className="h-6 w-6 stroke-[2]" />
-              </div>
-              <div>
-                <h3 className="text-base md:text-lg font-bold text-stone-900 leading-snug">
-                  {activity.title}
-                </h3>
-                <p className="text-stone-500 text-xs md:text-sm mt-1.5 leading-relaxed font-medium">
-                  {activity.desc}
-                </p>
-              </div>
-            </div>
+            <li key={activity.title} className="border-t border-stone-200 pt-5">
+              <Icon aria-hidden="true" className="h-6 w-6 text-laal-600" />
+              <h3 className="mt-3 text-xl text-stone-900 leading-snug">
+                {activity.title}
+              </h3>
+              <p className="mt-1.5 text-stone-600 text-sm md:text-base leading-relaxed">
+                {activity.desc}
+              </p>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }
-

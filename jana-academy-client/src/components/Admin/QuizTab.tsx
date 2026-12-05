@@ -209,7 +209,7 @@ export default function QuizTab({
             <div className="flex gap-2">
               <button
                 onClick={() => setGradingId(null)}
-                className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 py-2 rounded-sm transition font-semibold cursor-pointer"
+                className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 py-2 rounded-sm transition font-semibold cursor-pointer"
               >
                 Cancel
               </button>

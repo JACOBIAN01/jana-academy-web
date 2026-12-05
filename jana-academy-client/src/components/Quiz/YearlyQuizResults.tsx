@@ -45,14 +45,11 @@ export default function YearlyQuizResults() {
   return (
     <section className="max-w-7xl mx-auto px-4 py-8">
       {/* Heading */}
-      <div className="text-center mb-8">
-        <p className="text-3xl md:text-4xl font-bold text-laal-800">
-          🏆 Jana Academy
-        </p>
-        <h2 className="mt-2 text-xl md:text-2xl font-semibold text-stone-700">
+      <div className="mb-6">
+        <h2 className="text-3xl md:text-4xl text-stone-900">
           Yearly Quiz Session Final Results
         </h2>
-        <p className="mt-2 text-sm text-stone-500">
+        <p className="mt-1 text-sm text-stone-600">
           Honouring the top performers from each annual quiz session.
         </p>
       </div>
@@ -61,16 +58,14 @@ export default function YearlyQuizResults() {
         {newestFirst.map((item) => (
           <li
             key={item._id}
-            className="overflow-hidden rounded-sm border border-laal-100 bg-white transition"
+            className="overflow-hidden rounded-md border border-stone-200 border-t-4 border-t-laal-600 bg-white"
           >
             {/* Year Header */}
-            <div className="bg-laal-600 py-2.5 text-center">
-              <h3 className="text-xl font-bold text-white">📅 {item.year}</h3>
-            </div>
+            <h3 className="px-4 pt-3 pb-2 text-2xl text-stone-900">{item.year}</h3>
 
             {/* 1st */}
-            <div className="bg-amber-50 px-4 py-3 border-b border-amber-100">
-              <p className="text-xs uppercase tracking-[3px] font-semibold text-amber-700">
+            <div className="bg-zari-50 px-4 py-3 border-y border-zari-200">
+              <p className="text-sm font-semibold text-zari-800">
                 🥇 1st Place
               </p>
               <p className="mt-1 text-base font-bold text-stone-900">
@@ -79,8 +74,8 @@ export default function YearlyQuizResults() {
             </div>
 
             {/* 2nd */}
-            <div className="bg-stone-50 px-4 py-3 border-b border-stone-100">
-              <p className="text-xs uppercase tracking-[3px] font-semibold text-stone-500">
+            <div className="px-4 py-3 border-b border-stone-200">
+              <p className="text-sm font-semibold text-stone-600">
                 🥈 2nd Place
               </p>
               <p className="mt-1 text-base font-semibold text-stone-800">
@@ -89,8 +84,8 @@ export default function YearlyQuizResults() {
             </div>
 
             {/* 3rd */}
-            <div className="bg-laal-50 px-4 py-3">
-              <p className="text-xs uppercase tracking-[3px] font-semibold text-laal-700">
+            <div className="px-4 py-3">
+              <p className="text-sm font-semibold text-stone-600">
                 🥉 3rd Place
               </p>
               <p className="mt-1 text-base font-semibold text-stone-800">

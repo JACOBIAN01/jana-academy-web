@@ -169,7 +169,7 @@ export default function ActiveQuestionCard({
                     maxLength={2000}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder="Type your detailed response here..."
-                    className="w-full rounded-md border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-medium"
+                    className="w-full rounded-sm border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-medium"
                   />
                   <button
                     type="submit"
@@ -210,7 +210,7 @@ export default function ActiveQuestionCard({
                     maxLength={2000}
                     onChange={(e) => setNewQuestionText(e.target.value)}
                     placeholder="Enter the next riddle or question..."
-                    className="w-full rounded-md border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-semibold"
+                    className="w-full rounded-sm border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-semibold"
                   />
                 </div>
                 <button
@@ -247,7 +247,7 @@ export default function ActiveQuestionCard({
                     maxLength={2000}
                     onChange={(e) => setNewQuestionText(e.target.value)}
                     placeholder="Enter the riddle, academic question, or brainteaser to push..."
-                    className="w-full rounded-md border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-semibold"
+                    className="w-full rounded-sm border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-semibold"
                   />
                 </div>
                 <button

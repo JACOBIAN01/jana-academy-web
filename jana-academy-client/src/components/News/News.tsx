@@ -65,7 +65,7 @@ export default function News() {
 
   return (
     <section className="max-w-7xl mx-auto mt-6 md:mt-8" aria-labelledby="news-heading">
-      <h2 id="news-heading" className="sr-only">
+      <h2 id="news-heading" className="px-4 md:px-6 text-3xl text-stone-900">
         Latest news
       </h2>
       {status === "error" ? (

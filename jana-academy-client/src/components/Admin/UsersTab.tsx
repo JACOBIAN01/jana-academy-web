@@ -134,7 +134,7 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
             placeholder="Search user name or email..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full rounded-md border border-field pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden"
+            className="w-full rounded-sm border border-field pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden"
           />
         </div>
 

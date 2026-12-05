@@ -10,7 +10,7 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
   const default_image_url =
     "https://img.magnific.com/free-vector/gradient-breaking-news-logo-design_23-2151157248.jpg?semt=ais_hybrid&w=740&q=80";
   return (
-    <div className="snap-start min-w-70 max-w-70 bg-white rounded-sm border border-stone-200 overflow-hidden transition flex-shrink-0">
+    <div className="snap-start min-w-70 max-w-70 bg-white rounded-md border border-stone-200 overflow-hidden flex-shrink-0">
       {/* The headline sits right below, so the picture is skipped by screen readers. */}
       <img
         src={article.image_url ?? default_image_url}
@@ -19,11 +19,11 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
       />
 
       <div className="p-3">
-        <p className="text-xs text-laal-700 font-semibold uppercase">
+        <p className="text-xs text-laal-700 font-semibold">
           {article.source_name}
         </p>
 
-        <h3 className="mt-1 text-sm font-bold text-stone-900 line-clamp-2">
+        <h3 className="mt-1 text-base leading-snug text-stone-900 line-clamp-2">
           {article.title}
         </h3>
 
@@ -39,7 +39,6 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
         >
           Read More
           <span className="sr-only">: {article.title} (opens in a new tab)</span>
-          <span aria-hidden="true" className="ml-1">→</span>
         </a>
       </div>
     </div>

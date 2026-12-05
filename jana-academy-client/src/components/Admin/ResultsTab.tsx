@@ -298,7 +298,7 @@ export default function ResultsTab({
                 <button
                   type="button"
                   onClick={() => setIsYearlyModalOpen(false)}
-                  className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 py-2.5 rounded-sm transition font-semibold cursor-pointer"
+                  className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 py-2.5 rounded-sm transition font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -369,7 +369,7 @@ export default function ResultsTab({
                 <button
                   type="button"
                   onClick={() => setIsJaqplModalOpen(false)}
-                  className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 py-2.5 rounded-sm transition font-semibold cursor-pointer"
+                  className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 py-2.5 rounded-sm transition font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>

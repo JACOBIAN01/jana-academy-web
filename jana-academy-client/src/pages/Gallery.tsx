@@ -185,11 +185,11 @@ export default function Gallery() {
 
       <main id="main" className="flex-1 max-w-7xl mx-auto px-4 mt-8 md:mt-12 w-full pb-10">
         {/* Page Title */}
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-extrabold text-stone-950 tracking-wide">
+        <div className="mb-8 md:mb-10">
+          <h1 className="text-4xl md:text-5xl text-stone-900">
             Jana Academy Gallery
           </h1>
-          <p className="text-sm text-stone-500 mt-2 font-medium">
+          <p className="mt-2 text-stone-600">
             Capturing the memorable events, achievements, and programs of Jana Academy
           </p>
         </div>
@@ -198,20 +198,19 @@ export default function Gallery() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {/* Admin Upload Card */}
           {isAdmin && (
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
+              type="button"
               onClick={openUploader}
-              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-md border-2 border-dashed border-laal-300 bg-white hover:bg-laal-50/20 transition text-laal-500 gap-3 cursor-pointer p-6"
+              className="flex flex-col items-center justify-center w-full h-full min-h-[260px] rounded-md border-2 border-dashed border-laal-300 bg-white hover:border-laal-600 hover:bg-laal-50 transition text-laal-700 gap-3 cursor-pointer p-6"
             >
-              <div className="bg-laal-100 p-4 rounded-full">
+              <div className="bg-laal-50 p-4 rounded-full">
                 <Plus className="w-8 h-8" />
               </div>
-              <span className="font-bold text-lg">Add Photo</span>
-              <span className="text-xs text-stone-500 text-center font-medium max-w-[180px] leading-relaxed">
+              <span className="font-semibold text-lg">Add Photo</span>
+              <span className="text-sm text-stone-600 text-center max-w-[200px] leading-relaxed">
                 Upload event captures with descriptions
               </span>
-            </motion.button>
+            </button>
           )}
 
           {/* Loading placeholders */}
@@ -219,13 +218,13 @@ export default function Gallery() {
             Array.from({ length: 4 }, (_, i) => (
               <div
                 key={`skeleton-${i}`}
-                className="w-full min-h-[260px] rounded-md bg-laal-50/70 border border-laal-100 animate-pulse"
+                className="w-full min-h-[260px] rounded-md bg-stone-100 animate-pulse"
               />
             ))}
 
           {/* Could not load */}
           {!isLoadingGallery && status === "error" && (
-            <div className="col-span-full text-center py-12 bg-white border border-laal-100 rounded-md">
+            <div className="col-span-full text-center py-12 bg-white border border-stone-200 rounded-md">
               <p className="text-stone-600 font-medium">We couldn't load the gallery.</p>
               <button
                 type="button"
@@ -246,13 +245,9 @@ export default function Gallery() {
 
           {/* Cards list */}
           {!isLoadingGallery && items.map((item) => (
-            <motion.figure
+            <figure
               key={item._id}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
-              whileHover={{ y: -4 }}
-              className="w-full overflow-hidden rounded-md border border-stone-200/80 bg-white transition self-start"
+              className="w-full overflow-hidden rounded-md border border-stone-200 bg-white self-start"
             >
               <div className="relative">
                 <img
@@ -290,7 +285,7 @@ export default function Gallery() {
               <figcaption className="p-4 space-y-3">
                 <GalleryCaption text={item.bio} />
 
-                <div className="flex items-center justify-between gap-3 text-xs font-medium text-stone-500">
+                <div className="flex items-center justify-between gap-3 text-xs text-stone-600">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <UserPhoto
                       src={item.uploadedBy?.photoURL}
@@ -311,7 +306,7 @@ export default function Gallery() {
                   </span>
                 </div>
               </figcaption>
-            </motion.figure>
+            </figure>
           ))}
         </div>
 
@@ -321,7 +316,7 @@ export default function Gallery() {
               type="button"
               onClick={loadMore}
               disabled={isLoadingMore}
-              className="bg-white border border-laal-200 hover:bg-laal-50 text-laal-600 font-semibold px-6 py-2.5 rounded-sm transition disabled:opacity-60 cursor-pointer"
+              className="bg-white border border-laal-600 hover:bg-laal-50 text-laal-700 font-semibold px-6 py-2.5 rounded-sm transition disabled:opacity-60 cursor-pointer"
             >
               {isLoadingMore ? "Loading..." : "Load more photos"}
             </button>
@@ -344,13 +339,13 @@ export default function Gallery() {
             >
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
-                <h2 id={`${fieldId}-title`} className="text-xl font-bold text-stone-900">
+                <h2 id={`${fieldId}-title`} className="text-2xl text-stone-900">
                   {editingItem ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>
                 <button
                   onClick={closeModal}
                   aria-label="Close"
-                  className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-full hover:bg-stone-100 transition cursor-pointer"
+                  className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-sm hover:bg-stone-100 transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -374,7 +369,7 @@ export default function Gallery() {
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Provide a one-line description of the event..."
-                    className="w-full rounded-md border border-field p-3.5 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800"
+                    className="w-full rounded-sm border border-field p-3.5 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800"
                   />
                 </div>
 
@@ -393,14 +388,14 @@ export default function Gallery() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold py-3 rounded-md transition cursor-pointer"
+                    className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold py-3 rounded-sm transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isUploading}
-                    className="w-1/2 bg-laal-600 hover:bg-laal-700 text-white font-semibold py-3 rounded-md transition disabled:bg-laal-300 cursor-pointer flex items-center justify-center"
+                    className="w-1/2 bg-laal-600 hover:bg-laal-700 text-white font-semibold py-3 rounded-sm transition disabled:bg-laal-300 cursor-pointer flex items-center justify-center"
                   >
                     {isUploading ? "Uploading..." : (editingItem ? "Update Image" : "Save Image")}
                   </button>

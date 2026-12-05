@@ -4,17 +4,6 @@ import { checkImageFile, MAX_SOURCE_IMAGE_MB } from "../../utils/imageCompressor
 
 export type ImageChoice = { file: File | null; link: string };
 
-const ACCENTS = {
-  laal: {
-    dropzone: "hover:bg-laal-50/20 focus-within:border-laal-500 focus-within:ring-1 focus-within:ring-laal-500 focus-within:outline-hidden",
-    input: "focus:border-laal-500 focus:ring-1 focus:ring-laal-500",
-  },
-  zari: {
-    dropzone: "hover:bg-zari-50/20 focus-within:border-zari-500 focus-within:ring-1 focus-within:ring-zari-500 focus-within:outline-hidden",
-    input: "focus:border-zari-500 focus:ring-1 focus:ring-zari-500",
-  },
-} as const;
-
 type Props = {
   value: ImageChoice;
   onChange: (value: ImageChoice) => void;
@@ -25,7 +14,6 @@ type Props = {
   fileLabel: string;
   linkLabel: string;
   linkPlaceholder: string;
-  accent?: keyof typeof ACCENTS;
 };
 
 /** Pick an image file or paste a link, with a preview. */
@@ -37,11 +25,9 @@ export default function ImageUploadField({
   fileLabel,
   linkLabel,
   linkPlaceholder,
-  accent = "laal",
 }: Props) {
   const fieldId = useId(); // ties each label to its field
   const { file, link } = value;
-  const colors = ACCENTS[accent];
 
   const fileUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   useEffect(
@@ -72,7 +58,7 @@ export default function ImageUploadField({
       <div className="space-y-2">
         <label htmlFor={`${fieldId}-file`} className="block text-sm font-semibold text-stone-700">{fileLabel}</label>
         <div
-          className={`flex items-center justify-center border-2 border-dashed border-field rounded-md p-6 transition relative ${colors.dropzone}`}
+          className="flex items-center justify-center border-2 border-dashed border-field rounded-md p-6 transition relative hover:bg-laal-50/40 focus-within:border-laal-500 focus-within:ring-1 focus-within:ring-laal-500 focus-within:outline-hidden"
         >
           <input
             id={`${fieldId}-file`}
@@ -103,7 +89,7 @@ export default function ImageUploadField({
           value={link}
           onChange={(e) => onChange({ file: e.target.value ? null : file, link: e.target.value })}
           placeholder={linkPlaceholder}
-          className={`w-full rounded-sm border border-field px-3.5 py-2.5 text-base sm:text-sm focus:outline-hidden ${colors.input}`}
+          className="w-full rounded-sm border border-field px-3.5 py-2.5 text-base sm:text-sm focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
         />
       </div>
 

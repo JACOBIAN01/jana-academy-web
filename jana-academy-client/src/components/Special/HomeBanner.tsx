@@ -6,6 +6,7 @@ import { api, errorMessage, serverUrl } from "../../utils/api";
 import { imageFileToDataUrl } from "../../utils/imageCompressor";
 import ImageUploadField, { type ImageChoice } from "../UI/ImageUploadField";
 import { useDialog } from "../UI/useDialog";
+import Paar from "../UI/Paar";
 
 type Banner = {
   _id: string;
@@ -14,12 +15,10 @@ type Banner = {
   updatedBy?: { name: string } | null;
 } | null;
 
-// Full class names, so Tailwind can find them.
 const BANNERS = {
   special: {
     path: "/special",
     tag: "Today's Special",
-    accent: "laal",
     defaultText:
       "Welcome to Jana Academy! Inspiring minds, nurturing creativity, and celebrating culture since 2019.",
     defaultImage:
@@ -30,21 +29,12 @@ const BANNERS = {
     linkPlaceholder: "https://example.com/special-banner.jpg",
     saveLabel: "Save Special",
     resetLabel: "Reset to Default Banner",
-    classes: {
-      card: "border-laal-100 ",
-      skeleton: "bg-laal-50/60",
-      skeletonLine: "bg-laal-50/70",
-      tag: "bg-laal-700/90 ",
-      editButton: "hover:bg-laal-600",
-      modal: "border-stone-200",
-      textarea: "focus:border-laal-500 focus:ring-1 focus:ring-laal-500",
-      submit: "bg-laal-600 hover:bg-laal-700 disabled:bg-laal-300",
-    },
+    // Today's Special in sindoor; what's coming next in zari gold.
+    titleColor: "text-laal-700",
   },
   upcoming: {
     path: "/upcoming",
     tag: "Upcoming Event",
-    accent: "zari",
     defaultText:
       "Jana Academy's Annual Cultural Exhibition and Science Fair is coming up. Stay tuned for dates and registrations!",
     defaultImage:
@@ -54,16 +44,7 @@ const BANNERS = {
     linkPlaceholder: "https://example.com/upcoming-event-banner.jpg",
     saveLabel: "Save Event",
     resetLabel: "Reset to Default Event",
-    classes: {
-      card: "border-zari-100 ",
-      skeleton: "bg-zari-50/60",
-      skeletonLine: "bg-zari-50/70",
-      tag: "bg-zari-600/90 ",
-      editButton: "hover:bg-zari-600",
-      modal: "border-stone-200",
-      textarea: "focus:border-zari-500 focus:ring-1 focus:ring-zari-500",
-      submit: "bg-zari-600 hover:bg-zari-700 disabled:bg-zari-300",
-    },
+    titleColor: "text-zari-700",
   },
 } as const;
 
@@ -73,7 +54,6 @@ const NO_IMAGE: ImageChoice = { file: null, link: "" };
 export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   const fieldId = useId(); // ties each label to its field
   const config = BANNERS[kind];
-  const { classes } = config;
   const { role } = useAuth();
   const { addToast, confirm } = useUI();
   const [banner, setBanner] = useState<Banner>(null);
@@ -165,13 +145,12 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
 
   if (loading) {
     return (
-      <div
-        className={`relative overflow-hidden rounded-md bg-white border p-6 flex flex-col gap-4 animate-pulse ${classes.card}`}
-      >
-        <div className={`w-full aspect-video rounded-md ${classes.skeleton}`} />
-        <div className="space-y-2 mt-2 flex flex-col items-center">
-          <div className={`h-4 w-3/4 rounded-md ${classes.skeletonLine}`} />
-          <div className={`h-4 w-1/2 rounded-md ${classes.skeletonLine}`} />
+      <div className="overflow-hidden rounded-md border border-stone-200 bg-white animate-pulse">
+        <Paar />
+        <div className="p-5 md:p-6 space-y-4">
+          <div className="h-7 w-40 rounded-sm bg-stone-100" />
+          <div className="w-full aspect-video rounded-sm bg-stone-100" />
+          <div className="h-4 w-3/4 rounded-sm bg-stone-100" />
         </div>
       </div>
     );
@@ -182,49 +161,49 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
 
   return (
     <>
-      <div
-        className={`relative overflow-hidden rounded-md bg-white border p-6 flex flex-col gap-4 group ${classes.card}`}
+      <section
+        aria-labelledby={`${fieldId}-heading`}
+        className="flex flex-col overflow-hidden rounded-md border border-stone-200 bg-white"
       >
-        <div className="relative w-full rounded-md overflow-hidden shrink-0 border border-stone-100">
-          <img
-            src={displayImage}
-            alt={config.tag}
-            className="w-full h-auto max-h-105 object-contain bg-stone-50 group-hover:scale-101.5 transition-transform duration-500"
-          />
-
-          <div
-            className={`absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/20 select-none z-10 ${classes.tag}`}
-          >
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping-brief absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-            </span>
-            {config.tag}
+        <Paar />
+        <div className="flex flex-1 flex-col gap-4 p-5 md:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id={`${fieldId}-heading`} className={`text-2xl md:text-3xl ${config.titleColor}`}>
+              {config.tag}
+            </h2>
+            {isAdmin && (
+              <button
+                onClick={openEditor}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-sm border border-stone-300 text-stone-700 hover:border-laal-600 hover:text-laal-700 transition cursor-pointer"
+                title={`Edit ${config.tag}`}
+                aria-label={`Edit ${config.tag}`}
+              >
+                <Edit2 className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {isAdmin && (
-            <button
-              onClick={openEditor}
-              className={`absolute top-3 right-3 bg-white/95 hover:text-white text-stone-700 grid h-10 w-10 place-items-center rounded-full border border-stone-200 transition cursor-pointer z-10 ${classes.editButton}`}
-              title={`Edit ${config.tag}`}
-            >
-              <Edit2 className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+          <div className="overflow-hidden rounded-sm bg-stone-50">
+            <img
+              src={displayImage}
+              alt={config.tag}
+              className="mx-auto w-full h-auto max-h-105 object-contain"
+            />
+          </div>
 
-        <div className="w-full text-center mt-2">
-          <p className="text-stone-800 text-base md:text-lg font-semibold leading-relaxed">
-            {displayText}
-          </p>
-          {/* The server sends who last edited it to admins only. */}
-          {isAdmin && banner?.updatedBy && (
-            <p className="text-xs text-stone-500 mt-2 font-medium">
-              Updated by admin: {banner.updatedBy.name}
+          <div>
+            <p className="text-stone-800 text-base md:text-lg leading-relaxed">
+              {displayText}
             </p>
-          )}
+            {/* The server sends who last edited it to admins only. */}
+            {isAdmin && banner?.updatedBy && (
+              <p className="text-sm text-stone-500 mt-2">
+                Updated by admin: {banner.updatedBy.name}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      </section>
 
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
@@ -232,14 +211,14 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
             ref={editorRef}
             {...dialogProps}
             aria-labelledby={`${fieldId}-title`}
-            className={`bg-white rounded-md shadow-xl w-full max-w-lg overflow-hidden border max-h-[90vh] flex flex-col outline-none ${classes.modal}`}
+            className="bg-white rounded-md shadow-xl w-full max-w-lg overflow-hidden border border-stone-200 max-h-[90vh] flex flex-col outline-none"
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100">
-              <h2 id={`${fieldId}-title`} className="text-xl font-bold text-stone-900">Update {config.tag}</h2>
+              <h2 id={`${fieldId}-title`} className="text-2xl text-stone-900">Update {config.tag}</h2>
               <button
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close"
-                className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-full hover:bg-stone-100 transition cursor-pointer"
+                className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-sm hover:bg-stone-100 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -258,7 +237,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   placeholder={config.textPlaceholder}
-                  className={`w-full rounded-md border border-field p-3.5 focus:outline-hidden text-base sm:text-sm text-stone-800 ${classes.textarea}`}
+                  className="w-full rounded-sm border border-field p-3.5 focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500 text-base sm:text-sm text-stone-800"
                 />
               </div>
 
@@ -270,7 +249,6 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                 fileLabel="Upload Image File"
                 linkLabel="Image URL (alternative link)"
                 linkPlaceholder={config.linkPlaceholder}
-                accent={config.accent}
               />
 
               <div className="flex flex-col gap-3 pt-4">
@@ -278,14 +256,14 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="w-1/2 bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold py-3 rounded-md transition cursor-pointer"
+                    className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold py-3 rounded-sm transition cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className={`w-1/2 text-white font-semibold py-3 rounded-md transition cursor-pointer flex items-center justify-center gap-2 ${classes.submit}`}
+                    className="w-1/2 bg-laal-600 hover:bg-laal-700 disabled:bg-laal-300 text-white font-semibold py-3 rounded-sm transition cursor-pointer flex items-center justify-center gap-2"
                   >
                     {isSaving ? "Saving..." : config.saveLabel}
                   </button>
@@ -295,7 +273,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                     type="button"
                     onClick={handleReset}
                     disabled={isSaving}
-                    className="w-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold py-3 rounded-md transition border border-amber-200 cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold py-3 rounded-sm transition border border-amber-200 cursor-pointer flex items-center justify-center gap-2"
                   >
                     {config.resetLabel}
                   </button>

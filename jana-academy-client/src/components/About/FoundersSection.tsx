@@ -3,60 +3,39 @@ import Prasenjit from "../../assets/prasenjit_admin.png";
 
 export default function FoundersSection() {
   return (
-    <section className="bg-white/70 backdrop-blur-md rounded-md border border-stone-200/50 p-8 md:p-12">
-      <div className="text-center mb-12">
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-sm text-xs font-semibold uppercase tracking-wider text-laal-700 bg-laal-50 border border-laal-100/80">
-          Our Leadership
-        </span>
-        <h2 className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight mt-3">
-          Meet Our Founders
-        </h2>
-        <div className="h-1 w-12 bg-laal-600 rounded-full mx-auto mt-4" />
-      </div>
+    <section>
+      <h2 className="text-3xl md:text-4xl text-stone-900 mb-8">Meet Our Founders</h2>
 
-      <div className="grid md:grid-cols-2 gap-8 md:gap-12 max-w-4xl mx-auto">
-        {/* Pradip Jana */}
-        <div className="flex flex-col items-center p-6 md:p-8 bg-white/50 rounded-md border border-stone-100 hover:border-laal-100 transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] group">
-          <div className="relative p-1 rounded-full bg-gradient-to-tr from-laal-600 to-laal-400 mb-6 group-hover:scale-105 transition-transform duration-500">
-            <div className="bg-white p-1 rounded-full">
-              <img
-                className="h-32 w-32 md:h-36 md:w-36 rounded-full object-cover"
-                src={Pradip}
-                alt="Pradip Jana"
-              />
-            </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 rounded-md border border-stone-200 p-6">
+          <img
+            className="h-32 w-32 shrink-0 rounded-full object-cover ring-2 ring-laal-600 ring-offset-4"
+            src={Pradip}
+            alt="Pradip Jana"
+          />
+          <div className="text-center sm:text-left">
+            <h3 className="text-2xl text-stone-900">Pradip Jana</h3>
+            <p className="mt-1 text-sm font-semibold text-laal-700">Co-Founder</p>
+            <p className="mt-3 text-stone-600 text-sm md:text-base leading-relaxed">
+              Leading the vision of Jana Academy to empower education and foster local talents in our community.
+            </p>
           </div>
-          <h3 className="text-2xl font-bold text-stone-900 font-sans">Pradip Jana</h3>
-          <span className="inline-block mt-2 px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-laal-700 bg-laal-50 border border-laal-100 rounded-sm">
-            Co-Founder
-          </span>
-          <p className="text-stone-500 font-medium text-sm md:text-base mt-4 text-center max-w-xs leading-relaxed">
-            Leading the vision of Jana Academy to empower education and foster local talents in our community.
-          </p>
         </div>
-
-        {/* Prasenjit Jana */}
-        <div className="flex flex-col items-center p-6 md:p-8 bg-white/50 rounded-md border border-stone-100 hover:border-laal-100 transition-all duration-300 hover:-translate-y-1 hover:scale-[1.01] group">
-          <div className="relative p-1 rounded-full bg-gradient-to-tr from-laal-600 to-laal-400 mb-6 group-hover:scale-105 transition-transform duration-500">
-            <div className="bg-white p-1 rounded-full">
-              <img
-                className="h-32 w-32 md:h-36 md:w-36 rounded-full object-cover"
-                src={Prasenjit}
-                alt="Prasenjit Jana"
-              />
-            </div>
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 rounded-md border border-stone-200 p-6">
+          <img
+            className="h-32 w-32 shrink-0 rounded-full object-cover ring-2 ring-laal-600 ring-offset-4"
+            src={Prasenjit}
+            alt="Prasenjit Jana"
+          />
+          <div className="text-center sm:text-left">
+            <h3 className="text-2xl text-stone-900">Prasenjit Jana</h3>
+            <p className="mt-1 text-sm font-semibold text-laal-700">Co-Founder</p>
+            <p className="mt-3 text-stone-600 text-sm md:text-base leading-relaxed">
+              Structuring cultural initiatives, developmental workshops, and driving academic progress.
+            </p>
           </div>
-          <h3 className="text-2xl font-bold text-stone-900 font-sans">Prasenjit Jana</h3>
-          <span className="inline-block mt-2 px-3 py-0.5 text-xs font-semibold uppercase tracking-wider text-laal-700 bg-laal-50 border border-laal-100 rounded-sm">
-            Co-Founder
-          </span>
-          <p className="text-stone-500 font-medium text-sm md:text-base mt-4 text-center max-w-xs leading-relaxed">
-            Structuring cultural initiatives, developmental workshops, and driving academic progress.
-          </p>
         </div>
       </div>
     </section>
   );
 }
-
-

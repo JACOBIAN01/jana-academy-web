@@ -44,11 +44,11 @@ export default function JAQPL() {
   return (
     <section className="max-w-7xl mx-auto px-4 py-8">
       {/* Heading */}
-      <div className="text-center mb-8">
-        <h2 className="text-3xl md:text-4xl font-bold text-laal-800">
+      <div className="mb-6">
+        <h2 className="text-3xl md:text-4xl text-stone-900">
           🏆 Jana Academy Quiz Premier League
         </h2>
-        <p className="mt-2 text-sm text-stone-500">
+        <p className="mt-1 text-sm text-stone-600">
           Celebrating our champions through the years
         </p>
       </div>
@@ -57,31 +57,29 @@ export default function JAQPL() {
         {newestFirst.map((item) => (
           <li
             key={item._id}
-            className="overflow-hidden rounded-sm border border-laal-100 bg-white transition"
+            className="overflow-hidden rounded-md border border-stone-200 border-t-4 border-t-laal-600 bg-white"
           >
             {/* Header */}
-            <div className="bg-laal-600 py-2.5 px-4 text-center">
-              <h3 className="text-xl font-bold text-white">
-                🏆 JAQPL {item.year}
-              </h3>
-            </div>
+            <h3 className="px-5 pt-4 pb-3 text-2xl text-stone-900">
+              🏆 JAQPL {item.year}
+            </h3>
 
             {/* Champion */}
-            <div className="bg-laal-50 px-5 py-4 border-b border-laal-100">
-              <p className="text-xs uppercase tracking-[3px] font-semibold text-laal-700">
+            <div className="bg-zari-50 px-5 py-3 border-y border-zari-200">
+              <p className="text-sm font-semibold text-zari-800">
                 Champion
               </p>
-              <p className="mt-2 text-xl font-bold text-stone-900">
+              <p className="mt-1 text-xl font-bold text-stone-900">
                 👑 {item.champion}
               </p>
             </div>
 
             {/* Runner-up */}
-            <div className="bg-laal-50/40 px-5 py-4">
-              <p className="text-xs uppercase tracking-[3px] font-semibold text-laal-700">
-                Runner-Up
+            <div className="px-5 py-3">
+              <p className="text-sm font-semibold text-stone-600">
+                Runner-up
               </p>
-              <p className="mt-2 text-lg font-semibold text-stone-700">
+              <p className="mt-1 text-lg font-semibold text-stone-800">
                 🥈 {item.runner_up}
               </p>
             </div>

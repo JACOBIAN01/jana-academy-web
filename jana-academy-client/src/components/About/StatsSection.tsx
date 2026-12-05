@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { Calendar, Users, Trophy, BookOpen } from "lucide-react";
 
 /**
  * Counts up to `value` when scrolled into view. Screen readers always get the
@@ -48,33 +47,24 @@ function Counter({ value, animate = true }: { value: string; animate?: boolean }
 
 export default function StatsSection() {
   const stats = [
-    { value: "2019", label: "Founded", animate: false, icon: Calendar, color: "text-laal-700 bg-laal-50 border-laal-100/50" },
-    { value: "600+", label: "Members", icon: Users, color: "text-laal-700 bg-laal-50 border-laal-100/50" },
-    { value: "50+", label: "Events", icon: Trophy, color: "text-laal-700 bg-laal-50 border-laal-100/50" },
-    { value: "2", label: "Publications", icon: BookOpen, color: "text-laal-700 bg-laal-50 border-laal-100/50" },
+    { value: "2019", label: "Founded", animate: false },
+    { value: "600+", label: "Members" },
+    { value: "50+", label: "Events" },
+    { value: "2", label: "Publications" },
   ];
 
+  // Hairlines between the figures: the grid's gap shows its stone background.
   return (
-    <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-      {stats.map((item) => {
-        const Icon = item.icon;
-        return (
-          <div
-            key={item.label}
-            className="bg-white/70 backdrop-blur-md rounded-md border border-stone-200/50 p-6 md:p-8 flex flex-col items-center justify-center text-center transition-all duration-300 hover:border-laal-100/80 hover:-translate-y-1.5 hover:scale-[1.015]"
-          >
-            <div className={`p-3 rounded-sm border ${item.color} mb-4 flex items-center justify-center`}>
-              <Icon className="h-6 w-6 stroke-[2]" />
-            </div>
-            {/* Figures, not headings: they'd clutter the page outline. */}
-            <p className="text-3xl md:text-4xl font-extrabold text-stone-900 tracking-tight">
-              <Counter value={item.value} animate={item.animate ?? true} />
-            </p>
-            <p className="text-stone-500 font-semibold text-xs md:text-sm uppercase tracking-wider mt-2">{item.label}</p>
-          </div>
-        );
-      })}
+    <section className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-md border border-stone-200 bg-stone-200">
+      {stats.map((item) => (
+        <div key={item.label} className="bg-white px-4 py-8 text-center">
+          {/* Figures, not headings: they'd clutter the page outline. */}
+          <p className="font-display text-5xl md:text-6xl text-laal-700">
+            <Counter value={item.value} animate={item.animate ?? true} />
+          </p>
+          <p className="mt-2 text-sm md:text-base text-stone-600">{item.label}</p>
+        </div>
+      ))}
     </section>
   );
 }
-

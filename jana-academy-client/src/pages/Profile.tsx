@@ -147,7 +147,7 @@ const Profile = () => {
                           }
                           setIsEditing(false);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-200 rounded-sm transition cursor-pointer"
+                        className="flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-stone-700 border border-stone-300 hover:bg-stone-50 border border-stone-200 rounded-sm transition cursor-pointer"
                       >
                         Cancel
                       </button>

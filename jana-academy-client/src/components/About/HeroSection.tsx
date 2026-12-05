@@ -1,44 +1,26 @@
 import Admin from "../../assets/admin.png";
+import Paar from "../UI/Paar";
 
 export default function HeroSection() {
   return (
-    <section className="bg-white/70 backdrop-blur-md rounded-md border border-stone-200/50 p-8 md:p-12 grid md:grid-cols-2 gap-8 md:gap-12 items-center overflow-hidden hover:border-laal-100 transition-colors duration-500">
-      <div className="flex flex-col items-start text-left">
-        <div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold uppercase tracking-wider text-laal-700 bg-laal-50 border border-laal-100/80">
-            <span className="h-1.5 w-1.5 rounded-full bg-laal-600 animate-pulse-brief" />
-            About Us
-          </span>
-        </div>
+    <section className="grid md:grid-cols-2 gap-10 md:gap-14 items-center">
+      <div>
+        <h1 className="text-5xl lg:text-6xl text-stone-900">Jana Academy</h1>
 
-        <h1 className="text-4xl lg:text-5xl font-extrabold tracking-tight mt-4 text-stone-900 bg-gradient-to-r from-stone-950 via-stone-800 to-laal-800 bg-clip-text text-transparent">
-          Jana Academy
-        </h1>
-
-        <p className="mt-4 text-lg lg:text-xl font-medium italic text-laal-700 leading-relaxed">
-          "Empowering Education, Creativity & Culture Since 2019"
+        <p className="mt-4 font-display italic text-xl lg:text-2xl text-laal-700 leading-snug">
+          Empowering Education, Creativity & Culture Since 2019
         </p>
 
-        <div className="h-1 w-16 bg-laal-600 rounded-full mt-6" />
-
-        <p className="mt-6 text-stone-600 leading-relaxed text-base lg:text-lg max-w-xl font-normal">
+        <p className="mt-6 text-stone-700 leading-relaxed text-base lg:text-lg max-w-xl">
           Jana Academy is a premier academic and cultural organization
           founded in 2019 in Bhagwanpur, Purba Medinipur, West Bengal. We are dedicated to nurturing talents and building a progressive, creative, and culturally enriched community.
         </p>
       </div>
 
-      <div className="relative group w-full max-w-md mx-auto">
-        {/* Soft decorative glow background behind image */}
-        <div className="absolute -inset-1 bg-gradient-to-r from-laal-600 to-laal-400 rounded-md blur opacity-10 group-hover:opacity-20 transition duration-1000 group-hover:duration-200" />
-        
-        <img
-          src={Admin}
-          alt="Jana Academy Team"
-          className="relative rounded-md w-full object-cover transform transition-all duration-700 group-hover:scale-[1.015] border border-stone-100"
-        />
-      </div>
+      <figure className="w-full max-w-md mx-auto overflow-hidden rounded-md border border-stone-200 bg-white">
+        <Paar />
+        <img src={Admin} alt="Jana Academy Team" className="w-full object-cover" />
+      </figure>
     </section>
   );
 }
-
-
