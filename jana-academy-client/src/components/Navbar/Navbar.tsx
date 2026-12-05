@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import Logo from "../../assets/logo.png";
 import { useAuth } from "../../Auth/AuthProvider";
 import GoogleSignIn from "../Auth/GoogleSignIn";
+import { pagePath } from "../../utils/pagePath";
 
 // Real links, so pages can be opened in a new tab and are announced as links.
 const MotionLink = motion.create(Link);
@@ -27,7 +28,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
   const userName = user?.displayName || "User";
   const firstName = userName.split(" ")[0];
   const points = appUser?.points || 0;
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) => pagePath(location.pathname) === path;
 
   // Escape closes the phone menu (a pop-up open over the page gets it first),
   // and focus goes back to the menu button if it was in the menu.

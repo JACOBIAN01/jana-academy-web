@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import ProfileLoader from "./components/Profile/ProfileLoader";
 import PageErrorBoundary from "./components/UI/PageErrorBoundary";
 import { recordPageView, startWebVitalsReporting } from "./analytics";
+import { pagePath } from "./utils/pagePath";
 
 // Each page is its own chunk, fetched the first time its route is visited.
 const Home = lazy(() => import("./pages/Home"));
@@ -36,8 +37,7 @@ const App = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    // Routes match in any case, so "/About" is the About page too.
-    const path = location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+    const path = pagePath(location.pathname);
     const page = path === "/" ? null : (PAGE_TITLES[path] ?? "Page Not Found");
     document.title = page ? `${page} – ${SITE_NAME}` : SITE_NAME;
   }, [location.pathname]);
