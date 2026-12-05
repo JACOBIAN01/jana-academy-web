@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../../utils/api";
 import PlaceMedal from "../UI/PlaceMedal";
+import Kantha from "../UI/Kantha";
+import ChampionSeal from "../UI/ChampionSeal";
+import AlponaLoader from "../UI/AlponaLoader";
 
 type ResultItem = {
   _id: string;
@@ -31,8 +34,8 @@ export default function YearlyQuizResults() {
 
   if (loading) {
     return (
-      <section className="max-w-7xl mx-auto px-4 py-8 text-center text-stone-500 font-medium">
-        Loading yearly results...
+      <section className="max-w-7xl mx-auto px-4 py-8">
+        <AlponaLoader label="Loading yearly results…" className="py-4" />
       </section>
     );
   }
@@ -50,7 +53,8 @@ export default function YearlyQuizResults() {
         <h2 className="text-3xl md:text-4xl text-stone-900">
           Yearly Quiz Session Final Results
         </h2>
-        <p className="mt-1 text-sm text-stone-600">
+        <Kantha className="mt-2 w-20" />
+        <p className="mt-2 text-sm text-stone-600">
           Honouring the top performers from each annual quiz session.
         </p>
       </div>
@@ -65,14 +69,17 @@ export default function YearlyQuizResults() {
             <h3 className="px-4 pt-3 pb-2 text-2xl text-stone-900">{item.year}</h3>
 
             {/* 1st */}
-            <div className="bg-zari-50 px-4 py-3 border-y border-zari-200">
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-zari-800">
-                <PlaceMedal place={1} />
-                1st Place
-              </p>
-              <p className="mt-1 text-base font-bold text-stone-900">
-                {item.first}
-              </p>
+            <div className="flex items-center justify-between gap-3 bg-zari-50 px-4 py-3 border-y border-zari-200">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-zari-800">
+                  <PlaceMedal place={1} />
+                  1st Place
+                </p>
+                <p className="mt-1 text-base font-bold text-stone-900 break-words">
+                  {item.first}
+                </p>
+              </div>
+              <ChampionSeal label="প্রথম" year={item.year} className="h-16 w-16" />
             </div>
 
             {/* 2nd */}

@@ -3,6 +3,7 @@ import { Search, Shield, Ban, ChevronLeft, ChevronRight } from "lucide-react";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage } from "../../utils/api";
 import UserPhoto from "../UI/UserPhoto";
+import AlponaLoader from "../UI/AlponaLoader";
 
 type UserItem = {
   _id: string;
@@ -286,8 +287,8 @@ export default function UsersTab({ appUserId, currentUserRole, onUsersChanged }:
 
             {loadState === "loading" && (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-stone-500 animate-pulse">
-                  Loading users...
+                <td colSpan={5}>
+                  <AlponaLoader label="Loading users…" />
                 </td>
               </tr>
             )}

@@ -140,6 +140,9 @@ export default function Footer() {
         </p>
         <p className="mt-1">© {new Date().getFullYear()} Jana Academy. All Rights Reserved.</p>
       </div>
+
+      {/* The sari's end piece closes the page. */}
+      <div aria-hidden="true" className="anchal h-14" />
     </footer>
   );
 }

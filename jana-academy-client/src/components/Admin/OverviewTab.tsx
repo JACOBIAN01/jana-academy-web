@@ -1,4 +1,5 @@
 import { Users, Shield, MessageSquare, HelpCircle } from "lucide-react";
+import AlponaLoader from "../UI/AlponaLoader";
 
 type DashboardStats = {
   totalUsers: number;
@@ -14,9 +15,7 @@ type OverviewTabProps = {
 export default function OverviewTab({ stats }: OverviewTabProps) {
   if (!stats) {
     return (
-      <div className="py-12 text-center text-stone-500 font-medium">
-        Loading overview metrics...
-      </div>
+      <AlponaLoader label="Loading overview metrics…" className="py-12" />
     );
   }
 

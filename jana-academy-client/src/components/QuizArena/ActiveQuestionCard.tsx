@@ -106,11 +106,12 @@ export default function ActiveQuestionCard({
       {/* Main Core Question Area */}
       {question ? (
         <div className="space-y-6">
-          <div className="rounded-sm border-l-4 border-laal-600 bg-laal-50 p-5">
-            <p className="text-sm text-laal-700 font-semibold">
+          {/* The question, chalked on a school slate in its wooden frame. */}
+          <div className="rounded-sm border-[6px] border-zari-600 bg-slate-board px-5 py-4">
+            <p className="text-sm text-zari-200 font-semibold">
               Released at {formatIndianTime(question.releasedAt)} IST
             </p>
-            <p className="mt-2 font-display text-xl leading-relaxed text-stone-900">
+            <p className="mt-2 font-display text-xl leading-relaxed text-stone-50">
               {question.questionText}
             </p>
           </div>
@@ -171,7 +172,7 @@ export default function ActiveQuestionCard({
                     maxLength={2000}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder="Type your detailed response here..."
-                    className="w-full rounded-sm border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800 font-medium"
+                    className="khata w-full rounded-sm border border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm leading-7 text-stone-800 font-medium"
                   />
                   <button
                     type="submit"

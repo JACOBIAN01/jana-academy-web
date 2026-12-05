@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
-import ProfileLoader from "./components/Profile/ProfileLoader";
+import AlponaLoader from "./components/UI/AlponaLoader";
 import PageErrorBoundary from "./components/UI/PageErrorBoundary";
 import { recordPageView, startWebVitalsReporting } from "./analytics";
 import { pagePath } from "./utils/pagePath";
@@ -45,7 +45,13 @@ const App = () => {
   return (
     <div>
       <PageErrorBoundary resetKey={location.pathname}>
-        <Suspense fallback={<ProfileLoader />}>
+        <Suspense
+          fallback={
+            <div className="grid min-h-screen place-items-center bg-white">
+              <AlponaLoader label="Loading…" />
+            </div>
+          }
+        >
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />

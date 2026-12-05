@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { BarChart3, Globe, Laptop, Compass, Clock, Zap } from "lucide-react";
+import AlponaLoader from "../UI/AlponaLoader";
 import { api } from "../../utils/api";
 
 type TimeRange = "24h" | "7d" | "30d";
@@ -155,9 +156,7 @@ export default function AnalyticsTab() {
     return (
       <div className="space-y-8 text-left">
         {header}
-        <div className="py-12 text-center text-stone-500 font-medium animate-pulse">
-          Loading analytics...
-        </div>
+        <AlponaLoader label="Loading analytics…" className="py-12" />
       </div>
     );
   }

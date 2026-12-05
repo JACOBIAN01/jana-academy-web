@@ -5,6 +5,7 @@ import { useAuth } from "../../Auth/AuthProvider";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage } from "../../utils/api";
 import Paar from "../UI/Paar";
+import Kantha from "../UI/Kantha";
 import GoogleSignIn from "../Auth/GoogleSignIn";
 
 type QuestionItem = {
@@ -84,7 +85,8 @@ export default function TestYourKnowledge() {
             <h2 className="text-3xl text-stone-900">
               Test Your Knowledge
             </h2>
-            <p className="mt-1 text-sm text-stone-600">
+            <Kantha className="mt-2 w-20" />
+            <p className="mt-2 text-sm text-stone-600">
               Answer the live Quiz Arena question and win streak points!
             </p>
           </div>
@@ -168,7 +170,7 @@ export default function TestYourKnowledge() {
                     maxLength={2000}
                     onChange={(e) => setAnswerText(e.target.value)}
                     placeholder="Write your answer description here..."
-                    className="w-full rounded-sm border border-field p-4 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm text-stone-800"
+                    className="khata w-full rounded-sm border border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm leading-7 text-stone-800"
                   />
                   <button
                     type="submit"

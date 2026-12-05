@@ -11,7 +11,9 @@ export default function HeroSection() {
           Empowering Education, Creativity & Culture Since 2019
         </p>
 
-        <p className="mt-6 text-stone-700 leading-relaxed text-base lg:text-lg max-w-xl">
+        {/* The opening letter is set large in red, like the first page of a
+            primer. */}
+        <p className="mt-6 text-stone-700 leading-relaxed text-base lg:text-lg max-w-xl first-letter:float-left first-letter:mt-1 first-letter:mr-2 first-letter:font-display first-letter:text-6xl first-letter:leading-[0.8] first-letter:text-laal-600">
           Jana Academy is a premier academic and cultural organization
           founded in 2019 in Bhagwanpur, Purba Medinipur, West Bengal. We are dedicated to nurturing talents and building a progressive, creative, and culturally enriched community.
         </p>

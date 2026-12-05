@@ -9,11 +9,11 @@ import { pagePath } from "../../utils/pagePath";
 import UserPhoto from "../UI/UserPhoto";
 import Paar from "../UI/Paar";
 
-// Links in the bar fill its height, so the current page's red underline sits
-// on the woven band below.
+// Links in the bar fill its height, so their underline (the paar's gold
+// thread and red stripe, drawn in on hover and kept under the current page's
+// link) sits on the woven band below.
 const BAR_LINK =
-  "relative flex items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500";
-const CURRENT_BAR = "after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:bg-laal-600";
+  "paar-underline relative flex items-center whitespace-nowrap transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500";
 
 // The phone menu marks the current page with a red bar on its left edge.
 const MENU_LINK =
@@ -124,7 +124,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                 to={item.path}
                 aria-current={isActive(item.path) ? "page" : undefined}
                 className={`${BAR_LINK} px-2.5 lg:px-4 text-sm font-semibold ${isActive(item.path)
-                  ? `text-laal-700 ${CURRENT_BAR}`
+                  ? "text-laal-700"
                   : "text-stone-700 hover:text-laal-700"
                   }`}
               >
@@ -139,7 +139,7 @@ export default function Navbar({ user, hideSignIn = false }: NavbarProps) {
                 to="/profile"
                 onClick={closeMenu}
                 className={`${BAR_LINK} gap-2 px-1 md:px-2 ${isActive("/profile")
-                  ? `text-laal-700 ${CURRENT_BAR}`
+                  ? "text-laal-700"
                   : "text-stone-700 hover:text-laal-700"
                   }`}
                 aria-current={isActive("/profile") ? "page" : undefined}

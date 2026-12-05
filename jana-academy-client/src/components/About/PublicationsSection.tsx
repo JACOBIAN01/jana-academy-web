@@ -1,12 +1,14 @@
 import GyanerSikhaImage from "../../assets/Gyan.png";
 import ProthomAaloImage from "../../assets/Prothom_Alo.png";
+import Kantha from "../UI/Kantha";
 
 export default function PublicationsSection() {
   return (
     <section>
       <div className="mb-8">
         <h2 className="text-3xl md:text-4xl text-stone-900">Our Publications</h2>
-        <p className="mt-2 text-stone-600 text-sm md:text-base max-w-xl">
+        <Kantha className="mt-2 w-20" />
+        <p className="mt-3 text-stone-600 text-sm md:text-base max-w-xl">
           Explore the academic, literary, and creative journals published by Jana Academy.
         </p>
       </div>

@@ -55,6 +55,11 @@
      white, stone-50 and laal-50. Use it as border-field. */
   --color-field: oklch(63% 0.02 40);
 
+  /* The school slate the live quiz question is chalked on, and the pale blue
+     rules of a khata exercise book (see .khata). */
+  --color-slate-board: #2b3236;
+  --color-khata-rule: #cfdfee;
+
   /* Decorative pings and pulses run a few times and stop, so nothing moves on
      its own for more than 5 seconds (WCAG 2.2.2). Loading placeholders keep
      the endless animate-pulse: they stop once the content arrives. */
@@ -114,6 +119,116 @@
   .paar-bottom {
     transform: scaleY(-1);
   }
+
+  /* A menu link's underline: the paar's gold thread over its red stripe. It
+     draws in from the left on hover and stays under the current page's link
+     (aria-current="page"). The link must be position: relative. */
+  .paar-underline::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.5rem;
+    bottom: 0;
+    height: 6px;
+    background: linear-gradient(
+      to bottom,
+      var(--color-zari-400) 0 1px,
+      transparent 1px 3px,
+      var(--color-laal-600) 3px 6px
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease-out;
+  }
+  .paar-underline:hover::after,
+  .paar-underline[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* Kantha: the running stitch of Bengal's quilted kantha cloth, a red
+     stitch over a gold one set half a stitch along. A short rule under a
+     section heading; put it on an empty, aria-hidden element (Kantha). */
+  .kantha {
+    height: 5px;
+    background:
+      repeating-linear-gradient(90deg, var(--color-laal-600) 0 10px, transparent 10px 16px)
+        top / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 5px, var(--color-zari-400) 5px 13px, transparent 13px 16px)
+        bottom / 100% 1px no-repeat;
+  }
+
+  /* Khata: the ruled exercise book Bengali students write in, with pale blue
+     lines and a red double margin, for answer boxes. The rules are 28px
+     apart, so give the textarea leading-7 (it overrides text-sm's leading)
+     and no padding classes; the rules start below the 0.5rem top padding and
+     scroll with the text. */
+  .khata {
+    padding: 0.5rem 1rem 0.5rem 3.25rem;
+    background-color: #fff;
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 2.25rem,
+        var(--color-laal-300) 2.25rem calc(2.25rem + 1px),
+        transparent calc(2.25rem + 1px) calc(2.25rem + 3px),
+        var(--color-laal-300) calc(2.25rem + 3px) calc(2.25rem + 4px),
+        transparent calc(2.25rem + 4px)
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 calc(1.75rem - 1px),
+        var(--color-khata-rule) calc(1.75rem - 1px) 1.75rem
+      );
+    background-position: 0 0, 0 0.5rem;
+    background-attachment: local;
+  }
+
+  /* Anchal: the sari's end piece, where the border band gives way to a red
+     field scattered with gold buti. Closes the footer; empty, aria-hidden. */
+  .anchal {
+    background-color: var(--color-laal-700);
+    background-image:
+      linear-gradient(
+        to bottom,
+        var(--color-zari-400) 0 1px,
+        #fff 1px 3px,
+        var(--color-laal-600) 3px 5px,
+        #fff 5px 7px,
+        var(--color-laal-600) 7px 12px,
+        var(--color-zari-400) 12px 13px,
+        transparent 13px
+      ),
+      radial-gradient(circle, var(--color-zari-400) 1.5px, transparent 2px),
+      radial-gradient(circle, var(--color-zari-300) 1px, transparent 1.5px);
+    background-size: 100% 13px, 18px 18px, 18px 18px;
+    background-position: top, 0 13px, 9px 22px;
+    background-repeat: no-repeat, repeat, repeat;
+  }
+
+  /* Alpona: the rice-paste drawings made on the floor at festivals. A ring of
+     dots and a ring of petals turn slowly in opposite directions; the
+     AlponaLoader component puts them together. */
+  .alpona-ring,
+  .alpona-petals {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+  }
+  .alpona-ring {
+    background: repeating-conic-gradient(var(--color-laal-600) 0 5deg, transparent 5deg 15deg);
+    -webkit-mask: radial-gradient(closest-side, transparent 87%, #000 89%);
+    mask: radial-gradient(closest-side, transparent 87%, #000 89%);
+    animation: alpona-turn 14s linear infinite reverse;
+  }
+  .alpona-petals {
+    background: repeating-conic-gradient(var(--color-laal-600) 0 14deg, transparent 14deg 30deg);
+    -webkit-mask: radial-gradient(closest-side, transparent 34%, #000 36% 72%, transparent 74%);
+    mask: radial-gradient(closest-side, transparent 34%, #000 36% 72%, transparent 74%);
+    animation: alpona-turn 9s linear infinite;
+  }
+}
+
+@keyframes alpona-turn {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes scale-in {
@@ -128,10 +243,11 @@
 .animate-slide-in { animation: slide-in 0.22s ease-out both; }
 
 /* People who turn on "Reduce motion" in their OS get the end state at once:
-   no pulsing, pinging, sliding or hover lifts. Loading spinners keep turning,
-   since they are the only sign that something is still happening. */
+   no pulsing, pinging, sliding or hover lifts. Loading signs (spinners and
+   the alpona) keep turning, since they are the only sign that something is
+   still happening. */
 @media (prefers-reduced-motion: reduce) {
-  *:not(.animate-spin),
+  *:not(.animate-spin, .alpona-ring, .alpona-petals),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

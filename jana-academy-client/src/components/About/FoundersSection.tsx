@@ -1,10 +1,12 @@
 import Pradip from "../../assets/Pradip_Admin.png";
 import Prasenjit from "../../assets/prasenjit_admin.png";
+import Kantha from "../UI/Kantha";
 
 export default function FoundersSection() {
   return (
     <section>
-      <h2 className="text-3xl md:text-4xl text-stone-900 mb-8">Meet Our Founders</h2>
+      <h2 className="text-3xl md:text-4xl text-stone-900">Meet Our Founders</h2>
+      <Kantha className="mt-2 mb-8 w-20" />
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 rounded-md border border-stone-200 p-6">

@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { api } from "../../utils/api";
 import { Crown, Trophy } from "lucide-react";
 import PlaceMedal from "../UI/PlaceMedal";
+import Kantha from "../UI/Kantha";
+import ChampionSeal from "../UI/ChampionSeal";
+import AlponaLoader from "../UI/AlponaLoader";
 
 type JaqplItem = {
   _id: string;
@@ -31,8 +34,8 @@ export default function JAQPL() {
 
   if (loading) {
     return (
-      <section className="max-w-7xl mx-auto px-4 py-8 text-center text-stone-500 font-medium">
-        Loading JAQPL results...
+      <section className="max-w-7xl mx-auto px-4 py-8">
+        <AlponaLoader label="Loading JAQPL results…" className="py-4" />
       </section>
     );
   }
@@ -51,7 +54,8 @@ export default function JAQPL() {
           <Trophy aria-hidden="true" className="h-8 w-8 shrink-0 text-zari-500" />
           Jana Academy Quiz Premier League
         </h2>
-        <p className="mt-1 text-sm text-stone-600">
+        <Kantha className="mt-2 w-20" />
+        <p className="mt-2 text-sm text-stone-600">
           Celebrating our champions through the years
         </p>
       </div>
@@ -69,14 +73,18 @@ export default function JAQPL() {
             </h3>
 
             {/* Champion */}
-            <div className="bg-zari-50 px-5 py-3 border-y border-zari-200">
-              <p className="text-sm font-semibold text-zari-800">
-                Champion
-              </p>
-              <p className="mt-1 flex items-center gap-2 text-xl font-bold text-stone-900">
-                <Crown aria-hidden="true" className="h-5 w-5 shrink-0 text-zari-500" />
-                {item.champion}
-              </p>
+            <div className="flex items-center justify-between gap-3 bg-zari-50 px-5 py-3 border-y border-zari-200">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-zari-800">
+                  Champion
+                </p>
+                <p className="mt-1 flex items-center gap-2 text-xl font-bold text-stone-900">
+                  <Crown aria-hidden="true" className="h-5 w-5 shrink-0 text-zari-500" />
+                  {/* Long names wrap here instead of running under the seal. */}
+                  <span className="min-w-0 break-words">{item.champion}</span>
+                </p>
+              </div>
+              <ChampionSeal label="চ্যাম্পিয়ন" year={item.year} />
             </div>
 
             {/* Runner-up */}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage } from "../../utils/api";
 import UserPhoto from "../UI/UserPhoto";
+import AlponaLoader from "../UI/AlponaLoader";
 
 type FeedbackItem = {
   _id: string;
@@ -103,9 +104,7 @@ export default function FeedbackTab() {
         ))}
 
         {loadState === "loading" && (
-          <div className="col-span-full py-8 text-center text-stone-500 animate-pulse">
-            Loading feedback...
-          </div>
+          <AlponaLoader label="Loading feedback…" className="col-span-full py-8" />
         )}
 
         {loadState === "error" && (

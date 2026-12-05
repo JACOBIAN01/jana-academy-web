@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Kantha from "../UI/Kantha";
 import NewsCard, { type NewsArticle } from "./NewsCard";
 import NewsCardSkeleton from "./NewsCardSkeleton";
 import { api } from "../../utils/api";
@@ -70,6 +71,7 @@ export default function News() {
       <h2 id="news-heading" className="px-4 md:px-6 text-3xl text-stone-900">
         Latest news
       </h2>
+      <Kantha className="mx-4 md:mx-6 mt-2 w-20" />
       {status === "error" ? (
         <div className="py-6 px-4 text-center text-sm text-stone-500 font-medium">
           Couldn't load the latest news.{" "}

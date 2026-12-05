@@ -1,4 +1,5 @@
 import { Trophy, Palette, Mic2, Sparkles, BookOpen, GraduationCap, Heart, FlaskConical } from "lucide-react";
+import Kantha from "../UI/Kantha";
 
 export default function ActivitiesSection() {
   const activities = [
@@ -46,7 +47,8 @@ export default function ActivitiesSection() {
 
   return (
     <section>
-      <h2 className="text-3xl md:text-4xl text-stone-900 mb-8">What We Do</h2>
+      <h2 className="text-3xl md:text-4xl text-stone-900">What We Do</h2>
+      <Kantha className="mt-2 mb-8 w-20" />
 
       <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
         {activities.map((activity) => {
