@@ -109,15 +109,23 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
   // Where focus was before it moved into the messages.
   const returnFocusTo = useRef<HTMLElement | null>(null);
 
-  // Closed from the keyboard, focus moves to the next message's close button,
-  // or back to where it was, instead of dropping to the top of the page.
-  // A mouse click (detail > 0) leaves focus alone, so the page never jumps.
+  // Closing a message whose close button has focus would drop focus to the
+  // top of the page. From the keyboard (detail 0), focus moves to the next
+  // message's close button, or back to where it was. A tap or click that left
+  // focus on the button (screen-reader taps look like clicks) only sends it
+  // back, without scrolling, so the next message isn't held open by focus.
+  // Where a click doesn't focus the button (Safari), focus is left alone.
   const handleClose = (id: string, e: React.MouseEvent<HTMLButtonElement>) => {
-    if (e.detail === 0) {
-      const buttons = [...(containerRef.current?.querySelectorAll("button") ?? [])];
-      const i = buttons.indexOf(e.currentTarget);
+    const fromKeyboard = e.detail === 0;
+    if (fromKeyboard || e.currentTarget === document.activeElement) {
+      let next: HTMLButtonElement | undefined;
+      if (fromKeyboard) {
+        const buttons = [...(containerRef.current?.querySelectorAll("button") ?? [])];
+        const i = buttons.indexOf(e.currentTarget);
+        next = buttons[i + 1] ?? buttons[i - 1];
+      }
       const back = returnFocusTo.current?.isConnected ? returnFocusTo.current : null;
-      (buttons[i + 1] ?? buttons[i - 1] ?? back)?.focus();
+      (next ?? back)?.focus({ preventScroll: !fromKeyboard });
     }
     onDismiss(id);
   };
