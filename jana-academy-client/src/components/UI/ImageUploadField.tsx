@@ -1,6 +1,6 @@
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Image as ImageIcon, X, FileImage, Link2 } from "lucide-react";
-import { checkImageFile, MAX_SOURCE_IMAGE_MB } from "../../utils/imageCompressor";
+import { checkImageFile, MAX_SOURCE_IMAGE_MB, NOT_AN_IMAGE_LINK } from "../../utils/imageCompressor";
 
 export type ImageChoice = { file: File | null; link: string };
 
@@ -40,6 +40,9 @@ export default function ImageUploadField({
   const trimmedLink = link.trim();
   const previewSrc = fileUrl || trimmedLink || currentSrc || "";
   const hasNewImage = Boolean(file || trimmedLink);
+  // The preview that failed to load, so the field can say why.
+  const [failedSrc, setFailedSrc] = useState("");
+  const previewFailed = previewSrc !== "" && failedSrc === previewSrc;
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
@@ -73,7 +76,7 @@ export default function ImageUploadField({
               {file ? file.name : "Select or drag files here"}
             </p>
             <p className="text-xs">
-              JPG, PNG or WebP up to {MAX_SOURCE_IMAGE_MB}MB (compressed automatically)
+              JPG, PNG, WebP or GIF up to {MAX_SOURCE_IMAGE_MB} MB (made smaller automatically)
             </p>
           </div>
         </div>
@@ -97,7 +100,13 @@ export default function ImageUploadField({
         <div className="space-y-2">
           <p className="block text-sm font-semibold text-stone-700">Preview</p>
           <div className="relative rounded-md border border-stone-200 overflow-hidden aspect-video bg-stone-950 flex items-center justify-center">
-            <img src={previewSrc} alt="Selected image preview" className="w-full h-full object-contain" />
+            <img
+              src={previewSrc}
+              alt="Selected image preview"
+              className="w-full h-full object-contain"
+              onLoad={() => setFailedSrc("")}
+              onError={() => setFailedSrc(previewSrc)}
+            />
             {hasNewImage && (
               <button
                 type="button"
@@ -124,6 +133,15 @@ export default function ImageUploadField({
               )}
             </span>
           </div>
+          {previewFailed && (
+            <p className="text-sm text-laal-700">
+              {file
+                ? "This browser can't open this picture. Try saving it as JPG or PNG."
+                : trimmedLink
+                  ? NOT_AN_IMAGE_LINK
+                  : "The current image couldn't be loaded."}
+            </p>
+          )}
         </div>
       )}
     </>

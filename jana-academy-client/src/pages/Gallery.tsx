@@ -8,7 +8,7 @@ import { useDialog } from "../components/UI/useDialog";
 import { useAuth } from "../Auth/AuthProvider";
 import { useUI } from "../context/UIContext";
 import { api, errorMessage, serverUrl } from "../utils/api";
-import { imageFileToDataUrl } from "../utils/imageCompressor";
+import { imageChoiceToUpload } from "../utils/imageCompressor";
 import UserPhoto from "../components/UI/UserPhoto";
 
 type GalleryItem = {
@@ -114,7 +114,12 @@ export default function Gallery() {
     setIsModalOpen(false);
     setEditingItem(null);
   };
-  const { ref: editorRef, dialogProps } = useDialog(isModalOpen, closeModal);
+  // Held open while saving: closed early, a slow upload would still finish,
+  // close a form opened since and could be saved twice.
+  const requestClose = () => {
+    if (!isUploading) closeModal();
+  };
+  const { ref: editorRef, dialogProps } = useDialog(isModalOpen, requestClose);
 
   const handleDeleteClick = async (id: string) => {
     const isConfirmed = await confirm({
@@ -149,7 +154,7 @@ export default function Gallery() {
     setIsUploading(true);
     try {
       // Left out on an edit, the server keeps the current image.
-      const imageUrl = image.file ? await imageFileToDataUrl(image.file) : link || undefined;
+      const imageUrl = await imageChoiceToUpload(image);
 
       if (editingItem) {
         const { item } = await api<{ item: GalleryItem }>(`/gallery/${editingItem._id}`, {
@@ -343,9 +348,11 @@ export default function Gallery() {
                   {editingItem ? "Edit Gallery Item" : "Upload Gallery Item"}
                 </h2>
                 <button
-                  onClick={closeModal}
+                  type="button"
+                  onClick={requestClose}
+                  disabled={isUploading}
                   aria-label="Close"
-                  className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-sm hover:bg-stone-100 transition cursor-pointer"
+                  className="grid h-10 w-10 place-items-center text-stone-500 hover:text-stone-800 rounded-sm hover:bg-stone-100 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -387,8 +394,9 @@ export default function Gallery() {
                 <div className="flex gap-3 pt-4">
                   <button
                     type="button"
-                    onClick={closeModal}
-                    className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold py-3 rounded-sm transition cursor-pointer"
+                    onClick={requestClose}
+                    disabled={isUploading}
+                    className="w-1/2 border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold py-3 rounded-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancel
                   </button>
