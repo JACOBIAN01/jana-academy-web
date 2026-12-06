@@ -7,22 +7,37 @@ import { api, errorMessage } from "../../utils/api";
 import Paar from "../UI/Paar";
 import Kantha from "../UI/Kantha";
 import GoogleSignIn from "../Auth/GoogleSignIn";
+import Countdown from "../QuizArena/Countdown";
+import OptionList from "../QuizArena/OptionList";
+import { useSecondsLeft } from "../QuizArena/useSecondsLeft";
+import { noteServerTime } from "../QuizArena/serverClock";
+import { optionLetter } from "../QuizArena/quizOrder";
 
 type QuestionItem = {
   _id: string;
   questionText: string;
+  type: "text" | "choice";
   status: "open" | "closed" | "revealed";
+  /** A choice question's options. */
+  options: string[];
+  timeLimit: number | null;
+  closesAt: string | null;
   /** Only once revealed. */
   answer?: string;
   explanation?: string;
+  correctOption?: number | null;
+  choiceCounts?: number[] | null;
 } | null;
 
 type AnswerItem = {
   _id: string;
   answerText: string;
+  choice?: number | null;
   isCorrect: boolean | null;
   pointsAwarded: number;
 } | null;
+
+type ActiveQuestion = { question: QuestionItem; userAnswer: AnswerItem; serverTime?: number };
 
 export default function TestYourKnowledge() {
   const { role, user, loading } = useAuth();
@@ -30,12 +45,17 @@ export default function TestYourKnowledge() {
   const [question, setQuestion] = useState<QuestionItem>(null);
   const [userAnswer, setUserAnswer] = useState<AnswerItem>(null);
   const [answerText, setAnswerText] = useState("");
+  const [picked, setPicked] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const secondsLeft = useSecondsLeft(question?.status === "open" ? question.closesAt : null);
+  const timeUp = secondsLeft === 0;
+  const choice = question?.type === "choice";
 
   const canReleaseQuestions = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
 
   const fetchActiveQuestion = async () => {
-    const data = await api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active");
+    const data = await api<ActiveQuestion>("/question/active");
+    noteServerTime(data.serverTime);
     setQuestion(data.question);
     setUserAnswer(data.userAnswer);
   };
@@ -48,8 +68,9 @@ export default function TestYourKnowledge() {
     let ignore = false;
     const load = () => {
       const request = ++latest;
-      api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active")
+      api<ActiveQuestion>("/question/active")
         .then((data) => {
+          noteServerTime(data.serverTime);
           if (ignore || request !== latest) return;
           setQuestion(data.question);
           setUserAnswer(data.userAnswer);
@@ -71,15 +92,16 @@ export default function TestYourKnowledge() {
 
   const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!answerText.trim()) return;
+    if (timeUp || (choice ? picked === null : !answerText.trim())) return;
 
     setIsSubmitting(true);
     try {
       await api("/question/answers", {
         method: "POST",
-        body: { questionId: question?._id, answerText: answerText.trim() },
+        body: { questionId: question?._id, ...(choice ? { choice: picked } : { answerText: answerText.trim() }) },
       });
       setAnswerText("");
+      setPicked(null);
       addToast("Answer sent.", "success");
       await fetchActiveQuestion().catch((err) =>
         console.error("Failed to refresh live question:", err)
@@ -125,7 +147,21 @@ export default function TestYourKnowledge() {
                 </p>
               </div>
 
-              {question.status === "revealed" && (
+              {secondsLeft !== null && <Countdown secondsLeft={secondsLeft} timeLimit={question.timeLimit} />}
+
+              {choice && question.status === "revealed" ? (
+                <div className="space-y-2">
+                  <OptionList
+                    options={question.options}
+                    correctOption={question.correctOption}
+                    counts={question.choiceCounts}
+                    picked={userAnswer?.choice}
+                  />
+                  {question.explanation && (
+                    <p className="whitespace-pre-line text-sm text-stone-700">{question.explanation}</p>
+                  )}
+                </div>
+              ) : question.status === "revealed" && (
                 <div className="rounded-sm border-2 border-zari-500 bg-zari-50 px-5 py-4">
                   <p className="text-sm font-semibold text-zari-800">Answer</p>
                   <p className="mt-1 whitespace-pre-line font-display text-xl text-stone-900">{question.answer}</p>
@@ -141,6 +177,9 @@ export default function TestYourKnowledge() {
                   <div className="border border-stone-200 rounded-sm p-4 bg-stone-50 text-sm">
                     <p className="text-stone-500 font-medium">Your answer:</p>
                     <p className="text-stone-800 font-semibold mt-1">
+                      {typeof userAnswer.choice === "number" && (
+                        <span className="font-display">{optionLetter(userAnswer.choice)}. </span>
+                      )}
                       {userAnswer.answerText}
                     </p>
                   </div>
@@ -181,31 +220,62 @@ export default function TestYourKnowledge() {
                     Mark answers in Quiz Arena
                   </Link>
                 </div>
-              ) : question.status !== "open" ? (
+              ) : question.status !== "open" || timeUp ? (
                 <p className="text-sm font-semibold text-stone-600">
-                  {question.status === "closed"
+                  {question.status !== "revealed"
                     ? "Answers are closed for this question. The answer will be revealed soon."
                     : "You didn't answer this one. Watch for the next question!"}
                 </p>
               ) : (
                 /* Submission Form */
                 <form onSubmit={handleSubmitAnswer} className="space-y-4">
-                  <textarea
-                    aria-label="Your answer"
-                    required
-                    rows={3}
-                    value={answerText}
-                    maxLength={2000}
-                    onChange={(e) => setAnswerText(e.target.value)}
-                    aria-describedby="tyk-answer-hint"
-                    className="khata w-full rounded-sm border border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm leading-7 text-stone-800"
-                  />
+                  {choice ? (
+                    <fieldset className="space-y-2" aria-describedby="tyk-answer-hint">
+                      <legend className="mb-2 text-sm font-bold text-stone-800">Pick your answer</legend>
+                      {question.options.map((option, index) => (
+                        <label
+                          key={index}
+                          className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2.5 transition has-focus-visible:ring-2 has-focus-visible:ring-laal-500 ${
+                            picked === index ? "border-laal-600 bg-laal-50" : "border-stone-200 bg-white hover:border-laal-300"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="tyk-choice"
+                            checked={picked === index}
+                            onChange={() => setPicked(index)}
+                            className="sr-only"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-base ${
+                              picked === index ? "bg-laal-600 text-white" : "bg-stone-100 text-stone-700"
+                            }`}
+                          >
+                            {optionLetter(index)}
+                          </span>
+                          <span className="min-w-0 flex-1 text-base text-stone-900 wrap-break-word">{option}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : (
+                    <textarea
+                      aria-label="Your answer"
+                      required
+                      rows={3}
+                      value={answerText}
+                      maxLength={2000}
+                      onChange={(e) => setAnswerText(e.target.value)}
+                      aria-describedby="tyk-answer-hint"
+                      className="khata w-full rounded-sm border border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm leading-7 text-stone-800"
+                    />
+                  )}
                   <p id="tyk-answer-hint" className="text-sm text-stone-600">
                     You can send one answer. It can't be changed after you send it.
                   </p>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || (choice && picked === null)}
                     className="inline-flex items-center gap-2 bg-laal-600 hover:bg-laal-700 text-white font-semibold px-6 py-3 rounded-sm transition disabled:bg-laal-300 cursor-pointer"
                   >
                     <Send aria-hidden="true" className="w-4 h-4" />

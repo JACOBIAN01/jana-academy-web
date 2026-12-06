@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 // See Utils/quizRules.js for how a question moves through these.
 const QUESTION_STATUSES = ["draft", "open", "closed", "revealed"];
+const QUESTION_TYPES = ["text", "choice"];
 
 const questionSchema = new mongoose.Schema(
   {
@@ -21,9 +22,48 @@ const questionSchema = new mongoose.Schema(
       type: String,
       enum: QUESTION_STATUSES,
     },
+    // "text": players type an answer. "choice": they pick one of `options`.
+    // No default, like status: questions saved before types existed are
+    // typed-answer ones (see quizRules.questionType).
+    type: {
+      type: String,
+      enum: QUESTION_TYPES,
+    },
     // The answer shown to players at the reveal, and to graders all along.
+    // For a choice question it is the correct option's text.
     answer: {
       type: String,
+    },
+    // Other typed answers that count as right. Graders see answers matching
+    // these or the answer suggested as correct; players never see them.
+    acceptedAnswers: {
+      type: [String],
+      default: undefined,
+    },
+    // A choice question's options, in the order players see them.
+    options: {
+      type: [String],
+      default: undefined,
+    },
+    // Index into options of the right one. Hidden from players until the reveal.
+    correctOption: {
+      type: Number,
+      min: 0,
+    },
+    // How many players picked each option, counted at the reveal.
+    choiceCounts: {
+      type: [Number],
+      default: undefined,
+    },
+    // Seconds players get once the question opens; none means no time limit.
+    timeLimit: {
+      type: Number,
+      min: 5,
+      max: 600,
+    },
+    // When answers stop counting, set when a timed question opens.
+    closesAt: {
+      type: Date,
     },
     // Shown with the answer at the reveal.
     explanation: {

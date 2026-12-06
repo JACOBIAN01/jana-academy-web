@@ -1,6 +1,7 @@
 import QuestionSlate from "./QuestionSlate";
 import AnswerResult from "./AnswerResult";
-import { sortQuestions } from "./quizOrder";
+import OptionList from "./OptionList";
+import { optionLetter, sortQuestions } from "./quizOrder";
 import type { MyAnswer, QuestionItem, SessionItem } from "./types";
 
 type Props = {
@@ -52,7 +53,19 @@ export default function MyAnswers({ session, questions, myAnswers }: Props) {
                 points={question.points}
                 questionText={question.questionText}
               />
-              {question.status === "revealed" && (
+              {question.type === "choice" && question.status === "revealed" ? (
+                <div className="space-y-2">
+                  <OptionList
+                    options={question.options}
+                    correctOption={question.correctOption}
+                    counts={question.choiceCounts}
+                    picked={mine?.choice}
+                  />
+                  {question.explanation && (
+                    <p className="whitespace-pre-line text-sm text-stone-700">{question.explanation}</p>
+                  )}
+                </div>
+              ) : question.status === "revealed" && (
                 <div className="rounded-sm border-2 border-zari-500 bg-zari-50 px-4 py-3">
                   <p className="text-sm font-semibold text-zari-800">Answer</p>
                   <p className="mt-0.5 whitespace-pre-line font-display text-lg text-stone-900">{question.answer}</p>
@@ -61,10 +74,13 @@ export default function MyAnswers({ session, questions, myAnswers }: Props) {
                   )}
                 </div>
               )}
-              {mine && (
+              {mine && !(question.type === "choice" && question.status === "revealed") && (
                 <div>
                   <p className="text-sm font-semibold text-stone-600">Your answer</p>
-                  <p className="mt-0.5 whitespace-pre-line font-semibold text-stone-900">{mine.answerText}</p>
+                  <p className="mt-0.5 whitespace-pre-line font-semibold text-stone-900">
+                    {typeof mine.choice === "number" && <span className="font-display">{optionLetter(mine.choice)}. </span>}
+                    {mine.answerText}
+                  </p>
                 </div>
               )}
               {marksShown ? (

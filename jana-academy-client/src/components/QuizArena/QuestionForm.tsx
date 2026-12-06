@@ -1,7 +1,17 @@
 import { useId, useState } from "react";
-import { DEFAULT_POINTS, MAX_POINTS_PER_ANSWER, parsePoints } from "./quizOrder";
+import { Plus, X } from "lucide-react";
+import {
+  DEFAULT_POINTS,
+  MAX_OPTIONS,
+  MAX_POINTS_PER_ANSWER,
+  MIN_OPTIONS,
+  optionLetter,
+  parsePoints,
+  TIME_LIMITS,
+  timeLimitLabel,
+} from "./quizOrder";
 import type { QuestionFields } from "./useQuizArena";
-import type { QuestionItem } from "./types";
+import type { QuestionItem, QuestionType } from "./types";
 
 type Props = {
   /** The question being edited; a new question when left out. */
@@ -15,41 +25,101 @@ type Props = {
 
 const fieldClass =
   "w-full rounded-sm border border-field px-3 py-2 text-base text-stone-800 focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden sm:text-sm";
+const lockedClass = "bg-stone-50 text-stone-600";
+
+const TYPES: { id: QuestionType; label: string }[] = [
+  { id: "text", label: "Type an answer" },
+  { id: "choice", label: "Pick an option" },
+];
+
+const BLANK_OPTIONS = ["", "", "", ""];
+
+/** Matches the server closely enough to catch the same option typed twice. */
+const sameText = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+
+/** What's wrong with these options, or null. */
+function optionsProblem(options: string[], correct: number | null) {
+  const filled = options.filter((o) => o.trim());
+  if (filled.length < MIN_OPTIONS) return `Write at least ${MIN_OPTIONS} options.`;
+  if (filled.some((o, i) => filled.findIndex((other) => sameText(o, other)) !== i)) {
+    return "Each option must be different.";
+  }
+  if (correct === null || !options[correct]?.trim()) return "Choose the correct option.";
+  return null;
+}
 
 /** Writes a question with its answer, for the quiz master. */
 export default function QuestionForm({ question, canOpenNow = false, onSave, onCancel }: Props) {
   const id = useId();
   const editing = !!question;
-  // Players have seen asked questions, so only a draft's wording can change.
-  const lockText = editing && question.status !== "draft";
+  // What players have seen stays as they saw it: wording, type, options, time.
+  const asked = editing && question.status !== "draft";
+  const [type, setType] = useState<QuestionType>(question?.type ?? "text");
   const [questionText, setQuestionText] = useState(question?.questionText ?? "");
-  const [answer, setAnswer] = useState(question?.answer ?? "");
+  const [answer, setAnswer] = useState(question?.type === "choice" ? "" : (question?.answer ?? ""));
+  const [acceptedText, setAcceptedText] = useState((question?.acceptedAnswers ?? []).join("\n"));
+  const [options, setOptions] = useState<string[]>(
+    question?.type === "choice" && question.options.length > 0 ? question.options : BLANK_OPTIONS
+  );
+  const [correct, setCorrect] = useState<number | null>(question?.correctOption ?? null);
   const [explanation, setExplanation] = useState(question?.explanation ?? "");
   const [pointsText, setPointsText] = useState(String(question?.points ?? DEFAULT_POINTS));
+  const [timeLimit, setTimeLimit] = useState<number | null>(question?.timeLimit ?? null);
+  const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
+
   const points = parsePoints(pointsText);
+  const choiceProblem = type === "choice" ? optionsProblem(options, correct) : null;
+  const limits = timeLimit !== null && !TIME_LIMITS.includes(timeLimit) ? [...TIME_LIMITS, timeLimit] : TIME_LIMITS;
+
+  const reset = () => {
+    setQuestionText("");
+    setAnswer("");
+    setAcceptedText("");
+    setOptions(BLANK_OPTIONS);
+    setCorrect(null);
+    setExplanation("");
+    setTried(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (saving || points === null || !questionText.trim()) return;
+    setTried(true);
+    if (saving || points === null || !questionText.trim() || choiceProblem) return;
     const submitter = (e.nativeEvent as SubmitEvent).submitter;
     const openNow = submitter?.getAttribute("value") === "open";
-    const fields: QuestionFields = { answer: answer.trim(), explanation: explanation.trim(), points };
-    if (!lockText) fields.questionText = questionText.trim();
+
+    const fields: QuestionFields = { explanation: explanation.trim(), points };
+    if (!asked) Object.assign(fields, { questionText: questionText.trim(), type, timeLimit });
+    if (type === "choice") {
+      // Blank rows are dropped, so find the correct option's place among the rest.
+      const kept = options.map((o, i) => ({ text: o.trim(), i })).filter((o) => o.text);
+      if (!asked) fields.options = kept.map((o) => o.text);
+      fields.correctOption = kept.findIndex((o) => o.i === correct);
+    } else {
+      fields.answer = answer.trim();
+      fields.acceptedAnswers = acceptedText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+    }
+
     setSaving(true);
     try {
-      if ((await onSave(fields, openNow)) && !editing) {
-        setQuestionText("");
-        setAnswer("");
-        setExplanation("");
-      }
+      if ((await onSave(fields, openNow)) && !editing) reset();
     } finally {
       setSaving(false);
     }
   };
 
+  const setOption = (index: number, text: string) => setOptions((all) => all.map((o, i) => (i === index ? text : o)));
+  const removeOption = (index: number) => {
+    setOptions((all) => all.filter((_, i) => i !== index));
+    setCorrect((c) => (c === null || c === index ? null : c > index ? c - 1 : c));
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div className="space-y-1">
         <label htmlFor={`${id}-text`} className="block text-sm font-bold text-stone-800">
           Question
@@ -60,35 +130,159 @@ export default function QuestionForm({ question, canOpenNow = false, onSave, onC
           rows={4}
           maxLength={2000}
           value={questionText}
-          readOnly={lockText}
+          readOnly={asked}
           onChange={(e) => setQuestionText(e.target.value)}
-          aria-describedby={lockText ? `${id}-text-hint` : undefined}
-          className={`${fieldClass} ${lockText ? "bg-stone-50 text-stone-600" : ""}`}
+          aria-invalid={tried && !questionText.trim()}
+          aria-describedby={asked ? `${id}-text-hint` : tried && !questionText.trim() ? `${id}-text-error` : undefined}
+          className={`${fieldClass} ${asked ? lockedClass : ""}`}
         />
-        {lockText && (
+        {asked ? (
           <p id={`${id}-text-hint`} className="text-sm text-stone-600">
-            Players have seen this question, so its wording can't change.
+            Players have seen this question, so its wording, options and time limit can't change.
           </p>
+        ) : (
+          tried &&
+          !questionText.trim() && (
+            <p id={`${id}-text-error`} className="text-sm font-semibold text-laal-700">
+              Write the question.
+            </p>
+          )
         )}
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor={`${id}-answer`} className="block text-sm font-bold text-stone-800">
-          Answer
-        </label>
-        <input
-          id={`${id}-answer`}
-          type="text"
-          maxLength={500}
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-          aria-describedby={`${id}-answer-hint`}
-          className={`${fieldClass} min-h-11`}
-        />
-        <p id={`${id}-answer-hint`} className="text-sm text-stone-600">
-          Graders see it while marking. Players see it when you reveal it.
-        </p>
-      </div>
+      {!asked && (
+        <fieldset className="space-y-1.5">
+          <legend className="text-sm font-bold text-stone-800">Players answer by</legend>
+          <div className="flex flex-wrap gap-2">
+            {TYPES.map((t) => (
+              <label
+                key={t.id}
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border px-4 text-sm font-semibold transition has-focus-visible:ring-2 has-focus-visible:ring-laal-500 ${
+                  type === t.id
+                    ? "border-laal-600 bg-laal-50 text-laal-800"
+                    : "border-stone-200 bg-white text-stone-700 hover:border-laal-300"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name={`${id}-type`}
+                  value={t.id}
+                  checked={type === t.id}
+                  onChange={() => setType(t.id)}
+                  className="h-4 w-4 accent-laal-600"
+                />
+                {t.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {type === "choice" ? (
+        <fieldset className="space-y-2" aria-describedby={`${id}-options-hint`}>
+          <legend className="text-sm font-bold text-stone-800">Options</legend>
+          <p id={`${id}-options-hint`} className="text-sm text-stone-600">
+            {asked
+              ? "Changing the correct option re-marks every pick at once."
+              : "Tick the correct one. Picks are marked the moment they're sent; players see their mark at the reveal."}
+          </p>
+          <ul className="space-y-2">
+            {options.map((option, index) => {
+              const letter = optionLetter(index);
+              return (
+                <li key={index} className="flex items-center gap-2">
+                  <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-laal-500">
+                    <input
+                      type="radio"
+                      name={`${id}-correct`}
+                      checked={correct === index}
+                      onChange={() => setCorrect(index)}
+                      aria-label={`Option ${letter} is correct`}
+                      className="h-4 w-4 accent-emerald-700"
+                    />
+                    <span aria-hidden="true" className="w-4 font-display text-lg text-stone-700">
+                      {letter}
+                    </span>
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={200}
+                    value={option}
+                    readOnly={asked}
+                    onChange={(e) => setOption(index, e.target.value)}
+                    aria-label={`Option ${letter}`}
+                    className={`${fieldClass} min-h-11 ${asked ? lockedClass : ""} ${
+                      correct === index ? "border-emerald-600" : ""
+                    }`}
+                  />
+                  {!asked && options.length > MIN_OPTIONS && (
+                    <button
+                      type="button"
+                      onClick={() => removeOption(index)}
+                      aria-label={`Remove option ${letter}`}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm text-stone-500 hover:text-laal-700 cursor-pointer"
+                    >
+                      <X aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {!asked && options.length < MAX_OPTIONS && (
+            <button
+              type="button"
+              onClick={() => setOptions((all) => [...all, ""])}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-sm font-semibold text-laal-700 hover:text-laal-800 cursor-pointer"
+            >
+              <Plus aria-hidden="true" className="h-4 w-4" />
+              Add an option
+            </button>
+          )}
+          {tried && choiceProblem && (
+            <p role="alert" className="text-sm font-semibold text-laal-700">
+              {choiceProblem}
+            </p>
+          )}
+        </fieldset>
+      ) : (
+        <>
+          <div className="space-y-1">
+            <label htmlFor={`${id}-answer`} className="block text-sm font-bold text-stone-800">
+              Answer
+            </label>
+            <input
+              id={`${id}-answer`}
+              type="text"
+              maxLength={500}
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              aria-describedby={`${id}-answer-hint`}
+              className={`${fieldClass} min-h-11`}
+            />
+            <p id={`${id}-answer-hint`} className="text-sm text-stone-600">
+              Graders see it while marking. Players see it when you reveal it.
+            </p>
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`${id}-accepted`} className="block text-sm font-bold text-stone-800">
+              Other answers to accept <span className="font-normal text-stone-600">(optional, one per line)</span>
+            </label>
+            <textarea
+              id={`${id}-accepted`}
+              rows={2}
+              value={acceptedText}
+              onChange={(e) => setAcceptedText(e.target.value)}
+              aria-describedby={`${id}-accepted-hint`}
+              className={fieldClass}
+            />
+            <p id={`${id}-accepted-hint`} className="text-sm text-stone-600">
+              Answers matching the answer or one of these, ignoring case, spaces and punctuation, are suggested as
+              correct while you mark. Players never see this list.
+            </p>
+          </div>
+        </>
+      )}
 
       <div className="space-y-1">
         <label htmlFor={`${id}-explanation`} className="block text-sm font-bold text-stone-800">
@@ -104,28 +298,54 @@ export default function QuestionForm({ question, canOpenNow = false, onSave, onC
         />
       </div>
 
-      <div className="space-y-1">
-        <label htmlFor={`${id}-points`} className="block text-sm font-bold text-stone-800">
-          Points for a correct answer
-        </label>
-        <input
-          id={`${id}-points`}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={MAX_POINTS_PER_ANSWER}
-          step={1}
-          value={pointsText}
-          onChange={(e) => setPointsText(e.target.value)}
-          aria-invalid={points === null}
-          aria-describedby={points === null ? `${id}-points-error` : undefined}
-          className={`${fieldClass} min-h-11 w-24`}
-        />
-        {points === null && (
-          <p id={`${id}-points-error`} className="text-sm font-semibold text-laal-700">
-            Enter whole points from 0 to {MAX_POINTS_PER_ANSWER}.
+      <div className="flex flex-wrap gap-x-6 gap-y-4">
+        <div className="space-y-1">
+          <label htmlFor={`${id}-points`} className="block text-sm font-bold text-stone-800">
+            Points for a correct answer
+          </label>
+          <input
+            id={`${id}-points`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={MAX_POINTS_PER_ANSWER}
+            step={1}
+            value={pointsText}
+            onChange={(e) => setPointsText(e.target.value)}
+            aria-invalid={points === null}
+            aria-describedby={points === null ? `${id}-points-error` : undefined}
+            className={`${fieldClass} min-h-11 w-24`}
+          />
+          {points === null && (
+            <p id={`${id}-points-error`} className="text-sm font-semibold text-laal-700">
+              Enter whole points from 0 to {MAX_POINTS_PER_ANSWER}.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <label htmlFor={`${id}-time`} className="block text-sm font-bold text-stone-800">
+            Time to answer
+          </label>
+          <select
+            id={`${id}-time`}
+            value={timeLimit ?? ""}
+            disabled={asked}
+            onChange={(e) => setTimeLimit(e.target.value === "" ? null : Number(e.target.value))}
+            aria-describedby={`${id}-time-hint`}
+            className={`${fieldClass} min-h-11 w-auto pr-8 ${asked ? lockedClass : ""}`}
+          >
+            <option value="">No limit</option>
+            {limits.map((seconds) => (
+              <option key={seconds} value={seconds}>
+                {timeLimitLabel(seconds)}
+              </option>
+            ))}
+          </select>
+          <p id={`${id}-time-hint`} className="max-w-xs text-sm text-stone-600">
+            {timeLimit === null ? "You close answers yourself." : "Answers close by themselves when time is up."}
           </p>
-        )}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">

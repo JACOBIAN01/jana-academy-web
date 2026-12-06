@@ -16,6 +16,11 @@ const answerSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // For a choice question: the option picked (answerText holds its text).
+    choice: {
+      type: Number,
+      min: 0,
+    },
     isCorrect: {
       type: Boolean,
       default: null, // null = pending, true = correct, false = incorrect

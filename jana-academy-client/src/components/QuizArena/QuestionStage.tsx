@@ -2,7 +2,10 @@ import { useState } from "react";
 import { Eye, Lock, Pencil, Play } from "lucide-react";
 import QuestionSlate from "./QuestionSlate";
 import QuestionForm from "./QuestionForm";
-import { STATUS_LABELS } from "./quizOrder";
+import OptionList from "./OptionList";
+import Countdown from "./Countdown";
+import { useSecondsLeft } from "./useSecondsLeft";
+import { STATUS_LABELS, timeLimitLabel } from "./quizOrder";
 import type { QuestionFields } from "./useQuizArena";
 import type { QuestionItem, SessionItem, SubmissionItem } from "./types";
 
@@ -43,6 +46,8 @@ export default function QuestionStage({
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const secondsLeft = useSecondsLeft(question.status === "open" ? question.closesAt : null);
+  const choice = question.type === "choice";
 
   const run = async (action: () => Promise<boolean>) => {
     if (busy) return;
@@ -55,7 +60,9 @@ export default function QuestionStage({
   };
 
   const running = session.isActive && session.status === "Started";
-  const toMark = answers.filter((a) => a.isCorrect === null).length;
+  const toMark = choice ? 0 : answers.filter((a) => a.isCorrect === null).length;
+  // Staff see the picks as they come in.
+  const pickCounts = choice ? question.options.map((_, i) => answers.filter((a) => a.choice === i).length) : null;
   const otherOpen = openQuestion && openQuestion.question._id !== question._id ? openQuestion : null;
 
   // Why the next question can't be opened yet, if it can't.
@@ -106,7 +113,12 @@ export default function QuestionStage({
           Close answers
         </button>
       );
-      note = `${answers.length} ${answers.length === 1 ? "answer" : "answers"} so far.`;
+      note = (
+        <>
+          {answers.length} {answers.length === 1 ? "answer" : "answers"} so far.
+          {question.closesAt && " Answers close by themselves when time is up, or close them sooner."}
+        </>
+      );
       break;
     case "closed":
       controls = (
@@ -124,7 +136,9 @@ export default function QuestionStage({
         </>
       );
       note = !question.answer
-        ? "Write the answer before revealing it: choose Edit."
+        ? choice
+          ? "Choose the correct option before revealing it: choose Edit."
+          : "Write the answer before revealing it: choose Edit."
         : toMark > 0
           ? `${toMark} ${toMark === 1 ? "answer is" : "answers are"} still to mark. Players whose answer isn't marked will see "not marked yet" until you mark it.`
           : null;
@@ -147,8 +161,15 @@ export default function QuestionStage({
         total={total}
         points={question.points}
         questionText={question.questionText}
-        aside={<span className="text-sm font-semibold text-zari-100">{STATUS_LABELS[question.status]}</span>}
+        aside={
+          <span className="text-sm font-semibold text-zari-100">
+            {STATUS_LABELS[question.status]}
+            {question.status === "draft" && question.timeLimit !== null && `, ${timeLimitLabel(question.timeLimit)} to answer`}
+          </span>
+        }
       />
+
+      {secondsLeft !== null && <Countdown secondsLeft={secondsLeft} timeLimit={question.timeLimit} />}
 
       {editing ? (
         <QuestionForm
@@ -164,12 +185,26 @@ export default function QuestionStage({
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-sm border border-zari-300 bg-zari-50 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-zari-800">
-              Answer{question.status !== "revealed" && " (players can't see it yet)"}
+              {choice ? "Options" : "Answer"}
+              {question.status !== "revealed" && " (players can't see the answer yet)"}
             </p>
-            {question.answer ? (
+            {choice ? (
+              <div className="mt-2">
+                <OptionList
+                  options={question.options}
+                  correctOption={question.correctOption}
+                  counts={question.status === "draft" ? null : (question.choiceCounts ?? pickCounts)}
+                />
+              </div>
+            ) : question.answer ? (
               <p className="mt-0.5 whitespace-pre-line font-display text-lg text-stone-900">{question.answer}</p>
             ) : (
               <p className="mt-0.5 text-sm font-semibold text-amber-800">No answer written yet.</p>
+            )}
+            {!choice && (question.acceptedAnswers?.length ?? 0) > 0 && (
+              <p className="mt-1 text-sm text-stone-700">
+                Also accepted: {question.acceptedAnswers?.join(", ")}
+              </p>
             )}
             {question.explanation && (
               <p className="mt-2 whitespace-pre-line text-sm text-stone-700">{question.explanation}</p>

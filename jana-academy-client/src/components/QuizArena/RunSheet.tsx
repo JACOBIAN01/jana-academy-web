@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import StatusChip from "./StatusChip";
+import { timeLimitLabel } from "./quizOrder";
 import type { QuestionItem, SubmissionItem } from "./types";
 
 type Props = {
@@ -67,6 +68,13 @@ export default function RunSheet({
                   <span>
                     {forQuestion.length} {forQuestion.length === 1 ? "answer" : "answers"}
                     {toMark > 0 && <span className="font-semibold text-amber-800">, {toMark} to mark</span>}
+                  </span>
+                )}
+                {isDraft && (question.type === "choice" || question.timeLimit !== null) && (
+                  <span>
+                    {[question.type === "choice" && "Options", question.timeLimit !== null && timeLimitLabel(question.timeLimit)]
+                      .filter(Boolean)
+                      .join(", ")}
                   </span>
                 )}
                 {isDraft && !question.answer && <span className="font-semibold text-amber-800">No answer yet</span>}

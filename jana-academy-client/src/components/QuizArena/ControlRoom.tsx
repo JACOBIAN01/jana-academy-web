@@ -23,6 +23,7 @@ type Props = {
     | "closeQuestion"
     | "revealQuestion"
     | "gradeAnswer"
+    | "gradeAnswers"
   >;
 };
 
@@ -159,6 +160,7 @@ export default function ControlRoom({ details, arena }: Props) {
                   question={selected}
                   answers={answers.filter((a) => a.questionId === selected._id)}
                   onGrade={arena.gradeAnswer}
+                  onGradeMany={arena.gradeAnswers}
                 />
               )}
             </>

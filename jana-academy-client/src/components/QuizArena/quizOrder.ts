@@ -35,3 +35,20 @@ export const STATUS_LABELS: Record<QuestionItem["status"], string> = {
   closed: "Answers closed",
   revealed: "Answer revealed",
 };
+
+/** How many options a choice question has; the server enforces the same. */
+export const MIN_OPTIONS = 2;
+export const MAX_OPTIONS = 6;
+
+/** Options are lettered A, B, C… for players and graders alike. */
+export const optionLetter = (index: number) => String.fromCharCode(65 + index);
+
+/** Time limits offered for a question, in seconds. */
+export const TIME_LIMITS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 300];
+
+export function timeLimitLabel(seconds: number) {
+  if (seconds < 60) return `${seconds} seconds`;
+  const minutes = seconds / 60;
+  if (Number.isInteger(minutes)) return minutes === 1 ? "1 minute" : `${minutes} minutes`;
+  return `${Math.floor(minutes)} min ${seconds % 60} s`;
+}

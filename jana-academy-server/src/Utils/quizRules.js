@@ -6,8 +6,12 @@
 // - open: on players' screens and taking answers.
 // - closed: still on screen, no longer taking answers; graders mark them.
 // - revealed: the answer and explanation are shown to players.
+//
+// A question is "text" (players type an answer, graders mark it) or "choice"
+// (players pick one option and the server marks it at once).
 
 const QUESTION_STATUSES = ["draft", "open", "closed", "revealed"];
+const QUESTION_TYPES = ["text", "choice"];
 const STAFF_ROLES = ["Admin", "Super_Admin", "Quiz_Master"];
 
 /** True for the roles that run quizzes and mark answers. */
@@ -22,6 +26,37 @@ function isQuizStaff(user) {
 function questionStatus(question) {
   if (QUESTION_STATUSES.includes(question.status)) return question.status;
   return question.isActive ? "open" : "closed";
+}
+
+/** The question's type. Questions saved before types existed are typed-answer ones. */
+function questionType(question) {
+  return question.type === "choice" ? "choice" : "text";
+}
+
+const BENGALI_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+/**
+ * An answer reduced to what matters for matching: case, spaces, punctuation
+ * and symbols are ignored, and Bengali digits count as English ones, so
+ * "Rangoon.", " rangoon" and "RANGOON" all match. Bengali vowel signs are
+ * kept: they change the word.
+ */
+function normalizeAnswer(text) {
+  return String(text ?? "")
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[০-৯]/g, (digit) => String(BENGALI_DIGITS.indexOf(digit)))
+    .replace(/[\p{P}\p{S}\s\u200c\u200d]+/gu, "");
+}
+
+/**
+ * The normalized forms of a typed-answer question's key and other accepted
+ * answers. Graders see answers matching one of these suggested as correct.
+ */
+function matchKeys(question) {
+  if (questionType(question) !== "text") return [];
+  const keys = [question.answer, ...(question.acceptedAnswers || [])].map(normalizeAnswer).filter(Boolean);
+  return [...new Set(keys)];
 }
 
 const time = (date) => (date ? new Date(date).getTime() : 0);
@@ -62,14 +97,28 @@ const plain = (doc) => (doc && typeof doc.toObject === "function" ? doc.toObject
 /** Everything about a question, for quiz staff. */
 function questionForStaff(question) {
   const q = plain(question);
+  const type = questionType(q);
+  const options = type === "choice" && Array.isArray(q.options) ? [...q.options] : [];
   return {
     _id: String(q._id),
     sessionId: String(q.sessionId),
     questionText: q.questionText,
+    type,
     status: questionStatus(q),
     answer: q.answer || "",
+    acceptedAnswers: type === "text" && Array.isArray(q.acceptedAnswers) ? [...q.acceptedAnswers] : [],
+    matchKeys: matchKeys(q),
+    options,
+    correctOption: type === "choice" && Number.isInteger(q.correctOption) ? q.correctOption : null,
+    // How many players picked each option, saved at the reveal.
+    choiceCounts:
+      type === "choice" && Array.isArray(q.choiceCounts) && q.choiceCounts.length === options.length
+        ? [...q.choiceCounts]
+        : null,
     explanation: q.explanation || "",
     points: Number.isInteger(q.points) ? q.points : null,
+    timeLimit: Number.isInteger(q.timeLimit) ? q.timeLimit : null,
+    closesAt: q.closesAt || null,
     order: q.order ?? null,
     openedAt: q.openedAt || q.releasedAt || null,
     closedAt: q.closedAt || null,
@@ -79,18 +128,29 @@ function questionForStaff(question) {
 }
 
 /**
- * What a player may see of a question that has been asked. The answer and
- * explanation only leave the server once the question is revealed. Never
- * call this for a draft.
+ * What a player may see of a question that has been asked: the options to
+ * pick from, but the answer, the correct option, the explanation and how
+ * others answered only once the question is revealed. Graders' accepted
+ * answers never leave the server. Never call this for a draft.
  */
 function questionForPlayers(question) {
   const player = questionForStaff(question);
   delete player.order;
+  delete player.acceptedAnswers;
+  delete player.matchKeys;
   if (player.status !== "revealed") {
     delete player.answer;
     delete player.explanation;
+    delete player.correctOption;
+    delete player.choiceCounts;
   }
   return player;
+}
+
+/** An answer for graders, with its normalized form for grouping and suggestions. */
+function answerForStaff(answer) {
+  const a = plain(answer);
+  return { ...a, choice: Number.isInteger(a.choice) ? a.choice : null, normalizedText: normalizeAnswer(a.answerText) };
 }
 
 /**
@@ -103,6 +163,7 @@ function answerForPlayer(answer, visible) {
     _id: String(a._id),
     questionId: String(a.questionId),
     answerText: a.answerText,
+    choice: Number.isInteger(a.choice) ? a.choice : null,
     isCorrect: visible ? (a.isCorrect ?? null) : null,
     pointsAwarded: visible ? a.pointsAwarded || 0 : 0,
     timeTaken: a.timeTaken,
@@ -127,12 +188,17 @@ function rankRows(rows) {
 
 module.exports = {
   QUESTION_STATUSES,
+  QUESTION_TYPES,
   isQuizStaff,
   questionStatus,
+  questionType,
+  normalizeAnswer,
+  matchKeys,
   sortQuestions,
   gradesVisible,
   questionForStaff,
   questionForPlayers,
+  answerForStaff,
   answerForPlayer,
   rankRows,
 };

@@ -13,6 +13,7 @@ const {
   gradesVisible,
   questionForStaff,
   questionForPlayers,
+  answerForStaff,
   answerForPlayer,
   rankRows,
 } = require("../Utils/quizRules");
@@ -215,7 +216,8 @@ async function getSessionDetails(req, res) {
       return res.status(200).json({
         session: sessionOut,
         questions: questions.map(questionForStaff),
-        answers,
+        answers: answers.map(answerForStaff),
+        serverTime: Date.now(),
       });
     }
 
@@ -230,6 +232,7 @@ async function getSessionDetails(req, res) {
     const askedById = new Map(asked.map((q) => [String(q._id), q]));
     return res.status(200).json({
       session: sessionOut,
+      serverTime: Date.now(),
       questions: asked.map(questionForPlayers),
       myAnswers: mine.map((answer) =>
         answerForPlayer(answer, gradesVisible(askedById.get(String(answer.questionId)), session))

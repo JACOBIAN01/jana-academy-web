@@ -32,21 +32,6 @@ type DashboardStats = {
   totalFeedback: number;
 };
 
-type AnswerItem = {
-  _id: string;
-  answerText: string;
-  isCorrect: boolean | null;
-  pointsAwarded: number;
-  createdAt: string;
-  userId: {
-    _id: string;
-    name: string;
-    email: string;
-    photoURL?: string;
-    points: number;
-  };
-};
-
 type YearlyResultItem = {
   _id: string;
   year: number;
@@ -69,7 +54,6 @@ export default function ManageWebsite() {
   const { addToast, confirm } = useUI();
   const [activeTab, setActiveTab] = useState<TabType>("overview");
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [answers, setAnswers] = useState<AnswerItem[]>([]);
 
   // Quiz Results States
   const [yearlyResults, setYearlyResults] = useState<YearlyResultItem[]>([]);
@@ -83,12 +67,6 @@ export default function ManageWebsite() {
     api<DashboardStats>("/admin/stats")
       .then(setStats)
       .catch((err) => console.error("Failed to load dashboard stats:", err));
-  }, []);
-
-  const loadAnswers = useCallback(() => {
-    api<AnswerItem[]>("/admin/questions/answers")
-      .then(setAnswers)
-      .catch((err) => console.error("Failed to load quiz answers:", err));
   }, []);
 
   const loadYearlyResults = useCallback(() => {
@@ -107,32 +85,11 @@ export default function ManageWebsite() {
   useEffect(() => {
     if (!isAuthorized) return;
     loadStats();
-    if (activeTab === "quiz") loadAnswers();
     if (activeTab === "results") {
       loadYearlyResults();
       loadJaqplResults();
     }
-  }, [activeTab, isAuthorized, loadStats, loadAnswers, loadYearlyResults, loadJaqplResults]);
-
-  // --- Quiz Answer Grading Handler ---
-
-  const sendGradeRequest = async (
-    answerId: string,
-    isCorrect: boolean,
-    points: number
-  ) => {
-    try {
-      await api(`/admin/answers/${answerId}/grade`, {
-        method: "PATCH",
-        body: { isCorrect, points },
-      });
-      addToast(`Answer marked as ${isCorrect ? "Correct" : "Incorrect"}`, "success");
-      loadAnswers();
-    } catch (err) {
-      addToast(errorMessage(err, "Failed to grade answer"), "error");
-      throw err;
-    }
-  };
+  }, [activeTab, isAuthorized, loadStats, loadYearlyResults, loadJaqplResults]);
 
   // --- Dynamic Results Mutation Handlers ---
 
@@ -256,7 +213,7 @@ export default function ManageWebsite() {
             {[
               { id: "overview", label: "Overview", icon: Activity },
               { id: "users", label: "Users", icon: Users },
-              { id: "quiz", label: "Quiz & Answers", icon: HelpCircle },
+              { id: "quiz", label: "Quiz Arena", icon: HelpCircle },
               { id: "results", label: "Quiz Results", icon: Trophy },
               { id: "feedback", label: "Feedback Log", icon: MessageSquare },
               ...(role === "Super_Admin"
@@ -301,12 +258,7 @@ export default function ManageWebsite() {
           />
         )}
 
-        {activeTab === "quiz" && (
-          <QuizTab
-            answers={answers}
-            onGradeAnswer={sendGradeRequest}
-          />
-        )}
+        {activeTab === "quiz" && <QuizTab />}
 
         {activeTab === "results" && (
           <ResultsTab

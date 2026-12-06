@@ -3,6 +3,7 @@ import { io } from "socket.io-client";
 import type { User } from "firebase/auth";
 import { api, errorMessage } from "../../utils/api";
 import { useUI } from "../../context/UIContext";
+import { noteServerTime } from "./serverClock";
 import type {
   MyAnswer,
   QuestionItem,
@@ -24,10 +25,20 @@ export type SessionDetails = {
 /** The fields a quiz master writes for a question. */
 export type QuestionFields = {
   questionText?: string;
+  type?: QuestionItem["type"];
+  /** Typed answers: the answer key. Choice questions take it from the correct option. */
   answer?: string;
+  acceptedAnswers?: string[];
+  options?: string[];
+  correctOption?: number;
   explanation?: string;
   points?: number;
+  /** Seconds to answer; null removes the limit. */
+  timeLimit?: number | null;
 };
+
+/** What a player sends: typed words, or the option they picked. */
+export type AnswerInput = { answerText: string } | { choice: number };
 
 // Leaderboards reload at most this often while marks stream in.
 const LEADERBOARD_REFRESH_MS = 1200;
@@ -165,7 +176,9 @@ export function useQuizArena({ user, ready, onPointsChange, onEvent }: Options) 
         questions: QuestionItem[];
         myAnswers?: MyAnswer[];
         answers?: SubmissionItem[];
+        serverTime?: number;
       }>(`/sessions/${id}`);
+      noteServerTime(data.serverTime);
       if (requestId !== detailsRequestRef.current || id !== selectedRef.current) return;
       setDetails({
         session: data.session,
@@ -222,6 +235,7 @@ export function useQuizArena({ user, ready, onPointsChange, onEvent }: Options) 
         if (event.type === "session-ended") bumpLeaderboard();
         break;
       case "question-updated":
+        noteServerTime(event.serverTime);
         updateDetails(event.sessionId, (d) => upsertQuestion(d, event.question, event.totalQuestions));
         if (event.question.status === "revealed") bumpLeaderboard();
         break;
@@ -451,10 +465,10 @@ export function useQuizArena({ user, ready, onPointsChange, onEvent }: Options) 
     return true;
   };
 
-  const submitAnswer = async (question: QuestionItem, answerText: string) => {
+  const submitAnswer = async (question: QuestionItem, input: AnswerInput) => {
     const data = await send<{ answer: MyAnswer }>(
       "/question/answers",
-      { method: "POST", body: { questionId: question._id, answerText } },
+      { method: "POST", body: { questionId: question._id, ...input } },
       "Failed to send your answer"
     );
     if (!data) return false;
@@ -477,6 +491,35 @@ export function useQuizArena({ user, ready, onPointsChange, onEvent }: Options) 
       ...d,
       answers: d.answers.map((a) => (a._id === answer._id ? { ...a, isCorrect: correct, pointsAwarded } : a)),
     }));
+    bumpLeaderboard();
+    return true;
+  };
+
+  /**
+   * Marks several of a question's answers at once (a group of the same
+   * answer). Answers someone else re-marked meanwhile are left as they are.
+   */
+  const gradeAnswers = async (question: QuestionItem, answerIds: string[], isCorrect: boolean, points: number) => {
+    const data = await send<{ answers: { _id: string; isCorrect: boolean; pointsAwarded: number }[]; skipped: number }>(
+      `/questions/${question._id}/grade`,
+      { method: "POST", body: { answerIds, isCorrect, points } },
+      "Failed to mark the answers"
+    );
+    if (!data) return false;
+    const marks = new Map(data.answers.map((a) => [a._id, a]));
+    updateDetails(question.sessionId, (d) => ({
+      ...d,
+      answers: d.answers.map((a) => {
+        const mark = marks.get(a._id);
+        return mark ? { ...a, isCorrect: mark.isCorrect, pointsAwarded: mark.pointsAwarded } : a;
+      }),
+    }));
+    if (data.skipped > 0) {
+      addToast(
+        `${data.skipped} ${data.skipped === 1 ? "answer was" : "answers were"} changed by someone else meanwhile and left as they are.`,
+        "info"
+      );
+    }
     bumpLeaderboard();
     return true;
   };
@@ -506,6 +549,7 @@ export function useQuizArena({ user, ready, onPointsChange, onEvent }: Options) 
     revealQuestion: (question: QuestionItem) => stepQuestion(question, "reveal"),
     submitAnswer,
     gradeAnswer,
+    gradeAnswers,
   };
 }
 

@@ -24,16 +24,34 @@ export type SessionItem = {
  */
 export type QuestionStatus = "draft" | "open" | "closed" | "revealed";
 
+/** text: players type an answer and graders mark it. choice: players pick an option, marked at once. */
+export type QuestionType = "text" | "choice";
+
 export type QuestionItem = {
   _id: string;
   sessionId: string;
   questionText: string;
+  type: QuestionType;
   status: QuestionStatus;
-  /** Staff always; players only once revealed. */
+  /** Staff always; players only once revealed. For a choice question, the correct option's text. */
   answer?: string;
   explanation?: string;
+  /** Staff only: other typed answers to count as correct. */
+  acceptedAnswers?: string[];
+  /** Staff only: the answer and accepted answers in matching form (see SubmissionItem.normalizedText). */
+  matchKeys?: string[];
+  /** A choice question's options; empty for typed answers. */
+  options: string[];
+  /** Staff always; players only once revealed. */
+  correctOption?: number | null;
+  /** How many players picked each option, saved at the reveal. */
+  choiceCounts?: number[] | null;
   /** Points for a correct answer; null on questions from before points were set. */
   points: number | null;
+  /** Seconds players have to answer; null for no limit. */
+  timeLimit: number | null;
+  /** When a timed question stops taking answers. */
+  closesAt: string | null;
   /** A draft's place among the drafts (staff only). */
   order?: number | null;
   openedAt: string | null;
@@ -47,6 +65,8 @@ export type MyAnswer = {
   _id: string;
   questionId: string;
   answerText: string;
+  /** The option picked, for a choice question. */
+  choice?: number | null;
   isCorrect: boolean | null;
   pointsAwarded: number;
   timeTaken?: number;
@@ -58,6 +78,10 @@ export type SubmissionItem = {
   _id: string;
   questionId: string;
   answerText: string;
+  /** The option picked, for a choice question. */
+  choice: number | null;
+  /** The answer with case, spaces and punctuation stripped: equal forms are the same answer. */
+  normalizedText: string;
   isCorrect: boolean | null;
   pointsAwarded: number;
   timeTaken?: number;
@@ -96,7 +120,14 @@ export type QuizEvent =
       sessionId: string;
     }
   // Staff get the whole question; players get it without the answer until it is revealed.
-  | { type: "question-updated"; sessionId: string; question: QuestionItem; totalQuestions: number }
+  | {
+      type: "question-updated";
+      sessionId: string;
+      question: QuestionItem;
+      totalQuestions: number;
+      /** The server's clock when sent, for countdowns. */
+      serverTime?: number;
+    }
   // Staff only from here down to my-answer-graded.
   | { type: "question-deleted"; sessionId: string; questionId: string; totalQuestions: number }
   | { type: "drafts-reordered"; sessionId: string; orders: { _id: string; order: number }[] }

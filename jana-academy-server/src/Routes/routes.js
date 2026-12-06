@@ -38,8 +38,8 @@ const {
   closeQuestion,
   revealQuestion,
   submitAnswer,
-  getAnswersForGrading,
   gradeAnswer,
+  gradeAnswers,
 } = require("../Controllers/quiz_controller");
 const {
   submitFeedback,
@@ -242,12 +242,6 @@ router.patch(
   authorizeRoles("Admin", "Super_Admin"),
   updateUserStatus
 );
-router.get(
-  "/admin/questions/answers",
-  verifyFirebaseToken,
-  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
-  getAnswersForGrading
-);
 router.patch(
   "/admin/answers/:id/grade",
   verifyFirebaseToken,
@@ -297,6 +291,8 @@ for (const [path, handler] of [
   ["/questions/:id/open", openQuestion],
   ["/questions/:id/close", closeQuestion],
   ["/questions/:id/reveal", revealQuestion],
+  // The same mark for several answers to one question.
+  ["/questions/:id/grade", gradeAnswers],
 ]) {
   router.post(path, verifyFirebaseToken, authorizeRoles("Admin", "Super_Admin", "Quiz_Master"), handler);
 }

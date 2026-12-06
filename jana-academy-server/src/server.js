@@ -7,6 +7,7 @@ const { Server } = require("socket.io");
 const router = require("./Routes/routes");
 const connectDB = require("./db/index");
 const { setupQuizArenaSocket } = require("./Realtime/quizArena");
+const { resumeAutoCloses } = require("./Controllers/quiz_controller");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -73,6 +74,12 @@ setupQuizArenaSocket(io);
 
 async function startServer() {
   await connectDB();
+  // Timed questions left open by a restart still close on time.
+  try {
+    await resumeAutoCloses(app);
+  } catch (error) {
+    console.error("Failed to restore quiz timers:", error);
+  }
 
   server.listen(PORT, () => {
     console.log(`Server Running on PORT ${PORT}`);

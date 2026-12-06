@@ -4,12 +4,16 @@ const User = require("../Schema/userSchema");
 const Session = require("../Schema/sessionSchema");
 const { isValidObjectId, readText } = require("../Utils/validate");
 const {
+  QUESTION_TYPES,
   isQuizStaff,
   questionStatus,
+  questionType,
+  normalizeAnswer,
   sortQuestions,
   gradesVisible,
   questionForStaff,
   questionForPlayers,
+  answerForStaff,
   answerForPlayer,
 } = require("../Utils/quizRules");
 const {
@@ -30,6 +34,17 @@ const MAX_QUESTION_LENGTH = 2000;
 const MAX_KEY_LENGTH = 500;
 const MAX_EXPLANATION_LENGTH = 2000;
 const MAX_ANSWER_LENGTH = 2000;
+const MAX_OPTION_LENGTH = 200;
+const MIN_OPTIONS = 2;
+const MAX_OPTIONS = 6;
+const MAX_ACCEPTED_ANSWERS = 10;
+const MIN_TIME_LIMIT = 5;
+const MAX_TIME_LIMIT = 600;
+// Answers sent this soon after a timed question's time is up still count,
+// for players on slow connections. The question closes once it has passed.
+const CLOSE_GRACE_MS = 2000;
+// The most answers one group mark may cover.
+const MAX_GROUP_SIZE = 500;
 // What graders see of the student behind each answer.
 const STUDENT_FIELDS = "name email photoURL";
 
@@ -54,7 +69,13 @@ async function findCurrentQuestion(session) {
  */
 async function announceQuestion(req, question) {
   const totalQuestions = await Question.countDocuments({ sessionId: question.sessionId });
-  const event = { type: "question-updated", sessionId: String(question.sessionId), totalQuestions };
+  const event = {
+    type: "question-updated",
+    sessionId: String(question.sessionId),
+    totalQuestions,
+    // Lets screens line their countdowns up with the server's clock.
+    serverTime: Date.now(),
+  };
   notifyQuizStaff(req, { ...event, question: questionForStaff(question) });
   if (questionStatus(question) !== "draft") {
     notifyQuizPlayers(req, { ...event, question: questionForPlayers(question) });
@@ -93,19 +114,162 @@ function readQuestionFields(body, { requireText }) {
     }
     fields.points = points;
   }
+
+  if (body.type !== undefined) {
+    if (!QUESTION_TYPES.includes(body.type)) return { error: "type must be text or choice" };
+    fields.type = body.type;
+  }
+
+  if (body.options !== undefined) {
+    if (!Array.isArray(body.options)) return { error: "Options must be a list" };
+    const options = [];
+    for (const raw of body.options) {
+      const option = readText(raw, { field: "Each option", max: MAX_OPTION_LENGTH, required: true });
+      if (option.error) return { error: option.error };
+      options.push(option.value);
+    }
+    if (options.length < MIN_OPTIONS || options.length > MAX_OPTIONS) {
+      return { error: `Give from ${MIN_OPTIONS} to ${MAX_OPTIONS} options` };
+    }
+    if (new Set(options.map(normalizeAnswer)).size !== options.length) {
+      return { error: "Each option must be different" };
+    }
+    fields.options = options;
+  }
+
+  if (body.correctOption !== undefined) {
+    if (!Number.isInteger(body.correctOption) || body.correctOption < 0) {
+      return { error: "Choose which option is correct" };
+    }
+    fields.correctOption = body.correctOption;
+  }
+
+  if (body.acceptedAnswers !== undefined) {
+    if (!Array.isArray(body.acceptedAnswers)) return { error: "Accepted answers must be a list" };
+    const accepted = [];
+    for (const raw of body.acceptedAnswers) {
+      const one = readText(raw, { field: "Each accepted answer", max: MAX_KEY_LENGTH });
+      if (one.error) return { error: one.error };
+      if (one.value) accepted.push(one.value);
+    }
+    if (accepted.length > MAX_ACCEPTED_ANSWERS) {
+      return { error: `List at most ${MAX_ACCEPTED_ANSWERS} other accepted answers` };
+    }
+    fields.acceptedAnswers = accepted;
+  }
+
+  if (body.timeLimit !== undefined) {
+    const { timeLimit } = body;
+    if (
+      timeLimit !== null &&
+      (!Number.isInteger(timeLimit) || timeLimit < MIN_TIME_LIMIT || timeLimit > MAX_TIME_LIMIT)
+    ) {
+      return {
+        error: `The time limit must be a whole number of seconds from ${MIN_TIME_LIMIT} to ${MAX_TIME_LIMIT}`,
+      };
+    }
+    fields.timeLimit = timeLimit;
+  }
   return { fields };
+}
+
+/**
+ * The fields to save for a question after `fields` are applied to `current`
+ * ({} for a new one). A choice question needs its options and which one is
+ * correct, and its answer is that option's text; a typed-answer question has
+ * no options. A null time limit removes it. Returns `{ set, unset }`, or
+ * `{ error }`.
+ */
+function shapeQuestion(current, fields) {
+  const set = { ...fields, type: fields.type ?? questionType(current) };
+  const unset = {};
+  if (set.type === "choice") {
+    const options = fields.options ?? current.options ?? [];
+    const correctOption = fields.correctOption ?? current.correctOption;
+    if (options.length < MIN_OPTIONS) {
+      return { error: `Give from ${MIN_OPTIONS} to ${MAX_OPTIONS} options` };
+    }
+    if (!Number.isInteger(correctOption) || correctOption >= options.length) {
+      return { error: "Choose which option is correct" };
+    }
+    Object.assign(set, { options, correctOption, answer: options[correctOption] });
+    delete set.acceptedAnswers;
+    unset.acceptedAnswers = "";
+  } else {
+    delete set.options;
+    delete set.correctOption;
+    unset.options = "";
+    unset.correctOption = "";
+  }
+  if (set.timeLimit === null) {
+    delete set.timeLimit;
+    unset.timeLimit = "";
+  }
+  return { set, unset };
+}
+
+const sameList = (a = [], b = []) => a.length === b.length && a.every((item, i) => item === b[i]);
+
+const closeTimers = new Map();
+
+/**
+ * Closes a timed question once its time and the grace period are up, unless
+ * it was closed by hand first. Timers live in this process only; see
+ * resumeAutoCloses for restarts.
+ */
+function scheduleAutoClose(app, question) {
+  if (!question.closesAt) return;
+  const id = String(question._id);
+  clearTimeout(closeTimers.get(id));
+  const delay = Math.max(0, new Date(question.closesAt).getTime() + CLOSE_GRACE_MS - Date.now());
+  const timer = setTimeout(() => {
+    closeTimers.delete(id);
+    closeWhenTimeIsUp(app, id).catch((error) => console.error("Auto-close Question Error:", error));
+  }, delay);
+  // A pending close never keeps the process alive on its own.
+  if (typeof timer.unref === "function") timer.unref();
+  closeTimers.set(id, timer);
+}
+
+function cancelAutoClose(id) {
+  clearTimeout(closeTimers.get(String(id)));
+  closeTimers.delete(String(id));
+}
+
+/** Closes the question if it is still open, and tells everyone. */
+async function closeWhenTimeIsUp(app, id) {
+  const closed = await Question.findOneAndUpdate(
+    { _id: id, status: "open" },
+    { $set: { status: "closed", isActive: false, closedAt: new Date() } },
+    { new: true }
+  );
+  if (closed) await announceQuestion({ app }, closed);
+  return closed;
+}
+
+/** After a restart, sets the timers again for timed questions still open. */
+async function resumeAutoCloses(app) {
+  const open = await Question.find({ status: "open", closesAt: { $ne: null } });
+  for (const question of open) scheduleAutoClose(app, question);
+  return open.length;
+}
+
+/** When a timed question opened now stops taking answers; undefined without a limit. */
+function closingTime(timeLimit, openedAt) {
+  return Number.isInteger(timeLimit) ? new Date(openedAt.getTime() + timeLimit * 1000) : undefined;
 }
 
 async function getActiveQuestion(req, res) {
   try {
     const session = await Session.findOne({ isActive: true }).sort({ createdAt: -1 });
     const question = session && session.status === "Started" ? await findCurrentQuestion(session) : null;
+    const serverTime = Date.now();
     if (!question) {
-      return res.status(200).json({ question: null, userAnswer: null });
+      return res.status(200).json({ question: null, userAnswer: null, serverTime });
     }
 
     if (isQuizStaff(req.mongoUser)) {
-      return res.status(200).json({ question: questionForStaff(question), userAnswer: null });
+      return res.status(200).json({ question: questionForStaff(question), userAnswer: null, serverTime });
     }
 
     const answer = await Answer.findOne({
@@ -113,6 +277,7 @@ async function getActiveQuestion(req, res) {
       userId: req.mongoUser._id,
     });
     return res.status(200).json({
+      serverTime,
       question: questionForPlayers(question),
       userAnswer: answer ? answerForPlayer(answer, gradesVisible(question, session)) : null,
     });
@@ -135,6 +300,10 @@ async function addQuestion(req, res, { forceOpen = false } = {}) {
     const read = readQuestionFields(body, { requireText: true });
     if (read.error) {
       return res.status(400).json({ message: read.error });
+    }
+    const shape = shapeQuestion({}, read.fields);
+    if (shape.error) {
+      return res.status(400).json({ message: shape.error });
     }
     const open = forceOpen || body.open === true;
 
@@ -165,13 +334,19 @@ async function addQuestion(req, res, { forceOpen = false } = {}) {
     try {
       question = await Question.create({
         // Stored as plain text; React escapes it when rendering.
-        ...read.fields,
-        points: read.fields.points ?? DEFAULT_POINTS,
+        ...shape.set,
+        points: shape.set.points ?? DEFAULT_POINTS,
         sessionId,
         order,
         uploadedBy: req.mongoUser._id,
         ...(open
-          ? { status: "open", isActive: true, openedAt: now, releasedAt: now }
+          ? {
+              status: "open",
+              isActive: true,
+              openedAt: now,
+              releasedAt: now,
+              closesAt: closingTime(shape.set.timeLimit, now),
+            }
           : { status: "draft", isActive: false }),
       });
     } catch (error) {
@@ -184,6 +359,7 @@ async function addQuestion(req, res, { forceOpen = false } = {}) {
 
     if (open) {
       await Session.updateOne({ _id: sessionId }, { currentQuestionId: question._id });
+      scheduleAutoClose(req.app, question);
     }
     await announceQuestion(req, question);
 
@@ -225,24 +401,52 @@ async function updateQuestion(req, res) {
         message: "The answer has been revealed, so this question can't be changed",
       });
     }
-    if (
-      fields.questionText !== undefined &&
-      fields.questionText !== question.questionText &&
-      status !== "draft"
-    ) {
-      return res.status(409).json({
-        message: "Players have seen this question, so its wording can't be changed",
-      });
+    if (status !== "draft") {
+      // What players have seen stays as they saw it.
+      if (fields.questionText !== undefined && fields.questionText !== question.questionText) {
+        return res.status(409).json({
+          message: "Players have seen this question, so its wording can't be changed",
+        });
+      }
+      if (fields.type !== undefined && fields.type !== questionType(question)) {
+        return res.status(409).json({
+          message: "Players have seen this question, so its type can't be changed",
+        });
+      }
+      if (fields.options !== undefined && !sameList(fields.options, question.options)) {
+        return res.status(409).json({
+          message: "Players have seen these options, so they can't be changed",
+        });
+      }
+      if (fields.timeLimit !== undefined && (fields.timeLimit ?? null) !== (question.timeLimit ?? null)) {
+        return res.status(409).json({
+          message: "This question has been asked, so its time limit can't be changed",
+        });
+      }
+    }
+
+    const shape = shapeQuestion(question, fields);
+    if (shape.error) {
+      return res.status(400).json({ message: shape.error });
     }
 
     // Only if nobody opened, closed or revealed it since we read it.
     const updated = await Question.findOneAndUpdate(
       { _id: question._id, status: question.status ?? { $exists: false } },
-      { $set: fields },
+      { $set: shape.set, ...(Object.keys(shape.unset).length > 0 && { $unset: shape.unset }) },
       { new: true }
     );
     if (!updated) {
       return res.status(409).json({ message: "This question just changed. Refresh and try again." });
+    }
+
+    // A corrected key or new points re-mark the answers already picked.
+    if (
+      questionType(updated) === "choice" &&
+      status !== "draft" &&
+      (updated.correctOption !== question.correctOption || updated.points !== question.points)
+    ) {
+      await remarkChoiceAnswers(req, updated);
     }
 
     await announceQuestion(req, updated);
@@ -345,11 +549,20 @@ async function openQuestion(req, res) {
     }
 
     const now = new Date();
+    const closesAt = closingTime(question.timeLimit, now);
     let opened;
     try {
       opened = await Question.findOneAndUpdate(
         { _id: question._id, status: "draft" },
-        { $set: { status: "open", isActive: true, openedAt: now, releasedAt: now } },
+        {
+          $set: {
+            status: "open",
+            isActive: true,
+            openedAt: now,
+            releasedAt: now,
+            ...(closesAt && { closesAt }),
+          },
+        },
         { new: true }
       );
     } catch (error) {
@@ -363,6 +576,7 @@ async function openQuestion(req, res) {
     }
 
     await Session.updateOne({ _id: session._id }, { currentQuestionId: opened._id });
+    scheduleAutoClose(req.app, opened);
     await announceQuestion(req, opened);
     return res.status(200).json({ message: "Question opened", question: questionForStaff(opened) });
   } catch (error) {
@@ -387,6 +601,7 @@ async function closeQuestion(req, res) {
         : res.status(404).json({ message: "Question not found" });
     }
 
+    cancelAutoClose(closed._id);
     await announceQuestion(req, closed);
     return res.status(200).json({ message: "Answers closed", question: questionForStaff(closed) });
   } catch (error) {
@@ -447,9 +662,22 @@ async function revealQuestion(req, res) {
       return res.status(400).json({ message: "Add the answer before revealing it" });
     }
 
+    // Answers stopped when the question closed, so these counts are final.
+    let choiceCounts;
+    if (questionType(question) === "choice") {
+      const picks = await Answer.aggregate([
+        { $match: { questionId: question._id } },
+        { $group: { _id: "$choice", count: { $sum: 1 } } },
+      ]);
+      choiceCounts = (question.options || []).map((_, index) => {
+        const pick = picks.find((p) => p._id === index);
+        return pick ? pick.count : 0;
+      });
+    }
+
     const revealed = await Question.findOneAndUpdate(
       { _id: question._id, status: "closed" },
-      { $set: { status: "revealed", revealedAt: new Date() } },
+      { $set: { status: "revealed", revealedAt: new Date(), ...(choiceCounts && { choiceCounts }) } },
       { new: true }
     );
     if (!revealed) {
@@ -485,21 +713,11 @@ async function submitAnswer(req, res) {
     const body = req.body || {};
     const { questionId } = body;
 
-    if (!questionId || body.answerText === undefined) {
-      return res
-        .status(400)
-        .json({ message: "questionId and answerText are required" });
+    if (!questionId) {
+      return res.status(400).json({ message: "questionId is required" });
     }
     if (!isValidObjectId(questionId)) {
       return res.status(400).json({ message: "questionId is invalid" });
-    }
-    const answerText = readText(body.answerText, {
-      field: "answerText",
-      max: MAX_ANSWER_LENGTH,
-      required: true,
-    });
-    if (answerText.error) {
-      return res.status(400).json({ message: answerText.error });
     }
 
     const question = await Question.findById(questionId);
@@ -509,6 +727,36 @@ async function submitAnswer(req, res) {
 
     if (questionStatus(question) !== "open") {
       return res.status(400).json({ message: "Answers are closed for this question" });
+    }
+    if (question.closesAt && Date.now() > new Date(question.closesAt).getTime() + CLOSE_GRACE_MS) {
+      return res.status(400).json({ message: "Time's up: this question has stopped taking answers" });
+    }
+
+    // What the player sent: an option for a choice question, marked at once
+    // (players still only see the mark at the reveal), or typed text.
+    let sent;
+    if (questionType(question) === "choice") {
+      const { choice } = body;
+      const options = question.options || [];
+      if (!Number.isInteger(choice) || choice < 0 || choice >= options.length) {
+        return res.status(400).json({ message: "Choose one of the options" });
+      }
+      const isCorrect = choice === question.correctOption;
+      const points = Number.isInteger(question.points) ? question.points : DEFAULT_POINTS;
+      sent = { answerText: options[choice], choice, isCorrect, pointsAwarded: isCorrect ? points : 0 };
+    } else {
+      if (body.answerText === undefined) {
+        return res.status(400).json({ message: "questionId and answerText are required" });
+      }
+      const answerText = readText(body.answerText, {
+        field: "answerText",
+        max: MAX_ANSWER_LENGTH,
+        required: true,
+      });
+      if (answerText.error) {
+        return res.status(400).json({ message: answerText.error });
+      }
+      sent = { answerText: answerText.value };
     }
 
     // Answers are only accepted while the question's session is the live one.
@@ -533,9 +781,9 @@ async function submitAnswer(req, res) {
     let answer;
     try {
       answer = await Answer.create({
+        ...sent,
         questionId,
         userId: req.mongoUser._id,
-        answerText: answerText.value,
         timeTaken: isNaN(timeTaken) ? 0 : Math.max(0, timeTaken),
         pointsApplied: 0,
       });
@@ -549,12 +797,11 @@ async function submitAnswer(req, res) {
 
     // The answer travels in the event, so graders' lists grow without a refetch.
     const { _id, name, email, photoURL } = req.mongoUser;
-    const plainAnswer = typeof answer.toObject === "function" ? answer.toObject() : { ...answer };
     notifyQuizStaff(req, {
       type: "answer-submitted",
       sessionId: String(question.sessionId),
       questionId: String(question._id),
-      answer: { ...plainAnswer, userId: { _id: String(_id), name, email, photoURL } },
+      answer: { ...answerForStaff(answer), userId: { _id: String(_id), name, email, photoURL } },
     });
 
     return res.status(201).json({
@@ -567,39 +814,86 @@ async function submitAnswer(req, res) {
   }
 }
 
-/** Answers to the live session's current question (Manage Website's quiz tab). */
-async function getAnswersForGrading(req, res) {
-  try {
-    const session = await Session.findOne({ isActive: true }).sort({ createdAt: -1 });
-    const question = session ? await findCurrentQuestion(session) : null;
-    if (!question) {
-      return res.status(200).json([]);
-    }
+/**
+ * Marks one answer, but only if nobody changed it since it was read, and
+ * moves the student's total by what now counts: the points join it only once
+ * the student may see the mark (see Utils/quizPoints.js). Returns the saved
+ * answer and the student's new total (undefined if unchanged), or null if
+ * the answer changed meanwhile.
+ */
+async function applyGrade(answer, isCorrect, pointsAwarded, visible) {
+  const applied = appliedPoints(answer);
+  const pointsApplied = visible ? pointsAwarded : 0;
+  const saved = await Answer.findOneAndUpdate(
+    unchangedFilter(answer),
+    { $set: { isCorrect, pointsAwarded, pointsApplied } },
+    { new: true }
+  );
+  if (!saved) return null;
+  const points =
+    pointsApplied !== applied ? await changeUserPoints(answer.userId, pointsApplied - applied) : undefined;
+  return { answer: saved, points };
+}
 
-    const answers = await Answer.find({ questionId: question._id })
-      .populate("userId", `${STUDENT_FIELDS} points`)
-      .sort({ createdAt: -1 });
-
-    return res.status(200).json(answers);
-  } catch (error) {
-    console.error("Get Answers For Grading Error:", error);
-    return res.status(500).json({ message: "Failed to fetch answers" });
+/** Tells graders about a mark, and the student too once they may see it. */
+function announceGrade(req, question, answer, points, visible) {
+  const gradedEvent = {
+    sessionId: question ? String(question.sessionId) : null,
+    questionId: String(answer.questionId),
+    answerId: String(answer._id),
+    isCorrect: answer.isCorrect,
+    pointsAwarded: answer.pointsAwarded,
+  };
+  notifyQuizStaff(req, { type: "answer-graded", ...gradedEvent });
+  // Before the reveal the student finds out with everyone else.
+  if (visible) {
+    notifyQuizUser(req, answer.userId, {
+      type: "my-answer-graded",
+      ...gradedEvent,
+      // New points total for the Navbar; omitted when it did not change.
+      ...(points !== undefined && { points }),
+    });
   }
 }
+
+/**
+ * Whether players may see marks for this question now. Call it after reading
+ * the answers, with the question as read after them too: a reveal or the end
+ * of the quiz is saved before its points are added, so if an answer read
+ * earlier already has them, this sees the marks as visible.
+ */
+async function marksVisible(question) {
+  if (!question) return false;
+  const session = await Session.findById(question.sessionId, { status: 1 });
+  return gradesVisible(question, session);
+}
+
+/** marksVisible for a question read afresh, for callers that read it before the answers. */
+async function marksVisibleNow(questionId) {
+  return marksVisible(await Question.findById(questionId));
+}
+
+/** Reads `isCorrect` and `points` for a mark; returns `{ error }` if invalid. */
+function readGrade(body) {
+  const { isCorrect, points } = body || {};
+  if (typeof isCorrect !== "boolean") {
+    return { error: "isCorrect must be true or false" };
+  }
+  // Points only matter for a correct answer; an incorrect one always scores 0.
+  if (isCorrect && (!Number.isInteger(points) || points < 0 || points > MAX_POINTS_PER_ANSWER)) {
+    return { error: `points must be a whole number between 0 and ${MAX_POINTS_PER_ANSWER}` };
+  }
+  return { isCorrect, pointsAwarded: isCorrect ? points : 0 };
+}
+
+const AUTO_MARKED = "Multiple-choice answers are marked automatically";
 
 async function gradeAnswer(req, res) {
   try {
     const { id } = req.params;
-    const { isCorrect, points } = req.body || {};
-
-    if (typeof isCorrect !== "boolean") {
-      return res.status(400).json({ message: "isCorrect must be true or false" });
-    }
-    // Points only matter for a correct answer; an incorrect one always scores 0.
-    if (isCorrect && (!Number.isInteger(points) || points < 0 || points > MAX_POINTS_PER_ANSWER)) {
-      return res.status(400).json({
-        message: `points must be a whole number between 0 and ${MAX_POINTS_PER_ANSWER}`,
-      });
+    const grade = readGrade(req.body);
+    if (grade.error) {
+      return res.status(400).json({ message: grade.error });
     }
 
     const answer = await Answer.findById(id);
@@ -607,63 +901,121 @@ async function gradeAnswer(req, res) {
       return res.status(404).json({ message: "Answer not found" });
     }
 
-    // Read after the answer: a reveal or the end of the quiz is saved before
-    // its points are added, so if the answer we read already has them, this
-    // sees the marks as visible too.
     const question = await Question.findById(answer.questionId);
-    const session = question ? await Session.findById(question.sessionId, { status: 1 }) : null;
-    const visible = !!question && gradesVisible(question, session);
+    if (question && questionType(question) === "choice") {
+      return res.status(409).json({ message: AUTO_MARKED });
+    }
+    const visible = await marksVisible(question);
 
-    const newPoints = isCorrect ? points : 0;
-    const applied = appliedPoints(answer);
-    // Points join the student's total only once they can see the mark.
-    const pointsApplied = visible ? newPoints : 0;
-
-    // Compare-and-set: only apply the grade if nobody changed this answer
-    // since we read it. Two simultaneous grades can no longer both apply.
-    const updatedAnswer = await Answer.findOneAndUpdate(
-      unchangedFilter(answer),
-      { $set: { isCorrect, pointsAwarded: newPoints, pointsApplied } },
-      { new: true }
-    );
-    if (!updatedAnswer) {
+    // Compare-and-set: two simultaneous grades can never both apply.
+    const result = await applyGrade(answer, grade.isCorrect, grade.pointsAwarded, visible);
+    if (!result) {
       return res.status(409).json({
         message: "This answer was just graded by someone else. Refresh and try again.",
       });
     }
 
-    // The student's new total, sent to them below; unset when unchanged.
-    const studentPoints =
-      pointsApplied !== applied ? await changeUserPoints(answer.userId, pointsApplied - applied) : undefined;
-
-    const populatedAnswer = await updatedAnswer.populate("userId", `${STUDENT_FIELDS} points`);
-
-    const gradedEvent = {
-      sessionId: question ? String(question.sessionId) : null,
-      questionId: String(answer.questionId),
-      answerId: String(answer._id),
-      isCorrect: updatedAnswer.isCorrect,
-      pointsAwarded: updatedAnswer.pointsAwarded,
-    };
-    notifyQuizStaff(req, { type: "answer-graded", ...gradedEvent });
-    // Before the reveal the student finds out with everyone else.
-    if (visible) {
-      notifyQuizUser(req, answer.userId, {
-        type: "my-answer-graded",
-        ...gradedEvent,
-        // New points total for the Navbar; omitted when it did not change.
-        ...(studentPoints !== undefined && { points: studentPoints }),
-      });
-    }
+    const populatedAnswer = await result.answer.populate("userId", `${STUDENT_FIELDS} points`);
+    announceGrade(req, question, result.answer, result.points, visible);
 
     return res.status(200).json({
       message: "Answer graded successfully",
-      answer: populatedAnswer,
+      answer: answerForStaff(populatedAnswer),
     });
   } catch (error) {
     console.error("Grade Answer Error:", error);
     return res.status(500).json({ message: "Failed to grade answer" });
   }
+}
+
+/**
+ * Gives the same mark to several answers to one question at once, such as
+ * every answer reading "Rangoon". Answers someone else changed meanwhile
+ * are left as they are and counted in `skipped`.
+ */
+async function gradeAnswers(req, res) {
+  try {
+    const { id } = req.params;
+    const grade = readGrade(req.body);
+    if (grade.error) {
+      return res.status(400).json({ message: grade.error });
+    }
+    const { answerIds } = req.body || {};
+    if (
+      !Array.isArray(answerIds) ||
+      answerIds.length === 0 ||
+      answerIds.length > MAX_GROUP_SIZE ||
+      !answerIds.every(isValidObjectId)
+    ) {
+      return res.status(400).json({
+        message: `answerIds must list from 1 to ${MAX_GROUP_SIZE} answers`,
+      });
+    }
+
+    const question = await Question.findById(id);
+    if (!question) {
+      return res.status(404).json({ message: "Question not found" });
+    }
+    if (questionType(question) === "choice") {
+      return res.status(409).json({ message: AUTO_MARKED });
+    }
+
+    const answers = await Answer.find({ _id: { $in: answerIds }, questionId: question._id });
+    const visible = await marksVisibleNow(question._id);
+
+    const graded = [];
+    let skipped = answerIds.length - answers.length;
+    for (const answer of answers) {
+      if (answer.isCorrect === grade.isCorrect && answer.pointsAwarded === grade.pointsAwarded) {
+        graded.push(answer);
+        continue;
+      }
+      const result = await applyGrade(answer, grade.isCorrect, grade.pointsAwarded, visible);
+      if (!result) {
+        skipped += 1;
+        continue;
+      }
+      announceGrade(req, question, result.answer, result.points, visible);
+      graded.push(result.answer);
+    }
+
+    return res.status(200).json({
+      message: skipped > 0 ? `Marked ${graded.length}; ${skipped} changed meanwhile` : `Marked ${graded.length}`,
+      answers: graded.map((a) => ({
+        _id: String(a._id),
+        isCorrect: a.isCorrect,
+        pointsAwarded: a.pointsAwarded,
+      })),
+      skipped,
+    });
+  } catch (error) {
+    console.error("Grade Answers Error:", error);
+    return res.status(500).json({ message: "Failed to mark the answers" });
+  }
+}
+
+/**
+ * Marks a choice question's answers again from its correct option and
+ * points, after the quiz master changed either. Answers that keep changing
+ * are logged and left; the next change re-marks them.
+ */
+async function remarkChoiceAnswers(req, question) {
+  const answers = await Answer.find({ questionId: question._id });
+  const visible = await marksVisibleNow(question._id);
+  const points = Number.isInteger(question.points) ? question.points : DEFAULT_POINTS;
+  let missed = 0;
+  for (const answer of answers) {
+    const isCorrect = answer.choice === question.correctOption;
+    const pointsAwarded = isCorrect ? points : 0;
+    if (answer.isCorrect === isCorrect && answer.pointsAwarded === pointsAwarded) continue;
+    const result = await applyGrade(answer, isCorrect, pointsAwarded, visible);
+    if (!result) {
+      missed += 1;
+      continue;
+    }
+    announceGrade(req, question, result.answer, result.points, visible);
+  }
+  if (missed > 0) console.error(`Re-mark: ${missed} answer(s) changed meanwhile and were left`);
 }
 
 module.exports = {
@@ -678,6 +1030,7 @@ module.exports = {
   closeQuestion,
   revealQuestion,
   submitAnswer,
-  getAnswersForGrading,
+  gradeAnswers,
+  resumeAutoCloses,
   gradeAnswer,
 };
