@@ -1,9 +1,6 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-
-const BENGALI_DIGITS = "০১২৩৪৫৬৭৮৯";
-
-const toBengaliDigits = (n: number) => String(n).replace(/\d/g, (d) => BENGALI_DIGITS[Number(d)]);
+import { toBengaliDigits } from "../../utils/bengaliCalendar";
 
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 

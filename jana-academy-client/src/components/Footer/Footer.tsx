@@ -5,6 +5,7 @@ import { useUI } from "../../context/UIContext";
 import { useAuth } from "../../Auth/AuthProvider";
 import GoogleSignIn from "../Auth/GoogleSignIn";
 import Paar from "../UI/Paar";
+import BengaliDate from "./BengaliDate";
 import { api, errorMessage } from "../../utils/api";
 
 const QUICK_LINKS = [
@@ -135,6 +136,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-stone-200 py-4 px-4 text-center text-sm text-stone-600">
+        <BengaliDate />
         <p className="font-display italic text-base text-laal-700">
           Empowering Education, Creativity & Culture since 2019
         </p>
