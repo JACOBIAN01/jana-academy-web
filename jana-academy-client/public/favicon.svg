@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Jana Academy</title>
+  <!-- Laal Paar seal: the striped JA of the logo inside a sindoor border
+       with a gold zari thread, like the woven edge of a laal paar sari. -->
+  <circle cx="32" cy="32" r="31" fill="#b3121f"/>
+  <circle cx="32" cy="32" r="28.4" fill="none" stroke="#ddba67" stroke-width="1.4"/>
+  <circle cx="32" cy="32" r="26" fill="#fff"/>
+  <g transform="translate(32 32) scale(.86) translate(-33.55 -32)" fill="none" stroke-linejoin="miter" stroke-miterlimit="4">
+    <path d="M24 18V37A9 9 0 0 1 15 46H12M33 46 40 18H44L51 46M35.1 37.5H48.9" stroke="#4f080e" stroke-width="8.4"/>
+    <path d="M24 18V37A9 9 0 0 1 15 46H12M33 46 40 18H44L51 46M35.1 37.5H48.9" stroke="#e3263b" stroke-width="7.2"/>
+    <path d="M24 18V37A9 9 0 0 1 15 46H12M33 46 40 18H44L51 46M35.1 37.5H48.9" stroke="#4f080e" stroke-width="5.4"/>
+    <path d="M24 18V37A9 9 0 0 1 15 46H12M33 46 40 18H44L51 46M35.1 37.5H48.9" stroke="#e3263b" stroke-width="4.4"/>
+    <path d="M24 18V37A9 9 0 0 1 15 46H12M33 46 40 18H44L51 46M35.1 37.5H48.9" stroke="#4f080e" stroke-width="2.6"/>
+    <path d="M24 18V37A9 9 0 0 1 15 46H12M33 46 40 18H44L51 46M35.1 37.5H48.9" stroke="#e3263b" stroke-width="1.6"/>
+  </g>
+</svg>
