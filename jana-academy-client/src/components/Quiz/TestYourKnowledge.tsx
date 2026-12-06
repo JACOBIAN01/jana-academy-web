@@ -216,7 +216,6 @@ export default function TestYourKnowledge() {
 
               {!canReleaseQuestions && question.status !== "revealed" && (
                 <p className="text-sm text-stone-600">
-                  This box doesn't update by itself.{" "}
                   <Link to="/quiz-arena" className="font-semibold text-laal-700 underline underline-offset-2 hover:text-laal-800">
                     Follow the quiz live in Quiz Arena
                   </Link>{" "}

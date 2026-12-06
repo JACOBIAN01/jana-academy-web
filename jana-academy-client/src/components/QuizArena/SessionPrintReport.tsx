@@ -31,6 +31,8 @@ export default function SessionPrintReport({
     user: { _id: string; name: string; email: string; points?: number; photoURL?: string };
     answers: Record<string, { isCorrect: boolean | null; timeTaken?: number; pointsAwarded: number }>;
     totalPoints: number;
+    /** Seconds spent on correct answers: the leaderboard's tie-breaker. */
+    correctTime: number;
     attemptedCount: number;
   }> = {};
 
@@ -42,6 +44,7 @@ export default function SessionPrintReport({
         user: ans.userId,
         answers: {},
         totalPoints: 0,
+        correctTime: 0,
         attemptedCount: 0,
       };
     }
@@ -53,10 +56,21 @@ export default function SessionPrintReport({
     studentScores[uid].attemptedCount += 1;
     if (ans.isCorrect === true) {
       studentScores[uid].totalPoints += ans.pointsAwarded;
+      studentScores[uid].correctTime += ans.timeTaken ?? 0;
     }
   });
 
-  const rankedStudents = Object.values(studentScores).sort((a, b) => b.totalPoints - a.totalPoints);
+  // Ranked as on the leaderboard: points, then less time on correct answers.
+  // Players level on both share a rank (1, 1, 3).
+  const sorted = Object.values(studentScores).sort(
+    (a, b) =>
+      b.totalPoints - a.totalPoints || a.correctTime - b.correctTime || a.user._id.localeCompare(b.user._id)
+  );
+  const rankedStudents = sorted.map((st) => ({
+    ...st,
+    // The first player level with this one sets the shared rank.
+    rank: sorted.findIndex((o) => o.totalPoints === st.totalPoints && o.correctTime === st.correctTime) + 1,
+  }));
 
   return (
     <div id="quiz-print-report" className="font-sans text-stone-900 p-8 space-y-6">
@@ -141,9 +155,9 @@ export default function SessionPrintReport({
             </tr>
           </thead>
           <tbody>
-            {rankedStudents.map((st, sIdx) => (
+            {rankedStudents.map((st) => (
               <tr key={st.user._id} className="border-b border-stone-200">
-                <td className="py-2.5 px-3 font-bold text-stone-800">#{sIdx + 1}</td>
+                <td className="py-2.5 px-3 font-bold text-stone-800">#{st.rank}</td>
                 <td className="py-2.5 px-3 font-bold text-stone-800">
                   {st.user.name}
                   <span className="block text-xs font-medium text-stone-500">{st.user.email}</span>
