@@ -46,6 +46,8 @@ type QuizEvent =
 // While answers stream in, graders refresh at most once per this window.
 const STAFF_REFRESH_DELAY_MS = 1000;
 
+type ArenaTab = "sessions" | "workspace" | "archive";
+
 export default function QuizArena() {
   const { user, role, loading: authLoading, setPoints } = useAuth();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
@@ -59,8 +61,11 @@ export default function QuizArena() {
   const [sessionAnswers, setSessionAnswers] = useState<SubmissionItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentIST, setCurrentIST] = useState(getLiveIndianTime());
-  const [activeTab, setActiveTab] = useState<"sessions" | "workspace" | "archive">("sessions");
+  // The tab picked by hand; until then, see activeTab below.
+  const [pickedTab, setPickedTab] = useState<ArenaTab | null>(null);
   const [filter, setFilter] = useState<"all" | "pending" | "correct" | "incorrect">("all");
+  // Points for a correct answer, as the grader typed them.
+  const [pointsText, setPointsText] = useState("10");
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
   // The last session list request failed (shown only while there is no list).
   const [sessionsError, setSessionsError] = useState(false);
@@ -70,6 +75,8 @@ export default function QuizArena() {
   const isQuizMasterOrAdmin = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
   // Requests made before the user is synced with the server would fail.
   const isReady = !!user && !authLoading;
+  // Players open on the live question; quiz staff on their session controls.
+  const activeTab: ArenaTab = pickedTab ?? (isQuizMasterOrAdmin ? "sessions" : "workspace");
 
   // Socket handlers and timers outlive a render, so they read the selection
   // from these refs, never from state captured in an old closure. Only
@@ -139,7 +146,7 @@ export default function QuizArena() {
 
   const openWorkspace = () => {
     focusWorkspaceRef.current = true;
-    setActiveTab("workspace");
+    setPickedTab("workspace");
   };
 
   /** A session picked by hand: stay on it unless it is the live one. */
@@ -492,7 +499,8 @@ export default function QuizArena() {
   const handleDeleteSession = async (id: string) => {
     const isConfirmed = await confirm({
       title: "Delete Session?",
-      message: "This will permanently delete this session and all its associated questions and answers. This cannot be undone.",
+      message:
+        "This will permanently delete this session with all its questions and answers, and take the points students earned in it off their totals. This cannot be undone.",
       variant: "danger",
       confirmLabel: "Yes, Delete",
     });
@@ -549,15 +557,15 @@ export default function QuizArena() {
         {/* Universal Tab Selector Bar (Desktop & Mobile) */}
         <div className="border-b border-stone-200 print:hidden">
           <div className="flex items-stretch">
-            {[
+            {([
               { id: "sessions", label: "Sessions", icon: <Layers className="w-4 h-4" /> },
               { id: "workspace", label: "Live Workspace", icon: <Zap className="w-4 h-4" /> },
               { id: "archive", label: "Questions Archive", icon: <Archive className="w-4 h-4" /> },
-            ].map((tab) => (
+            ] satisfies { id: ArenaTab; label: string; icon: React.ReactNode }[]).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as "sessions" | "workspace" | "archive")}
+                onClick={() => setPickedTab(tab.id)}
                 aria-current={activeTab === tab.id ? "true" : undefined}
                 // Icon above the label on phones, so all three fit at 320px.
                 className={`relative flex-1 sm:flex-none flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-12 -mb-px border-b-[3px] border-transparent py-2 px-2 sm:px-5 text-sm font-semibold transition cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-laal-500 ${
@@ -665,6 +673,8 @@ export default function QuizArena() {
                       question={question}
                       submissions={submissions}
                       filter={filter}
+                      pointsText={pointsText}
+                      onPointsTextChange={setPointsText}
                       onGradeAnswer={handleGradeAnswer}
                     />
                   )}
@@ -676,6 +686,7 @@ export default function QuizArena() {
           {activeTab === "archive" && (
             <div className="max-w-xl mx-auto animate-fade-in">
               <QuestionsArchive
+                showStaffStats={isQuizMasterOrAdmin}
                 questions={allQuestions}
                 selectedQuestionId={question?._id || null}
                 sessionAnswers={sessionAnswers}

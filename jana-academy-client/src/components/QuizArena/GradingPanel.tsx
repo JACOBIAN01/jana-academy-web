@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, X } from "lucide-react";
 import { formatDuration, formatIndianTime } from "../../utils/timeFormatter";
@@ -22,11 +22,25 @@ export type SubmissionItem = {
   };
 };
 
+/** The most a correct answer can score; the server enforces the same limit. */
+const MAX_POINTS_PER_ANSWER = 100;
+
+/** The points typed for a correct answer, or null unless a whole number in range. */
+function parsePoints(text: string): number | null {
+  const points = Number(text);
+  return text.trim() !== "" && Number.isInteger(points) && points >= 0 && points <= MAX_POINTS_PER_ANSWER
+    ? points
+    : null;
+}
+
 interface GradingPanelProps {
   session: SessionItem | null;
   question: QuestionItem | null;
   submissions: SubmissionItem[];
   filter: "all" | "pending" | "correct" | "incorrect";
+  /** Points for a correct answer, as typed. Kept by the page so it survives tab switches. */
+  pointsText: string;
+  onPointsTextChange: (text: string) => void;
   onGradeAnswer: (answerId: string, isCorrect: boolean, points: number) => Promise<void>;
 }
 
@@ -35,10 +49,14 @@ export default function GradingPanel({
   question,
   submissions,
   filter,
+  pointsText,
+  onPointsTextChange,
   onGradeAnswer,
 }: GradingPanelProps) {
+  const pointsId = useId();
   const [isSubmitting, setIsSubmitting] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+  const points = parsePoints(pointsText);
 
   if (!session || !question) return null;
 
@@ -51,16 +69,42 @@ export default function GradingPanel({
   });
 
   const handleGrade = async (answerId: string, isCorrect: boolean) => {
+    // A wrong answer scores 0 whatever is typed; a right one needs valid points.
+    if (isCorrect && points === null) return;
     setIsSubmitting(answerId);
     try {
-      await onGradeAnswer(answerId, isCorrect, 10);
+      await onGradeAnswer(answerId, isCorrect, isCorrect ? (points ?? 0) : 0);
     } finally {
       setIsSubmitting(null);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
+      {/* Applies to answers marked correct from now on; marking one again changes its points. */}
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        <label htmlFor={pointsId} className="text-sm font-semibold text-stone-700">
+          Points for a correct answer
+        </label>
+        <input
+          id={pointsId}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={MAX_POINTS_PER_ANSWER}
+          step={1}
+          value={pointsText}
+          onChange={(e) => onPointsTextChange(e.target.value)}
+          aria-invalid={points === null}
+          aria-describedby={points === null ? `${pointsId}-error` : undefined}
+          className="w-20 min-h-11 rounded-sm border border-field px-2.5 text-base sm:text-sm text-stone-800 font-semibold focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden"
+        />
+        {points === null && (
+          <p id={`${pointsId}-error`} className="basis-full text-right text-sm font-semibold text-laal-700">
+            Enter whole points from 0 to {MAX_POINTS_PER_ANSWER}.
+          </p>
+        )}
+      </div>
 
       {/* Submissions Table */}
       <div className="bg-white border border-stone-200 rounded-md overflow-hidden">
@@ -129,8 +173,9 @@ export default function GradingPanel({
                       <button
                         onClick={() => handleGrade(sub._id, false)}
                         disabled={isSubmitting !== null}
-                        title="Mark Incorrect"
-                        className={`w-10 h-10 rounded-sm flex items-center justify-center border transition cursor-pointer ${
+                        title="Mark incorrect"
+                        aria-label={`Mark ${sub.userId.name}'s answer incorrect`}
+                        className={`w-10 h-10 rounded-sm flex items-center justify-center border transition cursor-pointer disabled:cursor-not-allowed ${
                           sub.isCorrect === false
                             ? "bg-laal-100 border-laal-300 text-laal-700"
                             : "border-stone-200 text-stone-500 hover:bg-laal-50 hover:border-laal-200 hover:text-laal-600"
@@ -140,9 +185,12 @@ export default function GradingPanel({
                       </button>
                       <button
                         onClick={() => handleGrade(sub._id, true)}
-                        disabled={isSubmitting !== null}
-                        title="Mark Correct"
-                        className={`w-10 h-10 rounded-sm flex items-center justify-center border transition cursor-pointer ${
+                        disabled={isSubmitting !== null || points === null}
+                        title={points === null ? "Enter the points first" : `Mark correct (${points} points)`}
+                        aria-label={`Mark ${sub.userId.name}'s answer correct${points === null ? "" : `, ${points} points`}`}
+                        className={`w-10 h-10 rounded-sm flex items-center justify-center border transition cursor-pointer disabled:cursor-not-allowed ${
+                          points === null ? "opacity-40" : ""
+                        } ${
                           sub.isCorrect === true
                             ? "bg-emerald-100 border-emerald-300 text-emerald-700"
                             : "border-stone-200 text-stone-500 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-600"

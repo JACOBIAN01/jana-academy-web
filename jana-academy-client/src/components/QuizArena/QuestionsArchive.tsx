@@ -3,6 +3,8 @@ import type { QuestionItem } from "./ActiveQuestionCard";
 import type { SubmissionItem } from "./GradingPanel";
 
 interface QuestionsArchiveProps {
+  /** Submission counts and filters; only quiz staff get the answers they count. */
+  showStaffStats: boolean;
   questions: QuestionItem[];
   selectedQuestionId: string | null;
   sessionAnswers?: SubmissionItem[];
@@ -12,6 +14,7 @@ interface QuestionsArchiveProps {
 }
 
 export default function QuestionsArchive({
+  showStaffStats,
   questions,
   selectedQuestionId,
   sessionAnswers = [],
@@ -28,42 +31,46 @@ export default function QuestionsArchive({
 
   return (
     <div className="space-y-6 w-full max-w-2xl mx-auto">
-      {/* Stats Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:hidden">
-        <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-sm text-stone-500 font-semibold block">Total Submissions</span>
-          <span className="text-2xl font-bold text-stone-800 block mt-1">{totalSubmissions}</span>
-        </div>
-        <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-sm text-stone-500 font-semibold block">Correct</span>
-          <span className="text-2xl font-bold text-emerald-600 block mt-1">{correctCount}</span>
-        </div>
-        <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-sm text-stone-500 font-semibold block">Incorrect</span>
-          <span className="text-2xl font-bold text-laal-600 block mt-1">{incorrectCount}</span>
-        </div>
-        <div className="bg-white border border-stone-200 rounded-md p-4">
-          <span className="text-sm text-stone-500 font-semibold block">Pending</span>
-          <span className="text-2xl font-bold text-amber-600 block mt-1">{pendingCount}</span>
-        </div>
-      </div>
+      {showStaffStats && (
+        <>
+          {/* Stats Summary Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:hidden">
+            <div className="bg-white border border-stone-200 rounded-md p-4">
+              <span className="text-sm text-stone-500 font-semibold block">Total Submissions</span>
+              <span className="text-2xl font-bold text-stone-800 block mt-1">{totalSubmissions}</span>
+            </div>
+            <div className="bg-white border border-stone-200 rounded-md p-4">
+              <span className="text-sm text-stone-500 font-semibold block">Correct</span>
+              <span className="text-2xl font-bold text-emerald-600 block mt-1">{correctCount}</span>
+            </div>
+            <div className="bg-white border border-stone-200 rounded-md p-4">
+              <span className="text-sm text-stone-500 font-semibold block">Incorrect</span>
+              <span className="text-2xl font-bold text-laal-600 block mt-1">{incorrectCount}</span>
+            </div>
+            <div className="bg-white border border-stone-200 rounded-md p-4">
+              <span className="text-sm text-stone-500 font-semibold block">Pending</span>
+              <span className="text-2xl font-bold text-amber-600 block mt-1">{pendingCount}</span>
+            </div>
+          </div>
 
-      {/* Filter Bar */}
-      <div className="flex items-center gap-2 bg-stone-100 p-1.5 rounded-md self-start print:hidden">
-        {(["all", "pending", "correct", "incorrect"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setFilter(t)}
-            className={`px-4 py-1.5 rounded-sm text-sm font-semibold capitalize transition cursor-pointer ${
-              filter === t
-                ? "bg-white text-stone-900 "
-                : "text-stone-500 hover:text-stone-800"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+          {/* Filter Bar */}
+          <div className="flex items-center gap-2 bg-stone-100 p-1.5 rounded-md self-start print:hidden">
+            {(["all", "pending", "correct", "incorrect"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setFilter(t)}
+                className={`px-4 py-1.5 rounded-sm text-sm font-semibold capitalize transition cursor-pointer ${
+                  filter === t
+                    ? "bg-white text-stone-900 "
+                    : "text-stone-500 hover:text-stone-800"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       <aside className="w-full bg-white border border-stone-200 rounded-md p-5 flex flex-col gap-4">
         <div className="flex items-center gap-2 border-b border-stone-200 pb-3">
