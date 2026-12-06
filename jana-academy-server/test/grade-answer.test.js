@@ -4,15 +4,21 @@ const { mockReq, mockRes, fakeDoc, objectId } = require("./support");
 const Answer = require("../src/Schema/answerSchema");
 const User = require("../src/Schema/userSchema");
 const Question = require("../src/Schema/questionSchema");
+const Session = require("../src/Schema/sessionSchema");
 const { gradeAnswer } = require("../src/Controllers/quiz_controller");
 
 const grader = fakeDoc({ role: "Quiz_Master" });
 
 /**
  * Stubs the models for one grading. `stored` is the answer as it is in the
- * database; `conflict` makes the compare-and-set update find nothing.
+ * database; `conflict` makes the compare-and-set update find nothing. The
+ * question is revealed unless `questionStatus` says otherwise, so the
+ * student hears about the grade at once.
  */
-function setup(t, { stored, conflict = false, studentPointsAfter = 0 }) {
+function setup(
+  t,
+  { stored, conflict = false, studentPointsAfter = 0, questionStatus = "revealed", sessionStatus = "Started" }
+) {
   const sessionId = objectId();
   const answer = stored && fakeDoc({ userId: objectId(), questionId: objectId(), ...stored });
   const userUpdates = [];
@@ -29,7 +35,8 @@ function setup(t, { stored, conflict = false, studentPointsAfter = 0 }) {
     userUpdates.push({ filter, pipeline, options });
     return { points: studentPointsAfter };
   });
-  t.mock.method(Question, "findById", async () => ({ sessionId }));
+  t.mock.method(Question, "findById", async () => ({ sessionId, status: questionStatus }));
+  t.mock.method(Session, "findById", async () => ({ _id: sessionId, status: sessionStatus }));
 
   return { answer, sessionId, userUpdates, answerUpdates };
 }
@@ -95,6 +102,31 @@ describe("gradeAnswer", () => {
     assert.equal(event.payload.pointsAwarded, 10);
     assert.equal(event.payload.sessionId, String(sessionId));
     assert.ok(req.emitted.some((e) => e.room === "quiz-arena-staff" && e.payload.type === "answer-graded"));
+  });
+
+  it("keeps the grade from the student until the answer is revealed", async (t) => {
+    const { answer } = setup(t, {
+      stored: { isCorrect: null, pointsAwarded: 0 },
+      questionStatus: "closed",
+    });
+    const { req, res } = await grade(answer._id, { isCorrect: true, points: 10 });
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(studentEvent(req), undefined);
+    const staffEvent = req.emitted.find((e) => e.payload.type === "answer-graded");
+    assert.equal(staffEvent.room, "quiz-arena-staff");
+    assert.equal(staffEvent.payload.isCorrect, true);
+    assert.equal(staffEvent.payload.pointsAwarded, 10);
+  });
+
+  it("tells the student at once once the quiz has ended", async (t) => {
+    const { answer } = setup(t, {
+      stored: { isCorrect: null, pointsAwarded: 0 },
+      questionStatus: "closed",
+      sessionStatus: "Ended",
+    });
+    const { req } = await grade(answer._id, { isCorrect: false });
+    assert.equal(studentEvent(req).payload.isCorrect, false);
   });
 
   it("applies only the difference when a grade changes", async (t) => {

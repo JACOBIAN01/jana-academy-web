@@ -65,7 +65,11 @@ describe("createSession", () => {
     assert.equal(res.body.session.name, "Round 2");
     assert.equal(res.body.session.status, "Created");
     assert.deepEqual(retired.mock.calls[0].arguments, [{ isActive: true }, { isActive: false }]);
-    assert.deepEqual(closed.mock.calls[0].arguments, [{ isActive: true }, { isActive: false }]);
+    const [filter, update] = closed.mock.calls[0].arguments;
+    assert.deepEqual(filter, { isActive: true });
+    assert.equal(update.$set.status, "closed");
+    assert.equal(update.$set.isActive, false);
+    assert.ok(update.$set.closedAt instanceof Date);
     assert.deepEqual(broadcasts(req), ["session-created"]);
   });
 });
@@ -128,10 +132,13 @@ describe("endSession", () => {
     assert.equal(res.statusCode, 200);
     assert.equal(session.status, "Ended");
     assert.ok(session.endTime instanceof Date);
-    assert.deepEqual(closed.mock.calls[0].arguments, [
-      { sessionId: session._id, isActive: true },
-      { isActive: false },
-    ]);
+    const [filter, update] = closed.mock.calls[0].arguments;
+    assert.deepEqual(filter, { sessionId: session._id, isActive: true });
+    assert.deepEqual({ ...update.$set, closedAt: undefined }, {
+      isActive: false,
+      status: "closed",
+      closedAt: undefined,
+    });
     assert.deepEqual(broadcasts(req), ["session-ended"]);
   });
 });

@@ -1,13 +1,12 @@
 import { formatDuration, formatIndianTime } from "../../utils/timeFormatter";
-import type { SessionItem } from "./QuizArenaSidebar";
-import type { QuestionItem } from "./ActiveQuestionCard";
-import type { SubmissionItem } from "./GradingPanel";
+import { sortQuestions } from "./quizOrder";
+import type { QuestionItem, SessionItem, SubmissionItem } from "./types";
 import { Check, X, Hourglass } from "lucide-react";
 
 interface SessionPrintReportProps {
   session: SessionItem;
-  allQuestions: QuestionItem[];
-  sessionAnswers: SubmissionItem[];
+  questions: QuestionItem[];
+  answers: SubmissionItem[];
 }
 
 /**
@@ -16,9 +15,11 @@ interface SessionPrintReportProps {
  */
 export default function SessionPrintReport({
   session,
-  allQuestions,
-  sessionAnswers,
+  questions,
+  answers: sessionAnswers,
 }: SessionPrintReportProps) {
+  // Questions asked, numbered as in the quiz; drafts never reached players.
+  const allQuestions = sortQuestions(questions).filter((q) => q.status !== "draft");
   // Session-wide statistics
   const totalSubmissions = sessionAnswers.length;
   const correctCount = sessionAnswers.filter((s) => s.isCorrect === true).length;
@@ -94,8 +95,9 @@ export default function SessionPrintReport({
         <div className="space-y-2 bg-stone-50 p-4 rounded-sm border border-stone-200">
           {allQuestions.map((q, idx) => (
             <div key={q._id} className="text-xs text-stone-700 font-medium">
-              <span className="font-bold text-stone-900 mr-2">Q{allQuestions.length - idx}:</span>
+              <span className="font-bold text-stone-900 mr-2">Q{idx + 1}:</span>
               {q.questionText}
+              {q.answer && <span className="block pl-7 text-stone-600">Answer: {q.answer}</span>}
             </div>
           ))}
           {allQuestions.length === 0 && (
@@ -133,7 +135,7 @@ export default function SessionPrintReport({
               <th className="py-2 px-3">Rank</th>
               <th className="py-2 px-3">Student Name</th>
               {allQuestions.map((q, idx) => (
-                <th key={q._id} className="py-2 px-3 text-center">Q{allQuestions.length - idx}</th>
+                <th key={q._id} className="py-2 px-3 text-center">Q{idx + 1}</th>
               ))}
               <th className="py-2 px-3 text-right">Total Score</th>
             </tr>

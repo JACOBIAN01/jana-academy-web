@@ -16,6 +16,7 @@ const {
   endSession,
   getAllSessions,
   getSessionDetails,
+  getSessionLeaderboard,
   deleteSession,
 } = require("../Controllers/session_controller");
 const {
@@ -29,6 +30,13 @@ const banners = require("../Controllers/banner_controller");
 const {
   getActiveQuestion,
   createQuestion,
+  releaseQuestion,
+  updateQuestion,
+  deleteQuestion,
+  moveQuestion,
+  openQuestion,
+  closeQuestion,
+  revealQuestion,
   submitAnswer,
   getAnswersForGrading,
   gradeAnswer,
@@ -160,8 +168,8 @@ router.delete(
   banners.upcoming.deleteBanner
 );
 
-// Live Quiz Arena question (Home's "Test Your Knowledge"). Questions are only
-// released through POST /sessions/:sessionId/question.
+// Live Quiz Arena question (Home's "Test Your Knowledge"). Questions are
+// added and run through the /sessions and /questions routes below.
 router.get("/question/active", verifyFirebaseToken, requireDbUser, getActiveQuestion);
 router.post("/question/answers", verifyFirebaseToken, requireDbUser, submitAnswer);
 
@@ -250,6 +258,7 @@ router.patch(
 router.get("/sessions", verifyFirebaseToken, requireDbUser, getAllSessions);
 router.get("/sessions/active", verifyFirebaseToken, requireDbUser, getActiveSession);
 router.get("/sessions/:id", verifyFirebaseToken, requireDbUser, getSessionDetails);
+router.get("/sessions/:id/leaderboard", verifyFirebaseToken, requireDbUser, getSessionLeaderboard);
 router.post(
   "/sessions",
   verifyFirebaseToken,
@@ -268,11 +277,40 @@ router.post(
   authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
   endSession
 );
+// A draft, or `open: true` to ask it at once.
+router.post(
+  "/sessions/:sessionId/questions",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  createQuestion
+);
+// The older route: adds a question and opens it at once.
 router.post(
   "/sessions/:sessionId/question",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
-  createQuestion
+  releaseQuestion
+);
+// A question's place in the quiz loop: draft → open → closed → revealed.
+for (const [path, handler] of [
+  ["/questions/:id/move", moveQuestion],
+  ["/questions/:id/open", openQuestion],
+  ["/questions/:id/close", closeQuestion],
+  ["/questions/:id/reveal", revealQuestion],
+]) {
+  router.post(path, verifyFirebaseToken, authorizeRoles("Admin", "Super_Admin", "Quiz_Master"), handler);
+}
+router.patch(
+  "/questions/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  updateQuestion
+);
+router.delete(
+  "/questions/:id",
+  verifyFirebaseToken,
+  authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  deleteQuestion
 );
 router.delete(
   "/sessions/:id",

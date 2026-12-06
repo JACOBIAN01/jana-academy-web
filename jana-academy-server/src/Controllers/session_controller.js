@@ -2,12 +2,33 @@ const Session = require("../Schema/sessionSchema");
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
-const { isValidObjectId, readText } = require("../Utils/validate");
+const { readText } = require("../Utils/validate");
 const { broadcastQuizEvent } = require("../Realtime/quizArena");
+const { findCurrentQuestion } = require("./quiz_controller");
+const {
+  isQuizStaff,
+  questionStatus,
+  sortQuestions,
+  gradesVisible,
+  questionForStaff,
+  questionForPlayers,
+  answerForPlayer,
+  rankRows,
+} = require("../Utils/quizRules");
 
 const MAX_SESSION_NAME_LENGTH = 120;
 // Every signed-in user sees sessions; they only need to know who ran one.
 const CREATOR_FIELDS = "name";
+// The most players a leaderboard lists.
+const MAX_LEADERBOARD_ROWS = 500;
+
+/** Closes every open question matching `filter`, so none keeps taking answers. */
+function closeOpenQuestions(filter) {
+  return Question.updateMany(
+    { ...filter, isActive: true },
+    { $set: { isActive: false, status: "closed", closedAt: new Date() } }
+  );
+}
 
 async function getActiveSession(req, res) {
   try {
@@ -16,16 +37,20 @@ async function getActiveSession(req, res) {
       return res.status(200).json({ session: null, question: null, userAnswer: null });
     }
 
-    const question = await Question.findOne({ sessionId: session._id, isActive: true });
-    let userAnswer = null;
-    if (question) {
-      userAnswer = await Answer.findOne({
-        questionId: question._id,
-        userId: req.mongoUser._id,
-      });
+    const question = await findCurrentQuestion(session);
+    if (!question) {
+      return res.status(200).json({ session, question: null, userAnswer: null });
+    }
+    if (isQuizStaff(req.mongoUser)) {
+      return res.status(200).json({ session, question: questionForStaff(question), userAnswer: null });
     }
 
-    return res.status(200).json({ session, question, userAnswer });
+    const answer = await Answer.findOne({ questionId: question._id, userId: req.mongoUser._id });
+    return res.status(200).json({
+      session,
+      question: questionForPlayers(question),
+      userAnswer: answer ? answerForPlayer(answer, gradesVisible(question, session)) : null,
+    });
   } catch (error) {
     console.error("Get Active Session Error:", error);
     return res.status(500).json({ message: "Failed to fetch active session" });
@@ -54,7 +79,7 @@ async function createSession(req, res) {
     // Set all previous sessions to inactive, and close any question still
     // open in them so it cannot keep accepting answers.
     await Session.updateMany({ isActive: true }, { isActive: false });
-    await Question.updateMany({ isActive: true }, { isActive: false });
+    await closeOpenQuestions({});
 
     const session = await Session.create({
       // Stored as plain text; React escapes it when rendering.
@@ -123,8 +148,8 @@ async function endSession(req, res) {
     session.endTime = new Date();
     await session.save();
 
-    // Mark active question in ended session as inactive
-    await Question.updateMany({ sessionId: session._id, isActive: true }, { isActive: false });
+    // Stop taking answers. Closed questions can still be revealed afterwards.
+    await closeOpenQuestions({ sessionId: session._id });
 
     broadcastQuizEvent(req, { type: "session-ended", sessionId: String(session._id) });
 
@@ -150,6 +175,11 @@ async function getAllSessions(req, res) {
   }
 }
 
+/**
+ * One session with its questions in quiz order. Quiz staff get everything,
+ * drafts and answers included. Players get the questions asked so far, with
+ * answers only once revealed, and their own answers.
+ */
 async function getSessionDetails(req, res) {
   try {
     const { id } = req.params;
@@ -158,61 +188,115 @@ async function getSessionDetails(req, res) {
       return res.status(404).json({ message: "Session not found" });
     }
 
-    const allQuestions = await Question.find({ sessionId: session._id }).sort({ createdAt: -1 });
+    const questions = sortQuestions(await Question.find({ sessionId: session._id }));
+    // Players see how long the quiz is, though not the questions to come.
+    const sessionOut = { ...session.toObject(), totalQuestions: questions.length };
 
-    const { questionId } = req.query;
-    if (questionId !== undefined && !isValidObjectId(questionId)) {
-      return res.status(400).json({ message: "questionId is invalid" });
+    if (isQuizStaff(req.mongoUser)) {
+      const answers =
+        questions.length > 0
+          ? await Answer.find({ questionId: { $in: questions.map((q) => q._id) } })
+              .populate("userId", "name email photoURL")
+              .sort({ createdAt: 1 })
+          : [];
+      return res.status(200).json({
+        session: sessionOut,
+        questions: questions.map(questionForStaff),
+        answers,
+      });
     }
 
-    // Use the requested question only if it belongs to this session; otherwise
-    // fall back to the active question, then the latest released one.
-    const requestedQuestion = questionId
-      ? allQuestions.find((q) => q._id.toString() === questionId)
-      : undefined;
-    const question =
-      requestedQuestion || allQuestions.find((q) => q.isActive) || allQuestions[0] || null;
-
-    let userAnswer = null;
-    let submissions = [];
-
-    const isQuizMasterOrAdmin =
-      req.mongoUser.role === "Admin" ||
-      req.mongoUser.role === "Super_Admin" ||
-      req.mongoUser.role === "Quiz_Master";
-
-    let sessionAnswers = [];
-    if (isQuizMasterOrAdmin && allQuestions.length > 0) {
-      const allQuestionIds = allQuestions.map((q) => q._id);
-      sessionAnswers = await Answer.find({ questionId: { $in: allQuestionIds } })
-        .populate("userId", "name email photoURL points")
-        .sort({ createdAt: 1 });
-    }
-
-    if (question) {
-      if (isQuizMasterOrAdmin) {
-        submissions = await Answer.find({ questionId: question._id })
-          .populate("userId", "name email photoURL points")
-          .sort({ createdAt: 1 });
-      } else {
-        userAnswer = await Answer.findOne({
-          questionId: question._id,
-          userId: req.mongoUser._id,
-        });
-      }
-    }
-
+    const asked = questions.filter((q) => questionStatus(q) !== "draft");
+    const mine =
+      asked.length > 0
+        ? await Answer.find({
+            questionId: { $in: asked.map((q) => q._id) },
+            userId: req.mongoUser._id,
+          })
+        : [];
+    const askedById = new Map(asked.map((q) => [String(q._id), q]));
     return res.status(200).json({
-      session,
-      allQuestions,
-      question, // This is the selected or active question
-      userAnswer,
-      submissions: isQuizMasterOrAdmin ? submissions : undefined,
-      sessionAnswers: isQuizMasterOrAdmin ? sessionAnswers : undefined,
+      session: sessionOut,
+      questions: asked.map(questionForPlayers),
+      myAnswers: mine.map((answer) =>
+        answerForPlayer(answer, gradesVisible(askedById.get(String(answer.questionId)), session))
+      ),
     });
   } catch (error) {
     console.error("Get Session Details Error:", error);
     return res.status(500).json({ message: "Failed to fetch session details" });
+  }
+}
+
+/**
+ * Players ranked by points in one session, ties broken by less time spent on
+ * their correct answers. Players only count marks they may already see, so
+ * the leaderboard never gives away an answer before its reveal.
+ */
+async function getSessionLeaderboard(req, res) {
+  try {
+    const { id } = req.params;
+    const session = await Session.findById(id, { status: 1 });
+    if (!session) {
+      return res.status(404).json({ message: "Session not found" });
+    }
+
+    const staff = isQuizStaff(req.mongoUser);
+    const questions = await Question.find(
+      { sessionId: session._id },
+      { status: 1, isActive: 1 }
+    );
+    const asked = questions.filter((q) => questionStatus(q) !== "draft");
+    const counted = asked.filter((q) => staff || gradesVisible(q, session));
+
+    const isCorrect = { $eq: ["$isCorrect", true] };
+    const totals =
+      counted.length > 0
+        ? await Answer.aggregate([
+            { $match: { questionId: { $in: counted.map((q) => q._id) } } },
+            {
+              $group: {
+                _id: "$userId",
+                points: { $sum: { $cond: [isCorrect, "$pointsAwarded", 0] } },
+                correct: { $sum: { $cond: [isCorrect, 1, 0] } },
+                answered: { $sum: 1 },
+                time: { $sum: { $cond: [isCorrect, { $ifNull: ["$timeTaken", 0] }, 0] } },
+              },
+            },
+            { $sort: { points: -1, time: 1, _id: 1 } },
+            { $limit: MAX_LEADERBOARD_ROWS },
+          ])
+        : [];
+
+    const users = await User.find(
+      { _id: { $in: totals.map((row) => row._id) } },
+      { name: 1, photoURL: 1 }
+    );
+    const usersById = new Map(users.map((u) => [String(u._id), u]));
+    const rows = rankRows(
+      totals.map(({ _id, points, correct, answered, time }) => {
+        const user = usersById.get(String(_id));
+        return {
+          userId: String(_id),
+          name: (user && user.name) || "Player",
+          photoURL: (user && user.photoURL) || "",
+          points,
+          correct,
+          answered,
+          time,
+        };
+      })
+    );
+
+    return res.status(200).json({
+      rows,
+      // "After 3 of 4 questions": how many questions the totals include.
+      countedQuestions: counted.length,
+      askedQuestions: asked.length,
+    });
+  } catch (error) {
+    console.error("Get Session Leaderboard Error:", error);
+    return res.status(500).json({ message: "Failed to fetch the leaderboard" });
   }
 }
 
@@ -298,5 +382,6 @@ module.exports = {
   endSession,
   getAllSessions,
   getSessionDetails,
+  getSessionLeaderboard,
   deleteSession,
 };

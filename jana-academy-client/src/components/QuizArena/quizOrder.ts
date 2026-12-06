@@ -1,0 +1,37 @@
+import type { QuestionItem } from "./types";
+
+const time = (date: string | null | undefined) => (date ? new Date(date).getTime() : 0);
+
+/**
+ * Questions in quiz order, the same rule the server uses: those already
+ * asked, in the order they were asked, then the drafts as arranged. A
+ * question's number is its place in this list.
+ */
+export function sortQuestions(questions: QuestionItem[]): QuestionItem[] {
+  const asked = questions.filter((q) => q.status !== "draft");
+  const drafts = questions.filter((q) => q.status === "draft");
+  asked.sort((a, b) => time(a.openedAt ?? a.createdAt) - time(b.openedAt ?? b.createdAt));
+  drafts.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || time(a.createdAt) - time(b.createdAt));
+  return [...asked, ...drafts];
+}
+
+/** Points a correct answer earns when the question doesn't say. */
+export const DEFAULT_POINTS = 10;
+
+/** The most a correct answer can score; the server enforces the same limit. */
+export const MAX_POINTS_PER_ANSWER = 100;
+
+/** Typed points, or null unless a whole number from 0 to the maximum. */
+export function parsePoints(text: string): number | null {
+  const points = Number(text);
+  return text.trim() !== "" && Number.isInteger(points) && points >= 0 && points <= MAX_POINTS_PER_ANSWER
+    ? points
+    : null;
+}
+
+export const STATUS_LABELS: Record<QuestionItem["status"], string> = {
+  draft: "Not asked yet",
+  open: "Taking answers",
+  closed: "Answers closed",
+  revealed: "Answer revealed",
+};

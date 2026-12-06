@@ -3,8 +3,11 @@ const User = require("../Schema/userSchema");
 
 // Everyone on the Quiz Arena page: session changes and released questions.
 const QUIZ_ROOM = "quiz-arena-room";
-// Quiz masters and admins: student submissions and grading activity.
+// Quiz masters and admins: drafts, answer keys, submissions and grading.
 const STAFF_ROOM = "quiz-arena-staff";
+// Everyone else: questions as players may see them, without answers until
+// the reveal.
+const PLAYER_ROOM = "quiz-arena-players";
 const STAFF_ROLES = ["Admin", "Super_Admin", "Quiz_Master"];
 
 const userRoom = (userId) => `quiz-user:${userId}`;
@@ -46,11 +49,8 @@ function setupQuizArenaSocket(io) {
 
         const isStaff = STAFF_ROLES.includes(user.role);
         socket.join([QUIZ_ROOM, userRoom(user._id)]);
-        if (isStaff) {
-          socket.join(STAFF_ROOM);
-        } else {
-          socket.leave(STAFF_ROOM);
-        }
+        socket.join(isStaff ? STAFF_ROOM : PLAYER_ROOM);
+        socket.leave(isStaff ? PLAYER_ROOM : STAFF_ROOM);
         return reply({ ok: true });
       } catch (error) {
         console.error("Quiz Arena join failed:", error);
@@ -72,6 +72,12 @@ function notifyQuizStaff(req, event) {
   if (io) io.to(STAFF_ROOM).emit("quiz-event", event);
 }
 
+/** Everyone in Quiz Arena except quiz staff. */
+function notifyQuizPlayers(req, event) {
+  const io = req.app.get("io");
+  if (io) io.to(PLAYER_ROOM).emit("quiz-event", event);
+}
+
 /** One student, on every device where they have Quiz Arena open. */
 function notifyQuizUser(req, userId, event) {
   const io = req.app.get("io");
@@ -82,5 +88,6 @@ module.exports = {
   setupQuizArenaSocket,
   broadcastQuizEvent,
   notifyQuizStaff,
+  notifyQuizPlayers,
   notifyQuizUser,
 };

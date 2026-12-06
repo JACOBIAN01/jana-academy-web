@@ -11,6 +11,10 @@ import GoogleSignIn from "../Auth/GoogleSignIn";
 type QuestionItem = {
   _id: string;
   questionText: string;
+  status: "open" | "closed" | "revealed";
+  /** Only once revealed. */
+  answer?: string;
+  explanation?: string;
 } | null;
 
 type AnswerItem = {
@@ -40,16 +44,28 @@ export default function TestYourKnowledge() {
   // to restore the session, and load again when a different user signs in.
   useEffect(() => {
     if (loading || !user) return;
+    let latest = 0;
     let ignore = false;
-    api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active")
-      .then((data) => {
-        if (ignore) return;
-        setQuestion(data.question);
-        setUserAnswer(data.userAnswer);
-      })
-      .catch((err) => console.error("Failed to load live question:", err));
+    const load = () => {
+      const request = ++latest;
+      api<{ question: QuestionItem; userAnswer: AnswerItem }>("/question/active")
+        .then((data) => {
+          if (ignore || request !== latest) return;
+          setQuestion(data.question);
+          setUserAnswer(data.userAnswer);
+        })
+        .catch((err) => console.error("Failed to load live question:", err));
+    };
+    load();
+    // This box doesn't follow the quiz live, so catch up whenever the player
+    // comes back to the tab: the question may have closed or been revealed.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       ignore = true;
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [loading, user]);
 
@@ -64,7 +80,7 @@ export default function TestYourKnowledge() {
         body: { questionId: question?._id, answerText: answerText.trim() },
       });
       setAnswerText("");
-      addToast("Answer submitted successfully!", "success");
+      addToast("Answer sent.", "success");
       await fetchActiveQuestion().catch((err) =>
         console.error("Failed to refresh live question:", err)
       );
@@ -87,7 +103,7 @@ export default function TestYourKnowledge() {
             </h2>
             <Kantha className="mt-2 w-20" />
             <p className="mt-2 text-sm text-stone-600">
-              Answer the live Quiz Arena question and win streak points!
+              Answer the live Quiz Arena question and win points.
             </p>
           </div>
 
@@ -95,7 +111,7 @@ export default function TestYourKnowledge() {
             !loading && (
               <div className="text-center py-6 space-y-4">
                 <p className="text-stone-600 font-medium">
-                  Sign in to see the live question and answer it for streak points.
+                  Sign in to see the live question and answer it for points.
                 </p>
                 <GoogleSignIn compact />
               </div>
@@ -108,6 +124,16 @@ export default function TestYourKnowledge() {
                   {question.questionText}
                 </p>
               </div>
+
+              {question.status === "revealed" && (
+                <div className="rounded-sm border-2 border-zari-500 bg-zari-50 px-5 py-4">
+                  <p className="text-sm font-semibold text-zari-800">Answer</p>
+                  <p className="mt-1 whitespace-pre-line font-display text-xl text-stone-900">{question.answer}</p>
+                  {question.explanation && (
+                    <p className="mt-2 whitespace-pre-line text-sm text-stone-700">{question.explanation}</p>
+                  )}
+                </div>
+              )}
 
               {userAnswer ? (
                 <div className="space-y-4">
@@ -124,8 +150,9 @@ export default function TestYourKnowledge() {
                     <div className="flex items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-sm p-4 text-sm font-semibold">
                       <Clock className="w-5 h-5 flex-shrink-0 animate-pulse-brief" />
                       <p>
-                        Evaluation Pending: An admin will grade your response
-                        shortly. Keep checking your streak points!
+                        {question.status === "revealed"
+                          ? "Your answer hasn't been marked yet. Your result appears here when it is."
+                          : "Answer sent. Your result shows once the answer is revealed."}
                       </p>
                     </div>
                   )}
@@ -133,32 +160,33 @@ export default function TestYourKnowledge() {
                   {userAnswer.isCorrect === true && (
                     <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-sm p-4 text-sm font-semibold">
                       <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                      <p>
-                        Excellent Work! Your answer was correct. You have been
-                        awarded <span className="underline">{userAnswer.pointsAwarded} Streak Points</span>.
-                      </p>
+                      <p>Correct! You earned {userAnswer.pointsAwarded} points.</p>
                     </div>
                   )}
 
                   {userAnswer.isCorrect === false && (
                     <div className="flex items-center gap-3 bg-laal-50 border border-laal-200 text-laal-800 rounded-sm p-4 text-sm font-semibold">
                       <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-                      <p>
-                        Incorrect response. Don't worry! Try again with tomorrow's question.
-                      </p>
+                      <p>Not this time. Try the next question!</p>
                     </div>
                   )}
                 </div>
               ) : canReleaseQuestions ? (
-                /* Staff grade answers in Quiz Arena instead of submitting one */
+                /* Staff mark answers in Quiz Arena instead of sending one */
                 <div className="text-center py-4">
                   <Link
                     to="/quiz-arena"
                     className="inline-block bg-laal-600 hover:bg-laal-700 text-white font-semibold px-5 py-2.5 rounded-sm transition"
                   >
-                    Grade answers in Quiz Arena
+                    Mark answers in Quiz Arena
                   </Link>
                 </div>
+              ) : question.status !== "open" ? (
+                <p className="text-sm font-semibold text-stone-600">
+                  {question.status === "closed"
+                    ? "Answers are closed for this question. The answer will be revealed soon."
+                    : "You didn't answer this one. Watch for the next question!"}
+                </p>
               ) : (
                 /* Submission Form */
                 <form onSubmit={handleSubmitAnswer} className="space-y-4">
@@ -169,18 +197,31 @@ export default function TestYourKnowledge() {
                     value={answerText}
                     maxLength={2000}
                     onChange={(e) => setAnswerText(e.target.value)}
-                    placeholder="Write your answer description here..."
+                    aria-describedby="tyk-answer-hint"
                     className="khata w-full rounded-sm border border-field focus:border-laal-500 focus:ring-1 focus:ring-laal-500 focus:outline-hidden text-base sm:text-sm leading-7 text-stone-800"
                   />
+                  <p id="tyk-answer-hint" className="text-sm text-stone-600">
+                    You can send one answer. It can't be changed after you send it.
+                  </p>
                   <button
                     type="submit"
                     disabled={isSubmitting}
                     className="inline-flex items-center gap-2 bg-laal-600 hover:bg-laal-700 text-white font-semibold px-6 py-3 rounded-sm transition disabled:bg-laal-300 cursor-pointer"
                   >
-                    <Send className="w-4 h-4" />
-                    {isSubmitting ? "Submitting..." : "Submit Answer"}
+                    <Send aria-hidden="true" className="w-4 h-4" />
+                    {isSubmitting ? "Sending..." : "Send answer"}
                   </button>
                 </form>
+              )}
+
+              {!canReleaseQuestions && question.status !== "revealed" && (
+                <p className="text-sm text-stone-600">
+                  This box doesn't update by itself.{" "}
+                  <Link to="/quiz-arena" className="font-semibold text-laal-700 underline underline-offset-2 hover:text-laal-800">
+                    Follow the quiz live in Quiz Arena
+                  </Link>{" "}
+                  to see the answer the moment it's revealed.
+                </p>
               )}
             </div>
           ) : (
@@ -194,7 +235,7 @@ export default function TestYourKnowledge() {
                   to="/quiz-arena"
                   className="mt-4 inline-block bg-laal-600 hover:bg-laal-700 text-white font-semibold px-5 py-2.5 rounded-sm transition"
                 >
-                  Release a Question in Quiz Arena
+                  Open a question in Quiz Arena
                 </Link>
               )}
             </div>

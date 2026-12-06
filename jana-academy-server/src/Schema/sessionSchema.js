@@ -21,6 +21,11 @@ const sessionSchema = new mongoose.Schema(
       type: Boolean,
       default: true, // Only one session can be active/live globally
     },
+    // The question on players' screens: the one opened most recently.
+    currentQuestionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Question",
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

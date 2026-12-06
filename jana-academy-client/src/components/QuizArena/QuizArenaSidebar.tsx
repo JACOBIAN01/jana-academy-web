@@ -1,17 +1,5 @@
 import { Calendar, FileText, Layers, Trash2, CheckCircle2, Clock3 } from "lucide-react";
-
-export type SessionItem = {
-  _id: string;
-  name: string;
-  status: "Created" | "Started" | "Ended";
-  isActive: boolean;
-  startTime?: string;
-  endTime?: string;
-  createdAt: string;
-  createdBy: {
-    name: string;
-  };
-};
+import type { SessionItem } from "./types";
 
 interface QuizArenaSidebarProps {
   sessions: SessionItem[];
@@ -34,7 +22,7 @@ const statusConfig = {
     className: "bg-emerald-50 text-emerald-700 border border-emerald-200",
   },
   Created: {
-    label: "Scheduled",
+    label: "Not started",
     icon: <Clock3 className="w-3 h-3" />,
     className: "bg-amber-50 text-amber-700 border border-amber-200",
   },
@@ -57,8 +45,8 @@ export default function QuizArenaSidebar({
           <Layers className="w-4 h-4 text-laal-600" />
         </div>
         <div>
-          <h2 className="text-sm font-bold text-stone-900 leading-tight">Quiz Sessions</h2>
-          <p className="text-xs text-stone-500 font-semibold">{sessions.length} session{sessions.length !== 1 ? "s" : ""}</p>
+          <h2 className="text-sm font-bold text-stone-900 leading-tight">Quizzes</h2>
+          <p className="text-xs text-stone-600 font-semibold">{sessions.length} {sessions.length === 1 ? "quiz" : "quizzes"}</p>
         </div>
       </div>
 
@@ -67,7 +55,7 @@ export default function QuizArenaSidebar({
       <div>
         {sessions.length === 0 ? (
           <div className="text-center py-8 text-xs text-stone-500 font-semibold">
-            No quiz sessions yet.
+            No quizzes yet.
           </div>
         ) : (
           <ul className="divide-y divide-stone-200">
@@ -118,7 +106,7 @@ export default function QuizArenaSidebar({
                           type="button"
                           onClick={() => onExportSession(session)}
                           className="grid h-10 w-10 place-items-center rounded-sm text-stone-500 hover:text-laal-600 hover:bg-laal-50 transition cursor-pointer"
-                          title="Export PDF Report"
+                          title="Export PDF report"
                           aria-label={`Export PDF report for ${session.name}`}
                         >
                           <FileText className="w-4 h-4" />
@@ -129,8 +117,8 @@ export default function QuizArenaSidebar({
                           type="button"
                           onClick={() => onDeleteSession(session._id)}
                           className="grid h-10 w-10 place-items-center rounded-sm text-stone-500 hover:text-laal-600 hover:bg-laal-50 transition cursor-pointer"
-                          title="Delete Session"
-                          aria-label={`Delete session ${session.name}`}
+                          title="Delete quiz"
+                          aria-label={`Delete quiz ${session.name}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

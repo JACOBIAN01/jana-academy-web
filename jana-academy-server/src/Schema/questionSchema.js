@@ -1,5 +1,8 @@
 const mongoose = require("mongoose");
 
+// See Utils/quizRules.js for how a question moves through these.
+const QUESTION_STATUSES = ["draft", "open", "closed", "revealed"];
+
 const questionSchema = new mongoose.Schema(
   {
     questionText: {
@@ -11,13 +14,49 @@ const questionSchema = new mongoose.Schema(
       ref: "Session",
       required: true,
     },
+    // No default: questions saved before statuses existed have none, and a
+    // default would be applied to them on load. quizRules.questionStatus
+    // works their status out from isActive.
+    status: {
+      type: String,
+      enum: QUESTION_STATUSES,
+    },
+    // The answer shown to players at the reveal, and to graders all along.
+    answer: {
+      type: String,
+    },
+    // Shown with the answer at the reveal.
+    explanation: {
+      type: String,
+    },
+    // Points for a correct answer; graders start from this.
+    points: {
+      type: Number,
+      min: 0,
+    },
+    // A draft's place among the drafts. Asked questions are ordered by openedAt.
+    order: {
+      type: Number,
+    },
+    openedAt: {
+      type: Date,
+    },
+    closedAt: {
+      type: Date,
+    },
+    revealedAt: {
+      type: Date,
+    },
+    // When answers started counting time. Equal to openedAt for questions
+    // asked from drafts; kept because timeTaken is measured from it.
     releasedAt: {
       type: Date,
-      default: Date.now,
     },
+    // True only while the question is open, kept in step with status for
+    // older code paths and questions saved before statuses existed.
     isActive: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     uploadedBy: {
       type: mongoose.Schema.Types.ObjectId,
@@ -30,6 +69,11 @@ const questionSchema = new mongoose.Schema(
 
 questionSchema.index({ sessionId: 1 });
 questionSchema.index({ isActive: 1 });
+// At most one open question per session, even if two quiz masters press
+// "Open" at the same moment.
+questionSchema.index(
+  { sessionId: 1, status: 1 },
+  { unique: true, partialFilterExpression: { status: "open" }, name: "one_open_question_per_session" }
+);
 
 module.exports = mongoose.model("Question", questionSchema);
-
