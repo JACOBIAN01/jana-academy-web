@@ -4,6 +4,7 @@ import Kantha from "../UI/Kantha";
 import NewsCard, { type NewsArticle } from "./NewsCard";
 import NewsCardSkeleton from "./NewsCardSkeleton";
 import { api } from "../../utils/api";
+import { takeEarlyRequest } from "../../utils/homeEarlyLoad";
 
 // relative: the cards' screen-reader-only link text is positioned, and it
 // must be clipped by this row, or phones can scroll the whole page sideways.
@@ -21,7 +22,10 @@ export default function News() {
     let cancelled = false;
     async function loadNews() {
       try {
-        const data = await api<{ results?: unknown }>("/news", { auth: false });
+        // The first try can use the copy fetched as the site opened; a retry
+        // always asks again.
+        const data = await ((attempt === 0 && takeEarlyRequest<{ results?: unknown }>("/news")) ||
+          api<{ results?: unknown }>("/news", { auth: false }));
         if (cancelled) return;
         setNews(Array.isArray(data?.results) ? (data.results as NewsArticle[]) : []);
         setStatus("ready");

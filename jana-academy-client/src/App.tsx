@@ -2,17 +2,24 @@ import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import AlponaLoader from "./components/UI/AlponaLoader";
 import PageErrorBoundary from "./components/UI/PageErrorBoundary";
+import LaalPaarOpening from "./components/Opening/LaalPaarOpening";
 import { recordPageView, startWebVitalsReporting } from "./analytics";
 import { pagePath } from "./utils/pagePath";
+import { startHomeEarlyLoad } from "./utils/homeEarlyLoad";
 
 // Each page is its own chunk, fetched the first time its route is visited.
-const Home = lazy(() => import("./pages/Home"));
+const loadHome = () => import("./pages/Home");
+const Home = lazy(loadHome);
 const About = lazy(() => import("./pages/About"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Gallery = lazy(() => import("./pages/Gallery"));
 const ManageWebsite = lazy(() => import("./pages/ManageWebsite"));
 const QuizArena = lazy(() => import("./pages/QuizArena"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+
+// A visit that opens on the home page fetches its code and first screen of
+// data straight away, while the opening plays.
+if (pagePath(window.location.pathname) === "/") startHomeEarlyLoad(loadHome);
 
 // Tab titles, so browser tabs, history and screen readers can tell pages apart.
 // Every route below except "/" needs an entry, or its tab says "Page Not Found".
@@ -63,6 +70,7 @@ const App = () => {
           </Routes>
         </Suspense>
       </PageErrorBoundary>
+      <LaalPaarOpening />
     </div>
   );
 };

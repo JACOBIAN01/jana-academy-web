@@ -3,6 +3,7 @@ import { Edit2, X } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { useUI } from "../../context/UIContext";
 import { api, errorMessage, serverUrl } from "../../utils/api";
+import { takeEarlyRequest } from "../../utils/homeEarlyLoad";
 import { imageChoiceToUpload } from "../../utils/imageCompressor";
 import ImageUploadField, { type ImageChoice } from "../UI/ImageUploadField";
 import { useDialog } from "../UI/useDialog";
@@ -73,7 +74,10 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   useEffect(() => {
     let ignore = false;
     // Public, but admins send their token to also get who last edited it.
-    api<Banner>(config.path, { auth: isAdmin })
+    // Everyone else can use the copy fetched as the site opened, if any.
+    const request =
+      (!isAdmin && takeEarlyRequest<Banner>(config.path)) || api<Banner>(config.path, { auth: isAdmin });
+    request
       .then((data) => {
         if (!ignore) setBanner(data);
       })
