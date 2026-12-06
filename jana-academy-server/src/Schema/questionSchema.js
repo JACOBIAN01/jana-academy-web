@@ -65,6 +65,23 @@ const questionSchema = new mongoose.Schema(
     closesAt: {
       type: Date,
     },
+    // An optional picture shown with the question: a base64 data URL or a
+    // link (see Utils/images.js). Not loaded unless asked for, so lists of
+    // questions stay small.
+    imageUrl: {
+      type: String,
+      select: false,
+    },
+    // A new random key with every picture. The picture's address carries it,
+    // so only people who were shown the question can load the picture, and
+    // each address can be cached for good.
+    imageKey: {
+      type: String,
+    },
+    // Read out by screen readers in place of the picture.
+    imageAlt: {
+      type: String,
+    },
     // Shown with the answer at the reveal.
     explanation: {
       type: String,

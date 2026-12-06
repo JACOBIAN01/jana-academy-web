@@ -2,17 +2,24 @@ import UserPhoto from "../UI/UserPhoto";
 import PlaceMedal from "../UI/PlaceMedal";
 import { formatDuration } from "../../utils/timeFormatter";
 import { useLeaderboard } from "./useLeaderboard";
-import type { LeaderboardRow } from "./types";
+import type { Leaderboard as LeaderboardData, LeaderboardRow } from "./types";
 
-type Props = {
-  sessionId: string | null;
-  /** Reload when this changes (useQuizArena's leaderboardVersion). */
-  version: number;
+type ViewProps = {
+  /** The standings, or null while they load. */
+  data: LeaderboardData | null;
+  failed: boolean;
+  retry: () => void;
   /** The signed-in player, marked "You" in the list. */
   currentUserId?: string;
   /** The top five and the current player, for the reveal screen. */
   compact?: boolean;
   title: string;
+};
+
+type Props = Omit<ViewProps, "data" | "failed" | "retry"> & {
+  sessionId: string | null;
+  /** Reload when this changes (useQuizArena's leaderboardVersion). */
+  version: number;
 };
 
 const COMPACT_ROWS = 5;
@@ -50,10 +57,13 @@ function Row({ row, isYou }: { row: LeaderboardRow; isYou: boolean }) {
   );
 }
 
-/** Players ranked by points in one quiz. */
-export default function Leaderboard({ sessionId, version, currentUserId, compact = false, title }: Props) {
-  const { data, failed, retry } = useLeaderboard(sessionId, version);
+/** Players ranked by points in one quiz, loading the standings itself. */
+export default function Leaderboard({ sessionId, version, ...view }: Props) {
+  return <LeaderboardView {...useLeaderboard(sessionId, version)} {...view} />;
+}
 
+/** Players ranked by points, from standings loaded elsewhere. */
+export function LeaderboardView({ data, failed, retry, currentUserId, compact = false, title }: ViewProps) {
   let body: React.ReactNode;
   if (failed) {
     body = (

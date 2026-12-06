@@ -2,7 +2,9 @@ const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
 const Session = require("../Schema/sessionSchema");
+const crypto = require("crypto");
 const { isValidObjectId, readText } = require("../Utils/validate");
+const { readImage, sendKeyedImage } = require("../Utils/images");
 const {
   QUESTION_TYPES,
   isQuizStaff,
@@ -35,6 +37,7 @@ const MAX_KEY_LENGTH = 500;
 const MAX_EXPLANATION_LENGTH = 2000;
 const MAX_ANSWER_LENGTH = 2000;
 const MAX_OPTION_LENGTH = 200;
+const MAX_IMAGE_ALT_LENGTH = 300;
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
 const MAX_ACCEPTED_ANSWERS = 10;
@@ -158,6 +161,21 @@ function readQuestionFields(body, { requireText }) {
     fields.acceptedAnswers = accepted;
   }
 
+  if (body.image !== undefined) {
+    // null removes the picture.
+    if (body.image === null) {
+      fields.image = null;
+    } else {
+      const image = readImage(body.image);
+      if (image.error) return { error: image.error };
+      fields.image = image.value;
+    }
+  }
+
+  const imageAlt = readText(body.imageAlt, { field: "Picture description", max: MAX_IMAGE_ALT_LENGTH });
+  if (imageAlt.error) return { error: imageAlt.error };
+  if (imageAlt.value !== undefined) fields.imageAlt = imageAlt.value;
+
   if (body.timeLimit !== undefined) {
     const { timeLimit } = body;
     if (
@@ -204,6 +222,20 @@ function shapeQuestion(current, fields) {
   if (set.timeLimit === null) {
     delete set.timeLimit;
     unset.timeLimit = "";
+  }
+  if (set.image !== undefined) {
+    if (set.image === null) {
+      Object.assign(unset, { imageUrl: "", imageKey: "", imageAlt: "" });
+      delete set.imageAlt;
+    } else {
+      // A new key gives the new picture a new address.
+      Object.assign(set, { imageUrl: set.image, imageKey: crypto.randomBytes(12).toString("hex") });
+    }
+    delete set.image;
+  }
+  if (set.imageAlt === "") {
+    delete set.imageAlt;
+    unset.imageAlt = "";
   }
   return { set, unset };
 }
@@ -421,6 +453,11 @@ async function updateQuestion(req, res) {
       if (fields.timeLimit !== undefined && (fields.timeLimit ?? null) !== (question.timeLimit ?? null)) {
         return res.status(409).json({
           message: "This question has been asked, so its time limit can't be changed",
+        });
+      }
+      if (fields.image !== undefined) {
+        return res.status(409).json({
+          message: "Players have seen this question, so its picture can't be changed",
         });
       }
     }
@@ -1018,6 +1055,25 @@ async function remarkChoiceAnswers(req, question) {
   if (missed > 0) console.error(`Re-mark: ${missed} answer(s) changed meanwhile and were left`);
 }
 
+/**
+ * A question's picture. Public, because an <img> sends no sign-in, but only
+ * with the key from the picture's address, which staff get with the question
+ * and players only once the question is asked.
+ */
+async function getQuestionImage(req, res) {
+  try {
+    const question = await Question.findById(req.params.id).select("+imageUrl imageKey");
+    const key = typeof req.query.k === "string" ? req.query.k : "";
+    if (!question || !question.imageKey || !question.imageUrl || key !== question.imageKey) {
+      return res.status(404).json({ message: "Image not found" });
+    }
+    return sendKeyedImage(res, question.imageUrl);
+  } catch (error) {
+    console.error("Get Question Image Error:", error);
+    return res.status(500).json({ message: "Failed to load the picture" });
+  }
+}
+
 module.exports = {
   findCurrentQuestion,
   getActiveQuestion,
@@ -1033,4 +1089,5 @@ module.exports = {
   gradeAnswers,
   resumeAutoCloses,
   gradeAnswer,
+  getQuestionImage,
 };

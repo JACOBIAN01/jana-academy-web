@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Send, CheckCircle, AlertTriangle, Clock } from "lucide-react";
 import { useAuth } from "../../Auth/AuthProvider";
 import { useUI } from "../../context/UIContext";
-import { api, errorMessage } from "../../utils/api";
+import { api, errorMessage, serverUrl } from "../../utils/api";
 import Paar from "../UI/Paar";
 import Kantha from "../UI/Kantha";
 import GoogleSignIn from "../Auth/GoogleSignIn";
@@ -22,6 +22,8 @@ type QuestionItem = {
   options: string[];
   timeLimit: number | null;
   closesAt: string | null;
+  image: string | null;
+  imageAlt: string;
   /** Only once revealed. */
   answer?: string;
   explanation?: string;
@@ -145,6 +147,14 @@ export default function TestYourKnowledge() {
                 <p className="font-display text-xl leading-relaxed text-stone-900">
                   {question.questionText}
                 </p>
+                {question.image && (
+                  <img
+                    src={serverUrl(question.image)}
+                    alt={question.imageAlt || "Picture for this question"}
+                    loading="lazy"
+                    className="mt-4 max-h-[40vh] w-auto max-w-full rounded-sm border border-stone-200 bg-white object-contain"
+                  />
+                )}
               </div>
 
               {secondsLeft !== null && <Countdown secondsLeft={secondsLeft} timeLimit={question.timeLimit} />}

@@ -5,6 +5,7 @@ import { formatDuration } from "../../utils/timeFormatter";
 import QuestionSlate from "./QuestionSlate";
 import AnswerResult from "./AnswerResult";
 import Leaderboard from "./Leaderboard";
+import FinalResults from "./FinalResults";
 import OptionList from "./OptionList";
 import Countdown from "./Countdown";
 import { useSecondsLeft } from "./useSecondsLeft";
@@ -273,7 +274,7 @@ export default function PlayerLive({
     return (
       <div className="space-y-4">
         <Notice title={`${session.name} has ended`}>
-          <p>Thanks for playing. Here are the final standings.</p>
+          <p>Thanks for playing. Here's how it finished.</p>
           <button
             type="button"
             onClick={onShowMyAnswers}
@@ -282,12 +283,7 @@ export default function PlayerLive({
             See your answers
           </button>
         </Notice>
-        <Leaderboard
-          sessionId={session._id}
-          version={leaderboardVersion}
-          currentUserId={currentUserId}
-          title="Final standings"
-        />
+        <FinalResults session={session} version={leaderboardVersion} currentUserId={currentUserId} />
       </div>
     );
   }
@@ -313,6 +309,8 @@ export default function PlayerLive({
         total={session.totalQuestions ?? ordered.length}
         points={current.points}
         questionText={current.questionText}
+        image={current.image}
+        imageAlt={current.imageAlt}
       />
 
       {current.status === "open" && (

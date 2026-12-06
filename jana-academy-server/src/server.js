@@ -15,7 +15,9 @@ const PORT = process.env.PORT || 8000;
 // Default JSON body limit. Image upload routes use a larger limit, applied in
 // routes.js only after the caller is authenticated and authorized.
 const DEFAULT_BODY_LIMIT = "100kb";
-const IMAGE_UPLOAD_PATHS = /^\/api\/v1\/(gallery|special|upcoming)(\/|$)/;
+// Question routes may carry a picture: adding a question, and editing one.
+const IMAGE_UPLOAD_PATHS =
+  /^\/api\/v1\/((gallery|special|upcoming)(\/|$)|sessions\/[^/]+\/questions\/?$|questions\/[^/]+\/?$)/;
 
 const clientOrigin = process.env.NODE_ENV === "production"
   ? (process.env.CLIENT_URL || "https://jana-academy.vercel.app")

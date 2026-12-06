@@ -40,6 +40,7 @@ const {
   submitAnswer,
   gradeAnswer,
   gradeAnswers,
+  getQuestionImage,
 } = require("../Controllers/quiz_controller");
 const {
   submitFeedback,
@@ -276,6 +277,7 @@ router.post(
   "/sessions/:sessionId/questions",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  imageJsonBody,
   createQuestion
 );
 // The older route: adds a question and opens it at once.
@@ -300,8 +302,11 @@ router.patch(
   "/questions/:id",
   verifyFirebaseToken,
   authorizeRoles("Admin", "Super_Admin", "Quiz_Master"),
+  imageJsonBody,
   updateQuestion
 );
+// A question's picture; see getQuestionImage for who can load it.
+router.get("/questions/:id/image", publicReadLimiter, getQuestionImage);
 router.delete(
   "/questions/:id",
   verifyFirebaseToken,

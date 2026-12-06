@@ -113,7 +113,12 @@ function sendStoredImage(req, res, doc) {
     return res.status(304).end();
   }
 
-  const dataUrl = DATA_URL_PATTERN.exec(doc.imageUrl);
+  return sendImageData(res, doc.imageUrl);
+}
+
+/** The decoded bytes of a stored data URL, or a redirect for a link. */
+function sendImageData(res, imageUrl) {
+  const dataUrl = DATA_URL_PATTERN.exec(imageUrl || "");
   if (dataUrl) {
     const mimeType = dataUrl[1].toLowerCase();
     // Older uploads were not checked; never let a stored file act as a page.
@@ -123,10 +128,19 @@ function sendStoredImage(req, res, doc) {
     return res.send(Buffer.from(dataUrl[2], "base64"));
   }
 
-  if (isHttpLink(doc.imageUrl)) {
-    return res.redirect(302, doc.imageUrl);
+  if (imageUrl && isHttpLink(imageUrl)) {
+    return res.redirect(302, imageUrl);
   }
   return res.status(404).json({ message: "Image not found" });
+}
+
+/**
+ * Sends an image whose address changes whenever the image does (it carries
+ * a key that is replaced with each new image), so it can be cached for good.
+ */
+function sendKeyedImage(res, imageUrl) {
+  res.set("Cache-Control", "public, max-age=31536000, immutable");
+  return sendImageData(res, imageUrl);
 }
 
 module.exports = {
@@ -134,4 +148,5 @@ module.exports = {
   readImage,
   imagePath,
   sendStoredImage,
+  sendKeyedImage,
 };

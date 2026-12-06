@@ -11,6 +11,7 @@ import { useQuizArena } from "../components/QuizArena/useQuizArena";
 import PlayerLive from "../components/QuizArena/PlayerLive";
 import MyAnswers from "../components/QuizArena/MyAnswers";
 import Leaderboard from "../components/QuizArena/Leaderboard";
+import FinalResults from "../components/QuizArena/FinalResults";
 import SessionPicker from "../components/QuizArena/SessionPicker";
 import ControlRoom from "../components/QuizArena/ControlRoom";
 import QuizArenaSidebar from "../components/QuizArena/QuizArenaSidebar";
@@ -63,6 +64,8 @@ export default function QuizArena() {
   const { user, appUser, role, loading: authLoading, setPoints } = useAuth();
   const { addToast, confirm } = useUI();
   const isStaff = role === "Admin" || role === "Super_Admin" || role === "Quiz_Master";
+  // Only admins can change Home's results, so only they can publish winners there.
+  const canPublish = role === "Admin" || role === "Super_Admin";
   // Requests made before the user is synced with the server would fail.
   const ready = !!user && !authLoading;
 
@@ -242,12 +245,23 @@ export default function QuizArena() {
         ) : (
           picker
         )}
-        <Leaderboard
-          sessionId={selected._id}
-          version={arena.leaderboardVersion}
-          currentUserId={appUser?._id}
-          title={selected.status === "Ended" ? `Final standings: ${selected.name}` : `Standings: ${selected.name}`}
-        />
+        {selected.status === "Ended" ? (
+          <FinalResults
+            key={selected._id}
+            session={selected}
+            version={arena.leaderboardVersion}
+            currentUserId={appUser?._id}
+            canPublish={canPublish}
+            title={`Final standings: ${selected.name}`}
+          />
+        ) : (
+          <Leaderboard
+            sessionId={selected._id}
+            version={arena.leaderboardVersion}
+            currentUserId={appUser?._id}
+            title={`Standings: ${selected.name}`}
+          />
+        )}
       </div>
     ) : (
       <p className="rounded-md border border-stone-200 bg-white px-6 py-10 text-center text-sm text-stone-600">
@@ -282,7 +296,14 @@ export default function QuizArena() {
           </button>
         </div>
       ) : (
-        detailsView((d) => <ControlRoom details={d} arena={arena} />)
+        detailsView((d) => (
+          <ControlRoom
+            details={d}
+            arena={arena}
+            leaderboardVersion={arena.leaderboardVersion}
+            canPublish={canPublish}
+          />
+        ))
       );
   }
 

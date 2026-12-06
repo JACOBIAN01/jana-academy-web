@@ -35,6 +35,9 @@ export type QuestionFields = {
   points?: number;
   /** Seconds to answer; null removes the limit. */
   timeLimit?: number | null;
+  /** A new picture (data URL or link), or null to remove it. Left out to keep it. */
+  image?: string | null;
+  imageAlt?: string;
 };
 
 /** What a player sends: typed words, or the option they picked. */

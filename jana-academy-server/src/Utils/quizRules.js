@@ -116,6 +116,9 @@ function questionForStaff(question) {
         ? [...q.choiceCounts]
         : null,
     explanation: q.explanation || "",
+    // Where to load the picture from; the key in it is what lets people load it.
+    image: q.imageKey ? `/api/v1/questions/${q._id}/image?k=${q.imageKey}` : null,
+    imageAlt: q.imageKey ? q.imageAlt || "" : "",
     points: Number.isInteger(q.points) ? q.points : null,
     timeLimit: Number.isInteger(q.timeLimit) ? q.timeLimit : null,
     closesAt: q.closesAt || null,

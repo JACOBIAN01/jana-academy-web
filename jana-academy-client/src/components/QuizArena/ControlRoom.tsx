@@ -5,6 +5,7 @@ import QuestionStage from "./QuestionStage";
 import GradingPanel from "./GradingPanel";
 import RunSheet from "./RunSheet";
 import QuestionForm from "./QuestionForm";
+import FinalResults from "./FinalResults";
 import { sortQuestions } from "./quizOrder";
 import type { QuizArenaData, SessionDetails } from "./useQuizArena";
 import type { QuestionItem } from "./types";
@@ -25,12 +26,16 @@ type Props = {
     | "gradeAnswer"
     | "gradeAnswers"
   >;
+  /** Reload the final standings when this changes (useQuizArena's leaderboardVersion). */
+  leaderboardVersion: number;
+  /** Admins can put an ended quiz's winners on Home. */
+  canPublish: boolean;
 };
 
 const SESSION_STATUS = { Created: "Getting ready", Started: "Live now", Ended: "Ended" } as const;
 
 /** Where the quiz master prepares a quiz, runs it question by question and marks answers. */
-export default function ControlRoom({ details, arena }: Props) {
+export default function ControlRoom({ details, arena, leaderboardVersion, canPublish }: Props) {
   const { confirm } = useUI();
   // A question picked in the run sheet; otherwise the stage follows the quiz.
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -135,6 +140,10 @@ export default function ControlRoom({ details, arena }: Props) {
           </button>
         )}
       </header>
+
+      {session.status === "Ended" && (
+        <FinalResults session={session} version={leaderboardVersion} canPublish={canPublish} standings={false} />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
         <div className="space-y-6">

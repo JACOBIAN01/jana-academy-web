@@ -161,6 +161,8 @@ export default function QuestionStage({
         total={total}
         points={question.points}
         questionText={question.questionText}
+        image={question.image}
+        imageAlt={question.imageAlt}
         aside={
           <span className="text-sm font-semibold text-zari-100">
             {STATUS_LABELS[question.status]}

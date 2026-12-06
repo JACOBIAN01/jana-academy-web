@@ -1,5 +1,9 @@
 import { useId, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { ImagePlus, Plus, X } from "lucide-react";
+import ImageUploadField, { type ImageChoice } from "../UI/ImageUploadField";
+import { useUI } from "../../context/UIContext";
+import { serverUrl } from "../../utils/api";
+import { imageChoiceToUpload } from "../../utils/imageCompressor";
 import {
   DEFAULT_POINTS,
   MAX_OPTIONS,
@@ -33,6 +37,7 @@ const TYPES: { id: QuestionType; label: string }[] = [
 ];
 
 const BLANK_OPTIONS = ["", "", "", ""];
+const NO_PICTURE: ImageChoice = { file: null, link: "" };
 
 /** Matches the server closely enough to catch the same option typed twice. */
 const sameText = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
@@ -51,6 +56,7 @@ function optionsProblem(options: string[], correct: number | null) {
 /** Writes a question with its answer, for the quiz master. */
 export default function QuestionForm({ question, canOpenNow = false, onSave, onCancel }: Props) {
   const id = useId();
+  const { addToast } = useUI();
   const editing = !!question;
   // What players have seen stays as they saw it: wording, type, options, time.
   const asked = editing && question.status !== "draft";
@@ -65,6 +71,10 @@ export default function QuestionForm({ question, canOpenNow = false, onSave, onC
   const [explanation, setExplanation] = useState(question?.explanation ?? "");
   const [pointsText, setPointsText] = useState(String(question?.points ?? DEFAULT_POINTS));
   const [timeLimit, setTimeLimit] = useState<number | null>(question?.timeLimit ?? null);
+  const [picture, setPicture] = useState<ImageChoice>(NO_PICTURE);
+  const [removePicture, setRemovePicture] = useState(false);
+  const [showPicture, setShowPicture] = useState(!!question?.image);
+  const [imageAlt, setImageAlt] = useState(question?.imageAlt ?? "");
   const [tried, setTried] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -79,6 +89,9 @@ export default function QuestionForm({ question, canOpenNow = false, onSave, onC
     setOptions(BLANK_OPTIONS);
     setCorrect(null);
     setExplanation("");
+    setPicture(NO_PICTURE);
+    setImageAlt("");
+    setShowPicture(false);
     setTried(false);
   };
 
@@ -106,7 +119,16 @@ export default function QuestionForm({ question, canOpenNow = false, onSave, onC
 
     setSaving(true);
     try {
+      // Players have seen an asked question's picture, so only its description can change.
+      if (!asked) {
+        const newPicture = await imageChoiceToUpload(picture);
+        if (newPicture) fields.image = newPicture;
+        else if (removePicture && question?.image) fields.image = null;
+      }
+      if (fields.image !== null && (fields.image || question?.image)) fields.imageAlt = imageAlt.trim();
       if ((await onSave(fields, openNow)) && !editing) reset();
+    } catch (err) {
+      addToast(err instanceof Error ? err.message : "This picture can't be used.", "error");
     } finally {
       setSaving(false);
     }
@@ -282,6 +304,89 @@ export default function QuestionForm({ question, canOpenNow = false, onSave, onC
             </p>
           </div>
         </>
+      )}
+
+      {showPicture ? (
+        <fieldset className="space-y-3 rounded-sm border border-stone-200 p-3">
+          <legend className="px-1 text-sm font-bold text-stone-800">
+            Picture <span className="font-normal text-stone-600">(optional)</span>
+          </legend>
+          {asked ? (
+            question.image && (
+              <>
+                <img
+                  src={serverUrl(question.image)}
+                  alt=""
+                  className="max-h-48 w-auto max-w-full rounded-sm border border-stone-200 object-contain"
+                />
+                <p className="text-sm text-stone-600">Players have seen this picture, so it can't change.</p>
+              </>
+            )
+          ) : removePicture ? (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-700">
+              The picture will be removed when you save.
+              <button
+                type="button"
+                onClick={() => setRemovePicture(false)}
+                className="min-h-11 font-semibold text-laal-700 hover:text-laal-800 cursor-pointer"
+              >
+                Keep it
+              </button>
+            </p>
+          ) : (
+            <>
+              <ImageUploadField
+                value={picture}
+                onChange={setPicture}
+                currentSrc={question?.image ? serverUrl(question.image) : undefined}
+                onInvalidFile={(message) => addToast(message, "error")}
+                fileLabel="Picture file"
+                linkLabel="Or a link to a picture"
+                linkPlaceholder="https://…"
+              />
+              {question?.image && !picture.file && !picture.link.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setRemovePicture(true)}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-laal-700 hover:text-laal-800 cursor-pointer"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                  Remove picture
+                </button>
+              )}
+            </>
+          )}
+          {!removePicture && (
+            <div className="space-y-1">
+              <label htmlFor={`${id}-alt`} className="block text-sm font-semibold text-stone-800">
+                What the picture shows <span className="font-normal text-stone-600">(for screen readers)</span>
+              </label>
+              <input
+                id={`${id}-alt`}
+                type="text"
+                maxLength={300}
+                value={imageAlt}
+                onChange={(e) => setImageAlt(e.target.value)}
+                aria-describedby={`${id}-alt-hint`}
+                className={`${fieldClass} min-h-11`}
+              />
+              <p id={`${id}-alt-hint`} className="text-sm text-stone-600">
+                Leave out anything that gives the answer away.
+              </p>
+            </div>
+          )}
+        </fieldset>
+      ) : (
+        !asked && (
+          <button
+            type="button"
+            onClick={() => setShowPicture(true)}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2 text-sm font-semibold text-laal-700 hover:text-laal-800 cursor-pointer"
+          >
+            <ImagePlus aria-hidden="true" className="h-4 w-4" />
+            Add a picture
+          </button>
+        )
       )}
 
       <div className="space-y-1">

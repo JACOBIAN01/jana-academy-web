@@ -48,6 +48,10 @@ export type QuestionItem = {
   choiceCounts?: number[] | null;
   /** Points for a correct answer; null on questions from before points were set. */
   points: number | null;
+  /** Where to load the question's picture from (a server path), or null. */
+  image: string | null;
+  /** Read out in place of the picture. */
+  imageAlt: string;
   /** Seconds players have to answer; null for no limit. */
   timeLimit: number | null;
   /** When a timed question stops taking answers. */

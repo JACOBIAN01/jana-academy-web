@@ -52,6 +52,8 @@ export default function MyAnswers({ session, questions, myAnswers }: Props) {
                 total={ended ? ordered.length : (session.totalQuestions ?? ordered.length)}
                 points={question.points}
                 questionText={question.questionText}
+                image={question.image}
+                imageAlt={question.imageAlt}
               />
               {question.type === "choice" && question.status === "revealed" ? (
                 <div className="space-y-2">

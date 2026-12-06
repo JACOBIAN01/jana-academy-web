@@ -52,3 +52,12 @@ export function timeLimitLabel(seconds: number) {
   if (Number.isInteger(minutes)) return minutes === 1 ? "1 minute" : `${minutes} minutes`;
   return `${Math.floor(minutes)} min ${seconds % 60} s`;
 }
+
+const ORDINAL_SUFFIXES: Record<string, string> = { one: "st", two: "nd", few: "rd", other: "th" };
+const ordinalRules = new Intl.PluralRules("en", { type: "ordinal" });
+
+/** "st" for 1, "nd" for 2, "th" for 11 and so on. */
+export const ordinalSuffix = (n: number) => ORDINAL_SUFFIXES[ordinalRules.select(n)] ?? "th";
+
+/** 1st, 2nd, 3rd, 4th… */
+export const ordinal = (n: number) => `${n}${ordinalSuffix(n)}`;
