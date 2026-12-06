@@ -10,8 +10,6 @@ const INTRO = 1.7;
 const MAX_WAIT = 4;
 const OUTRO = 2.2;
 
-const SEEN_KEY = "laal-paar-opening-seen";
-
 /**
  * The cloth's border, like the site's paar band: from the edge in, a wide red
  * stripe, a gap, a thin red stripe, a gap and the gold thread. Each is a
@@ -43,15 +41,14 @@ const curve = (p: Point[]) => `M${pt(p[0])} C${pt(p[1])} ${pt(p[2])} ${pt(p[3])}
 const half = (p: Point[], outerX: number, h: number) =>
   `M${outerX},-40 L${pt(p[0])} C${pt(p[1])} ${pt(p[2])} ${pt(p[3])} L${outerX},${h + 40} Z`;
 
-/** Plays once per visit, only for a visit that opens on the home page. */
+/**
+ * Plays whenever the home page itself is loaded: opening the site there,
+ * reloading it, or opening it in a new tab. The component is mounted once
+ * for the whole site, so moving to Home from another page doesn't replay it.
+ */
 function shouldPlay(): boolean {
   if (pagePath(window.location.pathname) !== "/" || document.hidden) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    return !sessionStorage.getItem(SEEN_KEY);
-  } catch {
-    return true; // storage blocked: play it
-  }
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 type Parts = {
@@ -161,8 +158,8 @@ function drawFrame(parts: Parts, t: number, opensAt: number, w: number, h: numbe
  * held by a round knot saying স্বাগতম (welcome). Once the home page's first
  * screen has loaded, the knot loosens and the cloth parts like a curtain.
  *
- * It plays once per visit, only when the visit opens on the home page, and
- * not at all with "reduce motion" on. Any tap, key or scroll ends it at once.
+ * It plays each time the home page is loaded or reloaded (see shouldPlay),
+ * and not at all with "reduce motion" on. Any tap, key or scroll ends it at once.
  * It is hidden from screen readers; the page behind it is there to read.
  */
 export default function LaalPaarOpening() {
@@ -195,11 +192,6 @@ export default function LaalPaarOpening() {
   // A layout effect, so the first frame is drawn before the page is shown.
   useLayoutEffect(() => {
     if (!playing || !root.current) return;
-    try {
-      sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      // storage blocked: nothing to remember it in
-    }
     const parts = findParts(root.current);
     const skipButton = root.current.querySelector<HTMLElement>("[data-skip]");
     const start = performance.now();
