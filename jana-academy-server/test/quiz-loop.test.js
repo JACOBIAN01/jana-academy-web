@@ -351,6 +351,54 @@ describe("revealQuestion", () => {
     );
   });
 
+  it("adds the points of correct answers before telling players their totals", async (t) => {
+    const question = fakeDoc({ status: "closed", sessionId: objectId(), answer: "A" });
+    const marked = [
+      { _id: objectId(), userId: objectId(), isCorrect: true, pointsAwarded: 10, pointsApplied: 0 },
+      { _id: objectId(), userId: objectId(), isCorrect: false, pointsAwarded: 0, pointsApplied: 0 },
+    ];
+    stub(t, { question, marked });
+    const order = [];
+    const claimed = t.mock.method(Answer, "updateOne", async () => {
+      order.push("claim");
+      return { matchedCount: 1, modifiedCount: 1 };
+    });
+    const changed = t.mock.method(User, "findOneAndUpdate", async () => {
+      order.push("add");
+      return { points: 70 };
+    });
+
+    const { req, res } = await call(revealQuestion, { params: { id: String(question._id) } });
+
+    assert.equal(res.statusCode, 200);
+    // Only the correct answer had points waiting.
+    assert.equal(claimed.mock.callCount(), 1);
+    assert.deepEqual(claimed.mock.calls[0].arguments, [
+      { _id: marked[0]._id, isCorrect: true, pointsAwarded: 10, pointsApplied: 0 },
+      { $set: { pointsApplied: 10 } },
+    ]);
+    assert.equal(changed.mock.calls[0].arguments[0]._id, marked[0].userId);
+    assert.deepEqual(order, ["claim", "add"]);
+    // The totals sent out are read after the points went in.
+    const results = req.emitted.filter((e) => e.payload.type === "my-answer-graded");
+    assert.equal(results[0].payload.points, 70);
+  });
+
+  it("still reveals the answer if adding points fails", async (t) => {
+    t.mock.method(console, "error", () => {});
+    const question = fakeDoc({ status: "closed", sessionId: objectId(), answer: "A" });
+    stub(t, {
+      question,
+      marked: [{ _id: objectId(), userId: objectId(), isCorrect: true, pointsAwarded: 10, pointsApplied: 0 }],
+    });
+    t.mock.method(Answer, "updateOne", async () => {
+      throw new Error("database hiccup");
+    });
+    const { req, res } = await call(revealQuestion, { params: { id: String(question._id) } });
+    assert.equal(res.statusCode, 200);
+    assert.equal(sentTo(req, "quiz-arena-players")[0].question.answer, "A");
+  });
+
   it("doesn't resend results after the quiz has ended", async (t) => {
     const question = fakeDoc({ status: "closed", sessionId: objectId(), answer: "A" });
     stub(t, {

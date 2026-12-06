@@ -17,6 +17,12 @@ const {
   notifyQuizPlayers,
   notifyQuizUser,
 } = require("../Realtime/quizArena");
+const {
+  appliedPoints,
+  unchangedFilter,
+  changeUserPoints,
+  settleVisiblePoints,
+} = require("../Utils/quizPoints");
 
 const MAX_POINTS_PER_ANSWER = 100;
 const DEFAULT_POINTS = 10;
@@ -451,6 +457,13 @@ async function revealQuestion(req, res) {
     }
 
     await announceQuestion(req, revealed);
+    // Players can see these marks now, so their points count. The reveal is
+    // saved either way; ending the quiz settles anything missed here.
+    try {
+      await settleVisiblePoints({ questionId: revealed._id });
+    } catch (error) {
+      console.error("Reveal: failed to add players' points:", error);
+    }
     // After the quiz has ended players could already see their marks.
     const session = await Session.findById(revealed.sessionId, { status: 1 });
     if (session && session.status !== "Ended") {
@@ -524,6 +537,7 @@ async function submitAnswer(req, res) {
         userId: req.mongoUser._id,
         answerText: answerText.value,
         timeTaken: isNaN(timeTaken) ? 0 : Math.max(0, timeTaken),
+        pointsApplied: 0,
       });
     } catch (error) {
       // A concurrent duplicate submission hit the unique (questionId, userId) index.
@@ -593,14 +607,23 @@ async function gradeAnswer(req, res) {
       return res.status(404).json({ message: "Answer not found" });
     }
 
-    const previousPoints = answer.isCorrect === true ? answer.pointsAwarded || 0 : 0;
+    // Read after the answer: a reveal or the end of the quiz is saved before
+    // its points are added, so if the answer we read already has them, this
+    // sees the marks as visible too.
+    const question = await Question.findById(answer.questionId);
+    const session = question ? await Session.findById(question.sessionId, { status: 1 }) : null;
+    const visible = !!question && gradesVisible(question, session);
+
     const newPoints = isCorrect ? points : 0;
+    const applied = appliedPoints(answer);
+    // Points join the student's total only once they can see the mark.
+    const pointsApplied = visible ? newPoints : 0;
 
     // Compare-and-set: only apply the grade if nobody changed this answer
     // since we read it. Two simultaneous grades can no longer both apply.
     const updatedAnswer = await Answer.findOneAndUpdate(
-      { _id: answer._id, isCorrect: answer.isCorrect, pointsAwarded: answer.pointsAwarded },
-      { $set: { isCorrect, pointsAwarded: newPoints } },
+      unchangedFilter(answer),
+      { $set: { isCorrect, pointsAwarded: newPoints, pointsApplied } },
       { new: true }
     );
     if (!updatedAnswer) {
@@ -609,35 +632,12 @@ async function gradeAnswer(req, res) {
       });
     }
 
-    // Apply the difference atomically on the server, never below zero, so
-    // grades for other answers of the same user cannot overwrite each other.
-    const pointsDifference = newPoints - previousPoints;
-    let studentPoints; // the student's new total, sent to them below
-    if (pointsDifference !== 0) {
-      const updatedUser = await User.findOneAndUpdate(
-        { _id: answer.userId },
-        [
-          {
-            $set: {
-              points: {
-                $max: [0, { $add: [{ $ifNull: ["$points", 0] }, pointsDifference] }],
-              },
-            },
-          },
-        ],
-        { new: true, updatePipeline: true, projection: { points: 1 } }
-      );
-      if (updatedUser) studentPoints = updatedUser.points;
-    }
+    // The student's new total, sent to them below; unset when unchanged.
+    const studentPoints =
+      pointsApplied !== applied ? await changeUserPoints(answer.userId, pointsApplied - applied) : undefined;
 
     const populatedAnswer = await updatedAnswer.populate("userId", `${STUDENT_FIELDS} points`);
 
-    // The grade is already saved; a failed lookup only drops the sessionId
-    // and holds the student's own notice back until the reveal.
-    const question = await Question.findById(answer.questionId).catch(() => null);
-    const session = question
-      ? await Session.findById(question.sessionId, { status: 1 }).catch(() => null)
-      : null;
     const gradedEvent = {
       sessionId: question ? String(question.sessionId) : null,
       questionId: String(answer.questionId),
@@ -647,7 +647,7 @@ async function gradeAnswer(req, res) {
     };
     notifyQuizStaff(req, { type: "answer-graded", ...gradedEvent });
     // Before the reveal the student finds out with everyone else.
-    if (question && gradesVisible(question, session)) {
+    if (visible) {
       notifyQuizUser(req, answer.userId, {
         type: "my-answer-graded",
         ...gradedEvent,

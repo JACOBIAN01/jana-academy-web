@@ -104,15 +104,19 @@ describe("gradeAnswer", () => {
     assert.ok(req.emitted.some((e) => e.room === "quiz-arena-staff" && e.payload.type === "answer-graded"));
   });
 
-  it("keeps the grade from the student until the answer is revealed", async (t) => {
-    const { answer } = setup(t, {
-      stored: { isCorrect: null, pointsAwarded: 0 },
+  it("keeps the grade and its points from the student until the answer is revealed", async (t) => {
+    const { answer, userUpdates, answerUpdates } = setup(t, {
+      stored: { isCorrect: null, pointsAwarded: 0, pointsApplied: 0 },
       questionStatus: "closed",
     });
     const { req, res } = await grade(answer._id, { isCorrect: true, points: 10 });
 
     assert.equal(res.statusCode, 200);
     assert.equal(studentEvent(req), undefined);
+    // Marked correct, but the points wait for the reveal.
+    assert.equal(userUpdates.length, 0);
+    assert.deepEqual(answerUpdates[0].update.$set, { isCorrect: true, pointsAwarded: 10, pointsApplied: 0 });
+    assert.equal(answerUpdates[0].filter.pointsApplied, 0);
     const staffEvent = req.emitted.find((e) => e.payload.type === "answer-graded");
     assert.equal(staffEvent.room, "quiz-arena-staff");
     assert.equal(staffEvent.payload.isCorrect, true);
@@ -127,6 +131,41 @@ describe("gradeAnswer", () => {
     });
     const { req } = await grade(answer._id, { isCorrect: false });
     assert.equal(studentEvent(req).payload.isCorrect, false);
+  });
+
+  it("adds the points at once once the quiz has ended", async (t) => {
+    const { answer, userUpdates, answerUpdates } = setup(t, {
+      stored: { isCorrect: null, pointsAwarded: 0, pointsApplied: 0 },
+      questionStatus: "closed",
+      sessionStatus: "Ended",
+      studentPointsAfter: 55,
+    });
+    const { req } = await grade(answer._id, { isCorrect: true, points: 15 });
+    assert.equal(pointsChange(userUpdates[0]), 15);
+    assert.equal(answerUpdates[0].update.$set.pointsApplied, 15);
+    assert.equal(studentEvent(req).payload.points, 55);
+  });
+
+  it("leaves the total alone when an unrevealed correct answer is re-marked", async (t) => {
+    // Revealed answers' points are in the total; this one's aren't yet.
+    const { answer, userUpdates } = setup(t, {
+      stored: { isCorrect: true, pointsAwarded: 10, pointsApplied: 0 },
+      questionStatus: "closed",
+    });
+    await grade(answer._id, { isCorrect: false });
+    assert.equal(userUpdates.length, 0);
+  });
+
+  it("treats an older answer's points as added when it was marked", async (t) => {
+    // Saved before pointsApplied existed: its 10 points are already in the total.
+    const { answer, userUpdates, answerUpdates } = setup(t, {
+      stored: { isCorrect: true, pointsAwarded: 10 },
+      questionStatus: "closed",
+    });
+    await grade(answer._id, { isCorrect: true, points: 10 });
+    // Re-marked while marks are hidden, so its points step out until the reveal.
+    assert.equal(pointsChange(userUpdates[0]), -10);
+    assert.equal(answerUpdates[0].update.$set.pointsApplied, 0);
   });
 
   it("applies only the difference when a grade changes", async (t) => {
@@ -166,6 +205,7 @@ describe("gradeAnswer", () => {
       _id: answer._id,
       isCorrect: null,
       pointsAwarded: 0,
+      pointsApplied: { $exists: false },
     });
   });
 });

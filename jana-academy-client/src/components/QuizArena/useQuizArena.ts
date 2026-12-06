@@ -271,6 +271,10 @@ export function useQuizArena({ user, ready, onPointsChange, onEvent }: Options) 
         if (typeof event.points === "number") callbacksRef.current.onPointsChange(event.points);
         bumpLeaderboard();
         break;
+      case "my-points":
+        // Points held back until the end of the quiz now count.
+        callbacksRef.current.onPointsChange(event.points);
+        break;
     }
     callbacksRef.current.onEvent?.(event);
   };

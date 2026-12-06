@@ -3,7 +3,8 @@ const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
 const User = require("../Schema/userSchema");
 const { readText } = require("../Utils/validate");
-const { broadcastQuizEvent } = require("../Realtime/quizArena");
+const { broadcastQuizEvent, notifyQuizUser } = require("../Realtime/quizArena");
+const { settleVisiblePoints, changeUserPoints } = require("../Utils/quizPoints");
 const { findCurrentQuestion } = require("./quiz_controller");
 const {
   isQuizStaff,
@@ -153,6 +154,18 @@ async function endSession(req, res) {
 
     broadcastQuizEvent(req, { type: "session-ended", sessionId: String(session._id) });
 
+    // Players see every mark now, so every point counts. The quiz has ended
+    // either way; a failure here leaves some totals short until a re-mark.
+    try {
+      const questionIds = (await Question.find({ sessionId: session._id }, { _id: 1 })).map((q) => q._id);
+      const totals = questionIds.length > 0 ? await settleVisiblePoints({ questionId: { $in: questionIds } }) : new Map();
+      for (const [userId, points] of totals) {
+        notifyQuizUser(req, userId, { type: "my-points", sessionId: String(session._id), points });
+      }
+    } catch (error) {
+      console.error("End Session: failed to add players' points:", error);
+    }
+
     return res.status(200).json({
       message: "Session ended successfully",
       session,
@@ -300,21 +313,6 @@ async function getSessionLeaderboard(req, res) {
   }
 }
 
-/** Lowers a student's points total by `points`, never below zero. */
-function takeBackPoints(userId, points) {
-  return User.updateOne(
-    { _id: userId },
-    [
-      {
-        $set: {
-          points: { $max: [0, { $subtract: [{ $ifNull: ["$points", 0] }, points] }] },
-        },
-      },
-    ],
-    { updatePipeline: true }
-  );
-}
-
 async function deleteSession(req, res) {
   try {
     const { id } = req.params;
@@ -327,12 +325,26 @@ async function deleteSession(req, res) {
     const questions = await Question.find({ sessionId: session._id });
     const questionIds = questions.map((q) => q._id);
 
-    // The points each student earned in this session, to take back below.
+    // The points from this session in each student's total, to take back
+    // below. Answers saved before pointsApplied existed added theirs when marked.
     const earned =
       questionIds.length > 0
         ? await Answer.aggregate([
-            { $match: { questionId: { $in: questionIds }, isCorrect: true, pointsAwarded: { $gt: 0 } } },
-            { $group: { _id: "$userId", points: { $sum: "$pointsAwarded" } } },
+            { $match: { questionId: { $in: questionIds } } },
+            {
+              $group: {
+                _id: "$userId",
+                points: {
+                  $sum: {
+                    $ifNull: [
+                      "$pointsApplied",
+                      { $cond: [{ $eq: ["$isCorrect", true] }, { $ifNull: ["$pointsAwarded", 0] }, 0] },
+                    ],
+                  },
+                },
+              },
+            },
+            { $match: { points: { $gt: 0 } } },
           ])
         : [];
 
@@ -350,7 +362,7 @@ async function deleteSession(req, res) {
     // A failure here leaves some totals too high, as before this existed, but
     // the session is deleted either way.
     try {
-      await Promise.all(earned.map(({ _id, points }) => takeBackPoints(_id, points)));
+      await Promise.all(earned.map(({ _id, points }) => changeUserPoints(_id, -points)));
     } catch (error) {
       console.error("Delete Session: failed to take back points:", error);
     }

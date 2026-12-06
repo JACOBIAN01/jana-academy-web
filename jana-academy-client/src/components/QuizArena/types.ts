@@ -119,4 +119,6 @@ export type QuizEvent =
       pointsAwarded: number;
       /** The player's new points total, when it changed. */
       points?: number;
-    };
+    }
+  // Only that player: their new total once a quiz ends and its points count.
+  | { type: "my-points"; sessionId: string; points: number };

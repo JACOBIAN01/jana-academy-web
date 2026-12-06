@@ -126,6 +126,7 @@ describe("endSession", () => {
     const session = fakeDoc({ isActive: true, status: "Started" });
     t.mock.method(Session, "findById", async () => session);
     const closed = t.mock.method(Question, "updateMany", async () => ({}));
+    t.mock.method(Question, "find", async () => []);
 
     const { req, res } = await call(endSession, { params: { id: String(session._id) } });
 
@@ -141,13 +142,48 @@ describe("endSession", () => {
     });
     assert.deepEqual(broadcasts(req), ["session-ended"]);
   });
+
+  it("adds every point still owed and tells each player their new total", async (t) => {
+    const session = fakeDoc({ isActive: true, status: "Started" });
+    const questions = [fakeDoc({ sessionId: session._id }), fakeDoc({ sessionId: session._id })];
+    const anita = objectId();
+    const bikram = objectId();
+    const answers = [
+      // Correct, never revealed: its 10 points are owed.
+      fakeDoc({ userId: anita, isCorrect: true, pointsAwarded: 10, pointsApplied: 0 }),
+      // Revealed already: its points are in the total.
+      fakeDoc({ userId: anita, isCorrect: true, pointsAwarded: 20, pointsApplied: 20 }),
+      // Wrong: nothing owed.
+      fakeDoc({ userId: bikram, isCorrect: false, pointsAwarded: 0, pointsApplied: 0 }),
+    ];
+    t.mock.method(Session, "findById", async () => session);
+    t.mock.method(Question, "updateMany", async () => ({}));
+    t.mock.method(Question, "find", async () => questions);
+    const found = t.mock.method(Answer, "find", async () => answers);
+    const claimed = t.mock.method(Answer, "updateOne", async () => ({ matchedCount: 1, modifiedCount: 1 }));
+    const changed = t.mock.method(User, "findOneAndUpdate", async () => ({ points: 90 }));
+
+    const { req, res } = await call(endSession, { params: { id: String(session._id) } });
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(found.mock.calls[0].arguments[0], { questionId: { $in: questions.map((q) => q._id) } });
+    assert.equal(claimed.mock.callCount(), 1);
+    assert.deepEqual(claimed.mock.calls[0].arguments[1], { $set: { pointsApplied: 10 } });
+    assert.equal(changed.mock.callCount(), 1);
+    assert.equal(changed.mock.calls[0].arguments[1][0].$set.points.$max[1].$add[1], 10);
+    const notices = req.emitted.filter((e) => e.payload.type === "my-points");
+    assert.deepEqual(
+      notices.map((e) => [e.room, e.payload.points]),
+      [[`quiz-user:${anita}`, 90]]
+    );
+  });
 });
 
 describe("deleteSession", () => {
   const superAdmin = fakeDoc({ role: "Super_Admin" });
 
   /** Stubs a session with the given questions, earnings and point updates. */
-  function stubSession(t, { questionCount = 2, earned = [], updateOne } = {}) {
+  function stubSession(t, { questionCount = 2, earned = [], changePoints } = {}) {
     const session = fakeDoc({ isActive: false, status: "Ended" });
     const questions = Array.from({ length: questionCount }, () => fakeDoc({ sessionId: session._id }));
     t.mock.method(Session, "findById", async () => session);
@@ -156,7 +192,7 @@ describe("deleteSession", () => {
     const answersDeleted = t.mock.method(Answer, "deleteMany", async () => ({}));
     t.mock.method(Question, "deleteMany", async () => ({}));
     t.mock.method(Session, "deleteOne", async () => ({}));
-    const pointUpdates = t.mock.method(User, "updateOne", updateOne || (async () => ({})));
+    const pointUpdates = t.mock.method(User, "findOneAndUpdate", changePoints || (async () => ({ points: 0 })));
     return { session, questions, aggregate, answersDeleted, pointUpdates };
   }
 
@@ -175,13 +211,17 @@ describe("deleteSession", () => {
     await deleteSession(req, res);
 
     assert.equal(res.statusCode, 200);
-    // Only correct answers with points count.
+    // Only the points that reached each total come back off it: those
+    // applied, or for older answers those of a correct mark.
     const [pipeline] = aggregate.mock.calls[0].arguments;
-    assert.deepEqual(pipeline[0].$match, {
-      questionId: { $in: questions.map((q) => q._id) },
-      isCorrect: true,
-      pointsAwarded: { $gt: 0 },
+    assert.deepEqual(pipeline[0].$match, { questionId: { $in: questions.map((q) => q._id) } });
+    assert.deepEqual(pipeline[1].$group.points.$sum, {
+      $ifNull: [
+        "$pointsApplied",
+        { $cond: [{ $eq: ["$isCorrect", true] }, { $ifNull: ["$pointsAwarded", 0] }, 0] },
+      ],
     });
+    assert.deepEqual(pipeline[2].$match, { points: { $gt: 0 } });
     assert.equal(answersDeleted.mock.callCount(), 1);
     assert.deepEqual(
       pointUpdates.mock.calls.map((c) => c.arguments[0]._id),
@@ -189,9 +229,9 @@ describe("deleteSession", () => {
     );
     const [, update, options] = pointUpdates.mock.calls[0].arguments;
     assert.deepEqual(update, [
-      { $set: { points: { $max: [0, { $subtract: [{ $ifNull: ["$points", 0] }, 30] }] } } },
+      { $set: { points: { $max: [0, { $add: [{ $ifNull: ["$points", 0] }, -30] }] } } },
     ]);
-    assert.deepEqual(options, { updatePipeline: true });
+    assert.deepEqual(options, { new: true, updatePipeline: true, projection: { points: 1 } });
   });
 
   it("leaves points alone when the session had no questions", async (t) => {
@@ -207,7 +247,7 @@ describe("deleteSession", () => {
     t.mock.method(console, "error", () => {});
     const { session } = stubSession(t, {
       earned: [{ _id: objectId(), points: 10 }],
-      updateOne: async () => {
+      changePoints: async () => {
         throw new Error("database hiccup");
       },
     });

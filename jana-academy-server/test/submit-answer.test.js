@@ -69,6 +69,8 @@ describe("submitAnswer", () => {
 
     assert.equal(res.statusCode, 201);
     assert.equal(create.mock.calls[0].arguments[0].answerText, "42");
+    // Its points join the total once the answer is revealed.
+    assert.equal(create.mock.calls[0].arguments[0].pointsApplied, 0);
     assert.equal(res.body.answer.isCorrect, null);
     // Graders get the answer itself, with who sent it.
     const [event] = req.emitted;

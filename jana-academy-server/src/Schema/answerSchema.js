@@ -24,6 +24,14 @@ const answerSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // How many of this answer's points are in the player's total. They are
+    // added once the player may see the mark (see Utils/quizPoints.js).
+    // Deliberately no default: Mongoose would fill it into answers saved
+    // before it existed, whose points were added when they were marked.
+    pointsApplied: {
+      type: Number,
+      min: 0,
+    },
     // Seconds between the question's release and this submission. Answers saved
     // before this field existed have no value.
     timeTaken: {
