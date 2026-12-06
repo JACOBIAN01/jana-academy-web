@@ -1,6 +1,7 @@
 const Session = require("../Schema/sessionSchema");
 const Question = require("../Schema/questionSchema");
 const Answer = require("../Schema/answerSchema");
+const User = require("../Schema/userSchema");
 const { isValidObjectId, readText } = require("../Utils/validate");
 const { broadcastQuizEvent } = require("../Realtime/quizArena");
 
@@ -215,6 +216,21 @@ async function getSessionDetails(req, res) {
   }
 }
 
+/** Lowers a student's points total by `points`, never below zero. */
+function takeBackPoints(userId, points) {
+  return User.updateOne(
+    { _id: userId },
+    [
+      {
+        $set: {
+          points: { $max: [0, { $subtract: [{ $ifNull: ["$points", 0] }, points] }] },
+        },
+      },
+    ],
+    { updatePipeline: true }
+  );
+}
+
 async function deleteSession(req, res) {
   try {
     const { id } = req.params;
@@ -227,6 +243,15 @@ async function deleteSession(req, res) {
     const questions = await Question.find({ sessionId: session._id });
     const questionIds = questions.map((q) => q._id);
 
+    // The points each student earned in this session, to take back below.
+    const earned =
+      questionIds.length > 0
+        ? await Answer.aggregate([
+            { $match: { questionId: { $in: questionIds }, isCorrect: true, pointsAwarded: { $gt: 0 } } },
+            { $group: { _id: "$userId", points: { $sum: "$pointsAwarded" } } },
+          ])
+        : [];
+
     if (questionIds.length > 0) {
       // Delete all answers linked to these questions
       await Answer.deleteMany({ questionId: { $in: questionIds } });
@@ -236,6 +261,15 @@ async function deleteSession(req, res) {
 
     // Delete the session
     await Session.deleteOne({ _id: session._id });
+
+    // Only after the answers are gone, so a retry can never take points twice.
+    // A failure here leaves some totals too high, as before this existed, but
+    // the session is deleted either way.
+    try {
+      await Promise.all(earned.map(({ _id, points }) => takeBackPoints(_id, points)));
+    } catch (error) {
+      console.error("Delete Session: failed to take back points:", error);
+    }
 
     // If the deleted session was the active one, mark the most recent session as active
     if (session.isActive) {

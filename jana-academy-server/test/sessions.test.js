@@ -3,11 +3,14 @@ const assert = require("node:assert/strict");
 const { mockReq, mockRes, fakeDoc, fakeQuery, objectId } = require("./support");
 const Session = require("../src/Schema/sessionSchema");
 const Question = require("../src/Schema/questionSchema");
+const Answer = require("../src/Schema/answerSchema");
+const User = require("../src/Schema/userSchema");
 const {
   createSession,
   startSession,
   endSession,
   getAllSessions,
+  deleteSession,
 } = require("../src/Controllers/session_controller");
 
 const quizMaster = fakeDoc({ role: "Quiz_Master" });
@@ -130,5 +133,79 @@ describe("endSession", () => {
       { isActive: false },
     ]);
     assert.deepEqual(broadcasts(req), ["session-ended"]);
+  });
+});
+
+describe("deleteSession", () => {
+  const superAdmin = fakeDoc({ role: "Super_Admin" });
+
+  /** Stubs a session with the given questions, earnings and point updates. */
+  function stubSession(t, { questionCount = 2, earned = [], updateOne } = {}) {
+    const session = fakeDoc({ isActive: false, status: "Ended" });
+    const questions = Array.from({ length: questionCount }, () => fakeDoc({ sessionId: session._id }));
+    t.mock.method(Session, "findById", async () => session);
+    t.mock.method(Question, "find", async () => questions);
+    const aggregate = t.mock.method(Answer, "aggregate", async () => earned);
+    const answersDeleted = t.mock.method(Answer, "deleteMany", async () => ({}));
+    t.mock.method(Question, "deleteMany", async () => ({}));
+    t.mock.method(Session, "deleteOne", async () => ({}));
+    const pointUpdates = t.mock.method(User, "updateOne", updateOne || (async () => ({})));
+    return { session, questions, aggregate, answersDeleted, pointUpdates };
+  }
+
+  it("takes back the points students earned in it, never below zero", async (t) => {
+    const anika = objectId();
+    const rahul = objectId();
+    const { session, questions, aggregate, answersDeleted, pointUpdates } = stubSession(t, {
+      earned: [
+        { _id: anika, points: 30 },
+        { _id: rahul, points: 10 },
+      ],
+    });
+
+    const req = mockReq({ mongoUser: superAdmin, params: { id: String(session._id) } });
+    const res = mockRes();
+    await deleteSession(req, res);
+
+    assert.equal(res.statusCode, 200);
+    // Only correct answers with points count.
+    const [pipeline] = aggregate.mock.calls[0].arguments;
+    assert.deepEqual(pipeline[0].$match, {
+      questionId: { $in: questions.map((q) => q._id) },
+      isCorrect: true,
+      pointsAwarded: { $gt: 0 },
+    });
+    assert.equal(answersDeleted.mock.callCount(), 1);
+    assert.deepEqual(
+      pointUpdates.mock.calls.map((c) => c.arguments[0]._id),
+      [anika, rahul]
+    );
+    const [, update, options] = pointUpdates.mock.calls[0].arguments;
+    assert.deepEqual(update, [
+      { $set: { points: { $max: [0, { $subtract: [{ $ifNull: ["$points", 0] }, 30] }] } } },
+    ]);
+    assert.deepEqual(options, { updatePipeline: true });
+  });
+
+  it("leaves points alone when the session had no questions", async (t) => {
+    const { session, aggregate, pointUpdates } = stubSession(t, { questionCount: 0 });
+    const res = mockRes();
+    await deleteSession(mockReq({ mongoUser: superAdmin, params: { id: String(session._id) } }), res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(aggregate.mock.callCount(), 0);
+    assert.equal(pointUpdates.mock.callCount(), 0);
+  });
+
+  it("still reports the session deleted if taking back points fails", async (t) => {
+    t.mock.method(console, "error", () => {});
+    const { session } = stubSession(t, {
+      earned: [{ _id: objectId(), points: 10 }],
+      updateOne: async () => {
+        throw new Error("database hiccup");
+      },
+    });
+    const res = mockRes();
+    await deleteSession(mockReq({ mongoUser: superAdmin, params: { id: String(session._id) } }), res);
+    assert.equal(res.statusCode, 200);
   });
 });
