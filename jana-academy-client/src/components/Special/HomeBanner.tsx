@@ -13,8 +13,19 @@ type Banner = {
   _id: string;
   text: string;
   imagePath: string;
+  /** The last day visitors see it (end of that day, India time); null: until changed. */
+  showUntil?: string | null;
+  updatedAt?: string;
   updatedBy?: { name: string } | null;
 } | null;
+
+// The academy's days: a banner's last day ends at midnight India time.
+const TIME_ZONE = "Asia/Kolkata";
+
+/** "YYYY-MM-DD" in India, as a date field holds it. */
+const toDateField = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+const longDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE });
 
 const BANNERS = {
   special: {
@@ -25,6 +36,8 @@ const BANNERS = {
     defaultImage:
       "https://images.unsplash.com/photo-1667669325817-b387fd46700c?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     textLabel: "Description / Event Text",
+    dateLabel: "Show until",
+    dateHint: "The last day visitors see this banner. After it, Home shows the default banner. Leave empty to show it until you change it.",
     textPlaceholder:
       "E.g., Celebrating the 163rd Birth Anniversary of Rabindranath Tagore. Academic workshops are ongoing in full swing...",
     linkPlaceholder: "https://example.com/special-banner.jpg",
@@ -41,6 +54,8 @@ const BANNERS = {
     defaultImage:
       "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?q=80&w=2071&auto=format&fit=crop",
     textLabel: "Event Text Description",
+    dateLabel: "Event date",
+    dateHint: "Visitors see this until the end of the event's day; after it, Home shows the default banner. Leave empty to show it until you change it.",
     textPlaceholder: "E.g., Announcing the annual cultural fest starting next month...",
     linkPlaceholder: "https://example.com/upcoming-event-banner.jpg",
     saveLabel: "Save Event",
@@ -61,6 +76,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [text, setText] = useState("");
+  const [showUntil, setShowUntil] = useState("");
   const [image, setImage] = useState<ImageChoice>(NO_IMAGE);
   const [isSaving, setIsSaving] = useState(false);
   // Held open while saving, so a slow save can't close a form opened since.
@@ -95,6 +111,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
 
   const openEditor = () => {
     setText(banner?.text ?? "");
+    setShowUntil(banner?.showUntil ? toDateField(banner.showUntil) : "");
     setImage(NO_IMAGE);
     setIsModalOpen(true);
   };
@@ -138,7 +155,7 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
       const imageUrl = await imageChoiceToUpload(image);
       const data = await api<{ item: NonNullable<Banner> }>(config.path, {
         method: "POST",
-        body: { text, imageUrl },
+        body: { text, imageUrl, showUntil: showUntil || null },
       });
       setBanner(data.item);
       setIsModalOpen(false);
@@ -165,6 +182,8 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
   }
 
   const displayText = banner ? banner.text : config.defaultText;
+  // Only admins get a banner whose last day is over; visitors get the default.
+  const isOver = !!banner?.showUntil && new Date(banner.showUntil).getTime() < Date.now();
   const displayImage = banner ? serverUrl(banner.imagePath) : config.defaultImage;
 
   return (
@@ -203,11 +222,25 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
             <p className="text-stone-800 text-base md:text-lg leading-relaxed">
               {displayText}
             </p>
-            {/* The server sends who last edited it to admins only. */}
-            {isAdmin && banner?.updatedBy && (
-              <p className="text-sm text-stone-500 mt-2">
-                Updated by admin: {banner.updatedBy.name}
-              </p>
+            {/* Admins only: whether visitors still see it, and who last edited it. */}
+            {isAdmin && banner && (
+              <div className="mt-3 space-y-1 text-sm">
+                {isOver ? (
+                  <p className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+                    Visitors no longer see this banner: its last day was {longDate(banner.showUntil!)}. They see the
+                    default one instead. Edit it to put up a new one.
+                  </p>
+                ) : (
+                  <p className="text-stone-600">
+                    {banner.showUntil
+                      ? `Visitors see this until the end of ${longDate(banner.showUntil)}.`
+                      : `No last day set, so visitors see this until you change it${
+                          banner.updatedAt ? ` (up since ${longDate(banner.updatedAt)})` : ""
+                        }.`}
+                  </p>
+                )}
+                {banner.updatedBy && <p className="text-stone-600">Updated by admin: {banner.updatedBy.name}</p>}
+              </div>
             )}
           </div>
         </div>
@@ -249,6 +282,25 @@ export default function HomeBanner({ kind }: { kind: keyof typeof BANNERS }) {
                   placeholder={config.textPlaceholder}
                   className="w-full rounded-sm border border-field p-3.5 focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500 text-base sm:text-sm text-stone-800"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor={`${fieldId}-until`} className="block text-sm font-semibold text-stone-700">
+                  {config.dateLabel} <span className="font-normal text-stone-600">(optional)</span>
+                </label>
+                <input
+                  id={`${fieldId}-until`}
+                  type="date"
+                  value={showUntil}
+                  min="2000-01-01"
+                  max="2100-12-31"
+                  onChange={(e) => setShowUntil(e.target.value)}
+                  aria-describedby={`${fieldId}-until-hint`}
+                  className="block min-h-11 rounded-sm border border-field px-3 text-base sm:text-sm text-stone-800 focus:outline-hidden focus:border-laal-500 focus:ring-1 focus:ring-laal-500"
+                />
+                <p id={`${fieldId}-until-hint`} className="text-sm text-stone-600">
+                  {config.dateHint}
+                </p>
               </div>
 
               <ImageUploadField

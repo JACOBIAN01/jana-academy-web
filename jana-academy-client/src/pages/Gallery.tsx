@@ -255,12 +255,7 @@ export default function Gallery() {
               className="w-full overflow-hidden rounded-md border border-stone-200 bg-white self-start"
             >
               <div className="relative">
-                <img
-                  src={serverUrl(item.imagePath)}
-                  alt={item.bio}
-                  className="w-full h-auto block"
-                  loading="lazy"
-                />
+                <GalleryPhoto key={item.imagePath} src={serverUrl(item.imagePath)} alt={item.bio} />
 
                 {/* Always shown: touch screens have no hover to reveal them. */}
                 {isAdmin && (
@@ -422,6 +417,41 @@ export default function Gallery() {
  * A photo's caption, cut to three lines. When it runs longer, a button opens
  * the rest: captions can be up to 1000 characters.
  */
+/**
+ * A gallery picture that holds a grey 4:3 space while it loads, so the
+ * captions don't jump down as pictures arrive, then shows at its own shape.
+ */
+function GalleryPhoto({ src, alt }: { src: string; alt: string }) {
+  // React listens for load as it makes the element, before the picture can
+  // arrive, so even a cached picture reports in.
+  const [state, setState] = useState<"loading" | "loaded" | "failed">("loading");
+
+  if (state === "failed") {
+    return (
+      <div role="img" aria-label={alt} className="grid aspect-[4/3] w-full place-items-center bg-stone-100 p-4">
+        <p aria-hidden="true" className="text-center text-sm text-stone-600">
+          This photo couldn't load.
+        </p>
+      </div>
+    );
+  }
+  const loaded = state === "loaded";
+  return (
+    <div className={loaded ? "" : "relative aspect-[4/3] w-full bg-stone-100 motion-safe:animate-pulse"}>
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setState("loaded")}
+        onError={() => setState("failed")}
+        className={`w-full motion-safe:transition-opacity motion-safe:duration-300 ${
+          loaded ? "block h-auto opacity-100" : "absolute inset-0 h-full object-cover opacity-0"
+        }`}
+      />
+    </div>
+  );
+}
+
 function GalleryCaption({ text }: { text: string }) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);

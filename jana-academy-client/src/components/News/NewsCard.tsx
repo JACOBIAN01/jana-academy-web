@@ -27,9 +27,12 @@ export default function NewsCard({ article }: { article: NewsArticle }) {
           {article.title}
         </h3>
 
-        <p className="mt-2 text-xs text-stone-600 line-clamp-2">
-          {article.description}
-        </p>
+        {/* The server leaves it empty when it only repeated the headline. */}
+        {article.description && (
+          <p className="mt-2 text-xs text-stone-600 line-clamp-2">
+            {article.description}
+          </p>
+        )}
 
         <a
           href={article.link}

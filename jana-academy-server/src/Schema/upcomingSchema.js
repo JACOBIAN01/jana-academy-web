@@ -10,6 +10,12 @@ const upcomingSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    // The last day the banner is shown to visitors (end of that day, India time).
+    // Null: shown until it is changed.
+    showUntil: {
+      type: Date,
+      default: null,
+    },
     updatedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

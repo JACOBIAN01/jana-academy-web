@@ -123,3 +123,65 @@ describe("getBanner", () => {
     assert.equal(res.body, null);
   });
 });
+
+describe("banner show-until date", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  async function getAs(t, mongoUser, showUntil) {
+    t.mock.method(Special, "findOne", () => fakeQuery(fakeDoc({ text: "Independence Day", showUntil, updatedAt: new Date() })));
+    const res = mockRes();
+    await banners.special.getBanner(mockReq({ mongoUser }), res);
+    return res;
+  }
+
+  it("hides a banner from visitors once its last day is over", async (t) => {
+    const res = await getAs(t, undefined, new Date(Date.now() - DAY));
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body, null);
+  });
+
+  it("still shows it to admins, so they can replace it", async (t) => {
+    const res = await getAs(t, fakeDoc({ role: "Admin" }), new Date(Date.now() - DAY));
+    assert.equal(res.body.text, "Independence Day");
+  });
+
+  it("shows a banner whose last day hasn't passed, or that has none", async (t) => {
+    assert.equal((await getAs(t, undefined, new Date(Date.now() + DAY))).body.text, "Independence Day");
+    t.mock.restoreAll();
+    assert.equal((await getAs(t, undefined, null)).body.text, "Independence Day");
+  });
+
+  it("reads the date as the end of that day in India", () => {
+    assert.deepEqual(banners.readShowUntil("2026-12-06"), { value: new Date("2026-12-06T18:29:59.999Z") });
+    assert.deepEqual(banners.readShowUntil(""), { value: null });
+    assert.deepEqual(banners.readShowUntil(null), { value: null });
+    assert.deepEqual(banners.readShowUntil(undefined), { value: undefined });
+    for (const bad of ["2026-02-30", "06/12/2026", "1999-01-01", 20261206, "2026-13-01"]) {
+      assert.ok(banners.readShowUntil(bad).error, `${bad} should be refused`);
+    }
+  });
+
+  it("saves the date, and keeps it when an edit leaves it out", async (t) => {
+    const banner = fakeDoc({ text: "Old", showUntil: new Date("2026-12-06T18:29:59.999Z") });
+    banner.populate = async () => banner;
+    t.mock.method(Special, "findOne", () => fakeQuery(banner));
+    const admin = fakeDoc({ role: "Admin" });
+
+    let res = mockRes();
+    await banners.special.updateBanner(mockReq({ mongoUser: admin, body: { text: "New" } }), res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(banner.showUntil.toISOString(), "2026-12-06T18:29:59.999Z");
+
+    res = mockRes();
+    await banners.special.updateBanner(mockReq({ mongoUser: admin, body: { text: "New", showUntil: "2026-12-31" } }), res);
+    assert.equal(banner.showUntil.toISOString(), "2026-12-31T18:29:59.999Z");
+
+    res = mockRes();
+    await banners.special.updateBanner(mockReq({ mongoUser: admin, body: { text: "New", showUntil: "" } }), res);
+    assert.equal(banner.showUntil, null);
+
+    res = mockRes();
+    await banners.special.updateBanner(mockReq({ mongoUser: admin, body: { text: "New", showUntil: "soon" } }), res);
+    assert.equal(res.statusCode, 400);
+  });
+});
